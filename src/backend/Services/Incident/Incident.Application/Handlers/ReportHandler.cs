@@ -104,7 +104,8 @@ public class ReportHandler : IReportHandler
                 code: "Ticket.UpdateFailed",
                 description: $"Failed to update status for Ticket with ID '{id}'."
             );
-        if (ticket.LostObjectId is not null){
+        if (ticket.LostObjectId is not null)
+        {
             await _lostobjectRepository.UpdateStatusAsync(ticket.LostObjectId.ToString(), Update.Status);
         }
         return Result.Success;
@@ -115,8 +116,6 @@ public class ReportHandler : IReportHandler
                 code: "Ticket.Validation",
                 description: $"Invalid status '{status}'"
         );
-
-
 
         var response = await _ticketRepository.UpdateStatusComplainAsync(ticket, status);
 
@@ -184,9 +183,11 @@ public class ReportHandler : IReportHandler
 
         return new ComplaintSearchCriteria(title, description, status);
     }
+
     public async Task<ErrorOr<Success>> DeleteAsync(string id, string userRefRole, string userRefId)
     {
         var report = await _ticketRepository.GetByIdAsync(id);
+
         if (report is null) return Error.NotFound(
                 code: "Report.NotFound",
                 description: $"Report with ID '{id}' was not found."
@@ -203,6 +204,7 @@ public class ReportHandler : IReportHandler
                 description: $"'{userRefRole}' is not authorized"
             );
         }
+
         var response = await _ticketRepository.DeleteAsync(report.Id!);
 
         if (!response) return Error.Failure(
@@ -212,4 +214,24 @@ public class ReportHandler : IReportHandler
 
         return Result.Success;
     }
+
+    public async Task<ErrorOr<Success>> ArchiveUpdateAsync(string id, ArchiveUpdateRequest isActive)
+    {
+        var report = await _ticketRepository.GetByIdAsync(id);
+
+        if (report is null) return Error.NotFound(
+                code: "Report.NotFound",
+                description: $"Report with ID '{id}' was not found."
+            );
+
+        var response = await _ticketRepository.ArchiveUpdateAsync(id, isActive.IsActive);
+
+        if (!response) return Error.Failure(
+                code: "Ticket.UpdateFailed",
+                description: $"Failed to update status for Ticket complain with ID '{id}'."
+            );
+
+        return Result.Success;
+    }
+
 }

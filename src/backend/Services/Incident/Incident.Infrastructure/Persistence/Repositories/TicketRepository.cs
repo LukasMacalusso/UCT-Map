@@ -56,4 +56,14 @@ public class TicketRepository : MongoRepository<Ticket>, ITicketRepository
         => await _collection
             .Find(t => t.LostObjectId == lostObjectId && t.IsActive)
             .FirstOrDefaultAsync();
+    public async Task<bool> ArchiveUpdateAsync(string id, bool isActive)
+    {
+        var filter = Builders<Ticket>.Filter.Eq(x => x.Id, id);
+
+        var update = Builders<Ticket>.Update.Set(t => t.IsActive, isActive);
+
+        var result = await _collection.UpdateOneAsync(filter, update);
+
+        return result.ModifiedCount > 0;
+    }
 }

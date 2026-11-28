@@ -57,7 +57,7 @@ public class ReportsController : ControllerBase
 
         );
     }
-    //[Authorize(Roles = "Admin,ObjectsOfficer,ComplaintsOfficer")]
+    [Authorize(Roles = "Admin,ObjectsOfficer,ComplaintsOfficer")]
     [HttpPatch("{id}/report/status")]
     public async Task<IActionResult> UpdateStatus(string id, [FromBody] UpdateStatusReport Update)
     {
@@ -112,5 +112,24 @@ public class ReportsController : ControllerBase
                 };
                 return Problem(statusCode: statusCode, title: firstError.Description);
             });
+    }
+    //[Authorize(Roles = "Admin,ObjectsOfficer,ComplaintsOfficer")]
+    [HttpPatch("{id}/archive")]
+    public async Task<IActionResult> ArchiveReports([FromRoute] string id, [FromBody] ArchiveUpdateRequest IsActive)
+    {
+        var response = await _reportHandler.ArchiveUpdateAsync(id, IsActive);
+        return response.Match(
+            success => (IActionResult)NoContent(),
+            errors =>
+            {
+                var firstError = errors.First();
+                var statusCode = firstError.Type switch
+                {
+                    ErrorType.NotFound => StatusCodes.Status404NotFound,
+                    _ => StatusCodes.Status400BadRequest
+                };
+                return Problem(statusCode: statusCode, title: firstError.Description);
+            }
+        );
     }
 }

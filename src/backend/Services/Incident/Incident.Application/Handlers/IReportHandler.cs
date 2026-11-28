@@ -13,4 +13,5 @@ public interface IReportHandler
     Task<ErrorOr<Success>> UpdateStatusComplainAsync(int? status, Ticket ticket);
     Task<ErrorOr<TicketPageResponse>> SearchAsync(TicketSearchRequest request, CancellationToken ct);
     Task<ErrorOr<Success>> DeleteAsync(string id, string userRefRole, string userRefId);
+    Task<ErrorOr<Success>> ArchiveUpdateAsync(string id, ArchiveUpdateRequest isActive);
 }
