@@ -104,7 +104,9 @@ public class ReportHandler : IReportHandler
                 code: "Ticket.UpdateFailed",
                 description: $"Failed to update status for Ticket with ID '{id}'."
             );
-
+        if (ticket.LostObjectId is not null){
+            await _lostobjectRepository.UpdateStatusAsync(ticket.LostObjectId.ToString(), Update.Status);
+        }
         return Result.Success;
     }
     public async Task<ErrorOr<Success>> UpdateStatusComplainAsync(int? status, Ticket ticket)

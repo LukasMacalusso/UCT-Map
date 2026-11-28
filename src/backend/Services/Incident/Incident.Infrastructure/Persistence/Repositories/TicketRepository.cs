@@ -52,4 +52,8 @@ public class TicketRepository : MongoRepository<Ticket>, ITicketRepository
 
         return new PagedResult<Ticket>(items, total, c.Page, c.PageSize);
     }
+    public async Task<Ticket?> GetByLostObjectIdAsync(string lostObjectId)
+        => await _collection
+            .Find(t => t.LostObjectId == lostObjectId && t.IsActive)
+            .FirstOrDefaultAsync();
 }

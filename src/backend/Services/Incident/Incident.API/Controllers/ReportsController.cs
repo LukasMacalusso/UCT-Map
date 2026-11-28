@@ -57,7 +57,7 @@ public class ReportsController : ControllerBase
 
         );
     }
-    [Authorize(Roles = "Admin,ObjectsOfficer,ComplaintsOfficer")]
+    //[Authorize(Roles = "Admin,ObjectsOfficer,ComplaintsOfficer")]
     [HttpPatch("{id}/report/status")]
     public async Task<IActionResult> UpdateStatus(string id, [FromBody] UpdateStatusReport Update)
     {

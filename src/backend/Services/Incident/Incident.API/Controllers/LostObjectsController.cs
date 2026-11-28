@@ -16,6 +16,8 @@ public class LostObjectsController : ControllerBase
 {
     private readonly ILostObjectHandler _lostObjectHandler;
 
+
+
     public LostObjectsController(ILostObjectHandler lostObjectHandler)
     {
         _lostObjectHandler = lostObjectHandler;
@@ -57,11 +59,10 @@ public class LostObjectsController : ControllerBase
             }
         );
     }
-    [Authorize(Roles = "Admin,ObjectsOfficer,ComplaintsOfficer")]
+    //[Authorize(Roles = "Admin,ObjectsOfficer,ComplaintsOfficer")]
     [HttpPatch("{id}/lost/status")]
     public async Task<IActionResult> UpdateStatus(string id, [FromBody] UpdateStatus status)
     {
-
         var result = await _lostObjectHandler.UpdateStatusAsync(id.ToString(), status);
         return result.Match(
             success => (IActionResult)NoContent(),

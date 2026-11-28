@@ -7,4 +7,5 @@ public interface ITicketRepository : IRepository<Ticket>
     Task<bool> UpdateStatusAsync(Ticket ticket, int status);
     Task<bool> UpdateStatusComplainAsync(Ticket ticket, int? status);
     Task<PagedResult<Ticket>> SearchAsync(TicketSearchCriteria c, CancellationToken ct);
+    Task<Ticket?>  GetByLostObjectIdAsync(string lostObjectId);
 }

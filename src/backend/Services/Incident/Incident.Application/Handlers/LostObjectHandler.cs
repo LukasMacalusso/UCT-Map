@@ -14,9 +14,12 @@ public class LostObjectHandler : ILostObjectHandler
 {
     private readonly ILostObjectRepository _lostObjectRepository;
 
-    public LostObjectHandler(ILostObjectRepository lostObjectRepository)
+    private readonly ITicketRepository _ticketRepository;
+
+    public LostObjectHandler(ILostObjectRepository lostObjectRepository, ITicketRepository ticketRepository)
     {
         _lostObjectRepository = lostObjectRepository;
+        _ticketRepository = ticketRepository;
     }
 
     public async Task<ErrorOr<string>> CreateObjectAsync(CreateLostObjectRequest request)
@@ -58,8 +61,14 @@ public class LostObjectHandler : ILostObjectHandler
                 description: $"LostObject with ID '{id}' was not found."
             );
 
-        var response = await _lostObjectRepository.UpdateStatusAsync(lostObject, status.Status);
+        var response = await _lostObjectRepository.UpdateStatusAsync(lostObject.Id!.ToString(), status.Status);
 
+        var report = await _ticketRepository.GetByLostObjectIdAsync(lostObject.Id!);
+
+        if (report is not null)
+        {
+            await _ticketRepository.UpdateStatusAsync(report, status.Status);
+        }
         if (!response) return Error.Failure(
                 code: "LostObject.UpdateFailed",
                 description: $"Failed to update status for LostObject with ID '{id}'."
