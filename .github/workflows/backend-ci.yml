@@ -1,10 +1,28 @@
 name: Backend CI
 
 on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'src/backend/**'
+      - 'tests/postman/**'
+      - 'docker-compose.yml'
+      - 'docker-compose.dev.yml'
+      - '.github/workflows/backend-ci.yml'
   pull_request:
-    branches: [ "main", "taller-2" ]
+    branches: [ "main" ]
+    paths:
+      - 'src/backend/**'
+      - 'tests/postman/**'
+      - 'docker-compose.yml'
+      - 'docker-compose.dev.yml'
+      - '.github/workflows/backend-ci.yml'
   workflow_call:
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
@@ -55,6 +73,11 @@ jobs:
 
   e2e-gateway-tests:
     runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: rootpassword
+      MONGO_PASSWORD: rootpassword
+      IDENTITY_ADMIN_PASSWORD: "Sprint2!"
+      UCT_JWT_KEY: 7d82f3a9b4e1c60d5f27a8b9c0d1e2f3a4b5c6d7e8f90a1b2c3d4e5f6a7b8c9d
 
     steps:
       - name: Checkout Repository
@@ -67,14 +90,14 @@ jobs:
 
       - name: Start Backend and API Gateway Containers
         run: |
-          docker compose up -d --build postgres mongodb identity-api campus-api incident-api schedule-api api-gateway
+          docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build postgres mongodb identity-api campus-api incident-api schedule-api api-gateway
 
       - name: Wait for API Gateway and Seed E2E User
         run: |
           for i in {1..30}; do
             STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:5000/api/campus/campuses || true)
-            if [ "$STATUS" = "401" ]; then
-              echo "API Gateway is up and enforcing auth!"
+            if [ "$STATUS" = "200" ] || [ "$STATUS" = "401" ]; then
+              echo "API Gateway is up ($STATUS)!"
               break
             fi
             echo "Waiting for API Gateway... ($i/30)"
@@ -98,8 +121,8 @@ jobs:
 
       - name: Dump Docker Logs on Failure
         if: failure()
-        run: docker compose logs
+        run: docker compose -f docker-compose.yml -f docker-compose.dev.yml logs
 
       - name: Stop and Clean Containers
         if: always()
-        run: docker compose down -v
+        run: docker compose -f docker-compose.yml -f docker-compose.dev.yml down -v

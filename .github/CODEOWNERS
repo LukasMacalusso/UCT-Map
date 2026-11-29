@@ -1,0 +1,16 @@
+# Code Owners para UCT-Map
+
+# Workflows y configuración de CI/CD
+/.github/ @LukasMacalusso @h1mee3
+
+# Documentación del proyecto y políticas de merge
+/docs/ @LukasMacalusso @h1mee3 @Nicolas-Cayuman @notKechai @Joaco20x
+
+# Código de la aplicación móvil (Flutter)
+/src/mobile/ @TsuKenZo @h1mee3 @Canteroxx @patitojavi
+
+# Código del Backend y Microservicios (.NET)
+/src/backend/ @LukasMacalusso @Nicolas-Cayuman @sofiarodrigueznog @SrPernax @notKechai @Joaco20x
+
+# Código del Frontend Web (React)
+/src/frontend/ @LukasMacalusso @Nicolas-Cayuman @notKechai @Joaco20x @sofiarodrigueznog @SrPernax

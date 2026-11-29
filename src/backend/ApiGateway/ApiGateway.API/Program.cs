@@ -10,15 +10,22 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+const string FrontendCorsPolicy = "FrontendPolicy";
+var allowedOrigins = (builder.Configuration["Cors:AllowedOrigins"] ?? "https://uctmap.inf.uct.cl")
+    .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll", policy =>
+    options.AddPolicy(FrontendCorsPolicy, policy =>
     {
-        policy.AllowAnyOrigin()
+        policy.WithOrigins(allowedOrigins)
             .AllowAnyMethod()
             .AllowAnyHeader();
     });
 });
+var jwtKey = builder.Configuration["JwtConfig:Key"]
+    ?? throw new InvalidOperationException("JWT setting 'JwtConfig:Key' was not found.");
+
 builder.Services.AddAuthentication(options =>
     {
         options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -32,7 +39,7 @@ builder.Services.AddAuthentication(options =>
         {
             ValidIssuer = builder.Configuration["JwtConfig:Issuer"],
             ValidAudience = builder.Configuration["JwtConfig:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JwtConfig:Key"]!)),
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
             ValidateIssuer = true,
             ValidateAudience = true,
             ValidateLifetime = true,
@@ -45,7 +52,7 @@ builder.Services.AddAuthorization();
 // -- app -- //
 var app = builder.Build();
 
-app.UseCors("AllowAll");
+app.UseCors(FrontendCorsPolicy);
 app.UseMiddleware<GlobalErrorHandlingMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
