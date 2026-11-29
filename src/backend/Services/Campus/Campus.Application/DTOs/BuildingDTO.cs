@@ -11,9 +11,12 @@ public record BuildingDto(
     int FloorsCount,
     double Latitude,
     double Longitude,
+    Guid? CategoryId = null,
     TimeOnly? OpenTime = null,
     TimeOnly? CloseTime = null,
-    string? Services = null
+    string? PhotoUrl = null,
+    string? CategoryName = null,
+    string? CategoryIcon = null
 );
 
 public record CreateBuildingDto(
@@ -36,8 +39,10 @@ public record CreateBuildingDto(
     TimeOnly? OpenTime = null,
     TimeOnly? CloseTime = null,
 
-    [MaxLength(150, ErrorMessage = "Services cannot exceed 150 characters.")]
-    string? Services = null
+    Guid? CategoryId = null,
+
+    [MaxLength(500, ErrorMessage = "PhotoUrl cannot exceed 500 characters.")]
+    string? PhotoUrl = null
 );
 
 public record UpdateBuildingDto(
@@ -60,20 +65,26 @@ public record UpdateBuildingDto(
     TimeOnly? OpenTime = null,
     TimeOnly? CloseTime = null,
 
-    [MaxLength(150, ErrorMessage = "Services cannot exceed 150 characters.")]
-    string? Services = null
+    Guid? CategoryId = null,
+
+    [MaxLength(500, ErrorMessage = "PhotoUrl cannot exceed 500 characters.")]
+    string? PhotoUrl = null
 );
 
 public record BuildingMetadataDto(
     Guid CampusId,
     int FloorsCount,
     string? Schedule,
-    IReadOnlyList<string> Services
+    Guid? CategoryId = null,
+    string? PhotoUrl = null,
+    string CategoryName = "",
+    string CategoryIcon = ""
 );
 
 public record BuildingLocationDto(
     Guid Id,
     string Name,
     LocationDto Location,
-    BuildingMetadataDto Metadata
+    BuildingMetadataDto Metadata,
+    Guid? CategoryId = null
 );

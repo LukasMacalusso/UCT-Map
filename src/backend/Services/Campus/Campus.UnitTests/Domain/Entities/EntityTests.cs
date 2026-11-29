@@ -55,13 +55,12 @@ public class EntityTests
         var closeTime = new TimeOnly(20, 0);
 
         // Constructor with Campus instance
-        var building1 = new Building("Edificio A", 4, coords, campus, openTime, closeTime, "Cafetería, Wi-Fi");
+        var building1 = new Building("Edificio A", 4, coords, campus, openTime, closeTime);
         Assert.NotEqual(Guid.Empty, building1.Id);
         Assert.Equal("Edificio A", building1.Name);
         Assert.Equal(4, building1.FloorsCount);
         Assert.Equal(openTime, building1.OpenTime);
         Assert.Equal(closeTime, building1.CloseTime);
-        Assert.Equal("Cafetería, Wi-Fi", building1.Services);
         Assert.Equal(campus.Id, building1.CampusId);
         Assert.Equal(campus, building1.Campus);
         Assert.Empty(building1.Rooms);
@@ -76,55 +75,32 @@ public class EntityTests
         // Update
         var newCampusId = Guid.NewGuid();
         var newCoords = new Coordinate(-38.75, -72.61);
-        building2.Update("Edificio Renovado", 5, newCoords, newCampusId, new TimeOnly(9, 0), new TimeOnly(18, 0), "Biblioteca");
+        building2.Update("Edificio Renovado", 5, newCoords, newCampusId, new TimeOnly(9, 0), new TimeOnly(18, 0));
         Assert.Equal("Edificio Renovado", building2.Name);
         Assert.Equal(5, building2.FloorsCount);
         Assert.Equal(newCoords, building2.Coordinates);
         Assert.Equal(newCampusId, building2.CampusId);
         Assert.Equal(new TimeOnly(9, 0), building2.OpenTime);
         Assert.Equal(new TimeOnly(18, 0), building2.CloseTime);
-        Assert.Equal("Biblioteca", building2.Services);
-    }
-
-    [Fact]
-    public void CategoryGroup_ShouldCreateAndInitializeProperly()
-    {
-        var group = new CategoryGroup("Académico", 2);
-        Assert.NotEqual(Guid.Empty, group.Id);
-        Assert.Equal("Académico", group.Name);
-        Assert.Equal(2, group.Order);
-        Assert.Empty(group.Categories);
-
-        group.Update("Servicios", 5);
-        Assert.Equal("Servicios", group.Name);
-        Assert.Equal(5, group.Order);
-
-        group.UpdateOrder(10);
-        Assert.Equal(10, group.Order);
     }
 
     [Fact]
     public void Category_ShouldCreateAndInitializeProperly()
     {
-        var group = new CategoryGroup("Académico");
-        var category = new Category("Salas", "room-icon", "Salas de clases regulares", group, 3);
+        var category = new Category("Salas", "room-icon", "Salas de clases regulares", 3);
 
         Assert.NotEqual(Guid.Empty, category.Id);
         Assert.Equal("Salas", category.Name);
         Assert.Equal("room-icon", category.Icon);
         Assert.Equal("Salas de clases regulares", category.Description);
         Assert.Equal(3, category.Order);
-        Assert.Equal(group.Id, category.CategoryGroupId);
-        Assert.Equal(group, category.CategoryGroup);
-        Assert.Empty(category.Rooms);
+        Assert.Empty(category.Buildings);
         Assert.Empty(category.Structures);
 
-        var newGroupId = Guid.NewGuid();
-        category.Update("Laboratorios", "lab-icon", "Laboratorios de computación", newGroupId, 7);
+        category.Update("Laboratorios", "lab-icon", "Laboratorios de computación", 7);
         Assert.Equal("Laboratorios", category.Name);
         Assert.Equal("lab-icon", category.Icon);
         Assert.Equal("Laboratorios de computación", category.Description);
-        Assert.Equal(newGroupId, category.CategoryGroupId);
         Assert.Equal(7, category.Order);
 
         category.UpdateOrder(1);
@@ -137,33 +113,27 @@ public class EntityTests
         var coords = new Coordinate(-38.73, -72.59);
         var campus = new CampusEntity("Campus Norte", "Dir 1", coords);
         var building = new Building("Edificio A", 3, coords, campus);
-        var group = new CategoryGroup("Académico");
-        var category = new Category("Auditorios", "aud-icon", "Auditorios", group);
 
         // Constructor with entities
-        var room1 = new Room("AM-101", 1, building, category);
+        var room1 = new Room("AM-101", 1, building);
         Assert.NotEqual(Guid.Empty, room1.Id);
         Assert.Equal("AM-101", room1.Name);
         Assert.Equal(1, room1.Floor);
         Assert.Equal(building.Id, room1.BuildingId);
-        Assert.Equal(category.Id, room1.CategoryId);
         Assert.Equal(building, room1.Building);
-        Assert.Equal(category, room1.Category);
 
         // Constructor with Guids
-        var room2 = new Room("S-102", 2, building.Id, category.Id);
+        var room2 = new Room("S-102", 2, building.Id);
         Assert.NotEqual(Guid.Empty, room2.Id);
         Assert.Equal("S-102", room2.Name);
         Assert.Equal(2, room2.Floor);
 
         // Update
         var newBuildingId = Guid.NewGuid();
-        var newCatId = Guid.NewGuid();
-        room2.Update("S-204", 3, newBuildingId, newCatId);
+        room2.Update("S-204", 3, newBuildingId);
         Assert.Equal("S-204", room2.Name);
         Assert.Equal(3, room2.Floor);
         Assert.Equal(newBuildingId, room2.BuildingId);
-        Assert.Equal(newCatId, room2.CategoryId);
     }
 
     [Fact]
@@ -171,8 +141,7 @@ public class EntityTests
     {
         var coords = new Coordinate(-38.73, -72.59);
         var campus = new CampusEntity("Campus San Francisco", "Manuel Montt 056", coords);
-        var group = new CategoryGroup("Recreación");
-        var category = new Category("Pérgolas", "icon-pergola", "Zonas de descanso", group);
+        var category = new Category("Pérgolas", "icon-pergola", "Zonas de descanso");
 
         // Constructor with entities
         var structure1 = new Structure("Pérgola Central", coords, campus, category);
@@ -212,5 +181,50 @@ public class EntityTests
 
         structure2.Update("Estacionamiento Sin Categoria", newCoords, newCampusId, null);
         Assert.Null(structure2.CategoryId);
+
+        var relocatedCoords = new Coordinate(-38.76, -72.62);
+        structure2.UpdateLocation(relocatedCoords);
+        Assert.Equal(relocatedCoords, structure2.Coordinates);
+    }
+
+    [Fact]
+    public void Building_OverloadsAndCategoryAssignment_ShouldMaintainDomainIntegrity()
+    {
+        var coords = new Coordinate(-38.73, -72.59);
+        var campus = new CampusEntity("Campus Sur", "Av. Sur 100", coords);
+        var category = new Category("Docencia", "school", "Edificios docentes");
+
+        var withCategoryEntity = new Building("Edificio C", 3, coords, campus, category, new TimeOnly(8, 0), new TimeOnly(20, 0), "https://uct.cl/c.jpg");
+        Assert.Equal(category, withCategoryEntity.Category);
+        Assert.Equal(category.Id, withCategoryEntity.CategoryId);
+        Assert.Equal("https://uct.cl/c.jpg", withCategoryEntity.PhotoUrl);
+
+        var withNullCategoryEntity = new Building("Edificio D", 2, coords, campus, (Category?)null);
+        Assert.Null(withNullCategoryEntity.Category);
+        Assert.Null(withNullCategoryEntity.CategoryId);
+
+        var withCategoryGuid = new Building("Edificio E", 4, coords, campus.Id, category.Id, new TimeOnly(7, 30), new TimeOnly(21, 0), "https://uct.cl/e.jpg");
+        Assert.Equal(category.Id, withCategoryGuid.CategoryId);
+
+        var updatedCategoryId = Guid.NewGuid();
+        var updatedCoords = new Coordinate(-38.74, -72.60);
+        withCategoryGuid.Update("Edificio E2", 5, updatedCoords, campus.Id, updatedCategoryId, new TimeOnly(9, 0), new TimeOnly(19, 0), "https://uct.cl/e2.jpg");
+        Assert.Equal("Edificio E2", withCategoryGuid.Name);
+        Assert.Equal(5, withCategoryGuid.FloorsCount);
+        Assert.Equal(updatedCategoryId, withCategoryGuid.CategoryId);
+        Assert.Equal("https://uct.cl/e2.jpg", withCategoryGuid.PhotoUrl);
+
+        withCategoryGuid.AssignCategory(null);
+        Assert.Null(withCategoryGuid.CategoryId);
+
+        var assignedCategory = Guid.NewGuid();
+        withCategoryGuid.AssignCategory(assignedCategory);
+        Assert.Equal(assignedCategory, withCategoryGuid.CategoryId);
+
+        var relocated = new Coordinate(-38.75, -72.61);
+        campus.UpdateLocation(relocated);
+        withCategoryGuid.UpdateLocation(relocated);
+        Assert.Equal(relocated, campus.Coordinates);
+        Assert.Equal(relocated, withCategoryGuid.Coordinates);
     }
 }

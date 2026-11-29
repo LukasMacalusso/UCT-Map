@@ -23,14 +23,19 @@ public class BuildingConfiguration : IEntityTypeConfiguration<Building>
                .HasColumnType("time")
                .IsRequired(false);
 
-        builder.Property(b => b.Services)
+        builder.Property(b => b.PhotoUrl)
                .IsRequired(false)
-               .HasMaxLength(150);
+               .HasMaxLength(500);
 
         builder.HasMany(b => b.Rooms)
                .WithOne(r => r.Building)
                .HasForeignKey(r => r.BuildingId)
                .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(b => b.Category)
+               .WithMany(c => c.Buildings)
+               .HasForeignKey(b => b.CategoryId)
+               .OnDelete(DeleteBehavior.SetNull);
 
         builder.OwnsOne(b => b.Coordinates);
     }

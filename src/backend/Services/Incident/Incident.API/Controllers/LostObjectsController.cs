@@ -6,7 +6,6 @@ using System.Linq;
 using Microsoft.AspNetCore.Http;
 using Incident.Application.Common;
 using ErrorOr;
-using MongoDB.Bson;
 using Microsoft.AspNetCore.Authorization;
 using Incident.API.Common;
 namespace Incident.API.Controllers;
@@ -154,7 +153,6 @@ public class LostObjectsController : ControllerBase
             });
     }
     [HttpDelete("{id}")]
-    [Authorize(Roles = "Admin,ObjectsOfficer,ComplaintsOfficer")]
     public async Task<IActionResult> Delete([FromRoute] string id)
     {
         var userRefRole = JwtUserIdReader.GetUserRoleToken(Request.Headers.Authorization.ToString());

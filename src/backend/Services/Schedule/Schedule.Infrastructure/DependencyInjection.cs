@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Schedule.Application.Common;
 using Schedule.Application.Handlers;
 using Schedule.Domain.Interfaces;
 using Schedule.Infrastructure.Persistence;
@@ -21,10 +22,13 @@ public static class DependencyInjection
         services.AddDbContext<ScheduleDbContext>(options =>
             options.UseNpgsql(connectionString, npgsql =>
                 npgsql.MigrationsHistoryTable("__EFMigrationsHistory_Schedule")));
+        services.AddScoped<ScheduleDatabaseInitializer>();
 
         services.AddScoped<IOfficeHourRepository, OfficeHourRepository>();
         services.AddScoped<IMeetingRepository, MeetingRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddSingleton(CampusTimeZone.FromId(configuration["Schedule:TimeZone"]));
+        services.AddSingleton(TimeProvider.System);
 
         services.AddScoped<OfficeHourHandler>();
         services.AddScoped<MeetingHandler>();

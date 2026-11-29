@@ -9,6 +9,7 @@ using Campus.Application.Handlers;
 using Campus.Domain.Entities;
 using Campus.Domain.Interfaces;
 using Campus.Domain.ValueObjects;
+using ErrorOr;
 using NSubstitute;
 using Xunit;
 using CampusEntity = Campus.Domain.Entities.Campus;
@@ -180,16 +181,14 @@ public class CampusHandlerTests
             pitch: 50.0m,
             bearing: -20.0m
         );
-        var group = new CategoryGroup("Espacios Comunes");
-        var category = new Category("Sala de Estudio", "users", "Espacio grupal", group);
+        var category = new Category("Sala de Estudio", "users", "Espacio grupal");
         var building = new Building(
             "Edificio 16",
             3,
             new Coordinate(-38.7336, -72.6021),
             campus,
             openTime: new TimeOnly(8, 0),
-            closeTime: new TimeOnly(21, 0),
-            services: "Wifi, Baños, Calefacción"
+            closeTime: new TimeOnly(21, 0)
         );
         var structureWithCategory = new Structure(
             "Punto de Estudio",
@@ -225,12 +224,85 @@ public class CampusHandlerTests
         var mappedBuilding = Assert.Single(result.Buildings);
         Assert.Equal("Edificio 16", mappedBuilding.Name);
         Assert.Equal("08:00 - 21:00", mappedBuilding.Metadata.Schedule);
-        Assert.Equal(new[] { "Wifi", "Baños", "Calefacción" }, mappedBuilding.Metadata.Services);
 
         Assert.Equal(2, result.Structures.Count);
         Assert.Equal("Sala de Estudio", result.Structures[0].Metadata.CategoryName);
         Assert.Equal("users", result.Structures[0].Metadata.CategoryIcon);
         Assert.Equal(string.Empty, result.Structures[1].Metadata.CategoryName);
         Assert.Equal(string.Empty, result.Structures[1].Metadata.CategoryIcon);
+    }
+
+    [Fact]
+    public async Task DeleteWithIntegrityAsync_WhenCampusHasBuildings_ShouldReturnConflict()
+    {
+        var buildingRepo = Substitute.For<IGenericRepository<Building>>();
+        var structureRepo = Substitute.For<IGenericRepository<Structure>>();
+        var handler = new CampusHandler(_repository, buildingRepo, structureRepo);
+        var campus = new CampusEntity("Campus Con Edificios", "Dir", new Coordinate(0, 0));
+
+        _repository.GetByIdAsync(campus.Id, Arg.Any<CancellationToken>()).Returns(campus);
+        buildingRepo.ExistsAsync(Arg.Any<Expression<Func<Building, bool>>>(), Arg.Any<CancellationToken>()).Returns(true);
+
+        var result = await handler.DeleteWithIntegrityAsync(campus.Id, CancellationToken.None);
+
+        Assert.True(result.IsError);
+        Assert.Equal(ErrorType.Conflict, result.FirstError.Type);
+        Assert.Equal("Campus.HasBuildings", result.FirstError.Code);
+        _repository.DidNotReceive().Delete(Arg.Any<CampusEntity>());
+    }
+
+    [Fact]
+    public async Task DeleteWithIntegrityAsync_WhenCampusHasStructures_ShouldReturnConflict()
+    {
+        var buildingRepo = Substitute.For<IGenericRepository<Building>>();
+        var structureRepo = Substitute.For<IGenericRepository<Structure>>();
+        var handler = new CampusHandler(_repository, buildingRepo, structureRepo);
+        var campus = new CampusEntity("Campus Con Estructuras", "Dir", new Coordinate(0, 0));
+
+        _repository.GetByIdAsync(campus.Id, Arg.Any<CancellationToken>()).Returns(campus);
+        buildingRepo.ExistsAsync(Arg.Any<Expression<Func<Building, bool>>>(), Arg.Any<CancellationToken>()).Returns(false);
+        structureRepo.ExistsAsync(Arg.Any<Expression<Func<Structure, bool>>>(), Arg.Any<CancellationToken>()).Returns(true);
+
+        var result = await handler.DeleteWithIntegrityAsync(campus.Id, CancellationToken.None);
+
+        Assert.True(result.IsError);
+        Assert.Equal(ErrorType.Conflict, result.FirstError.Type);
+        Assert.Equal("Campus.HasStructures", result.FirstError.Code);
+        _repository.DidNotReceive().Delete(Arg.Any<CampusEntity>());
+    }
+
+    private sealed class DbUpdateException(string message) : Exception(message);
+
+    [Fact]
+    public async Task DeleteWithIntegrityAsync_WhenDbUpdateExceptionOccurs_ShouldReturnConflictError()
+    {
+        var campus = new CampusEntity("Campus Restringido", "Dir", new Coordinate(0, 0), 15m, 30m, -10m);
+        _repository.GetByIdAsync(campus.Id, Arg.Any<CancellationToken>()).Returns(campus);
+        _repository.When(r => r.SaveChangesAsync(Arg.Any<CancellationToken>()))
+            .Do(_ => throw new DbUpdateException("FK constraint"));
+
+        var result = await _handler.DeleteWithIntegrityAsync(campus.Id, CancellationToken.None);
+
+        Assert.True(result.IsError);
+        Assert.Equal(ErrorType.Conflict, result.FirstError.Type);
+        Assert.Equal("Campus.Conflict", result.FirstError.Code);
+    }
+
+    [Fact]
+    public async Task GetByIdAsync_ShouldMapCameraFieldsAndMapDtoAddress()
+    {
+        var campus = new CampusEntity("Campus Completo", "Av. Alemania 0422", new Coordinate(-38.73, -72.60), 17m, 45m, -30m);
+        _repository.GetByIdAsync(campus.Id, Arg.Any<CancellationToken>()).Returns(campus);
+        _repository.GetByIdWithMapDataAsync(campus.Id, Arg.Any<CancellationToken>()).Returns(campus);
+
+        var dto = await _handler.GetByIdAsync(campus.Id, CancellationToken.None);
+        var mapDto = await _handler.GetMapByIdAsync(campus.Id, CancellationToken.None);
+
+        Assert.NotNull(dto);
+        Assert.Equal(17m, dto.Zoom);
+        Assert.Equal(45m, dto.Pitch);
+        Assert.Equal(-30m, dto.Bearing);
+        Assert.NotNull(mapDto);
+        Assert.Equal("Av. Alemania 0422", mapDto.Address);
     }
 }

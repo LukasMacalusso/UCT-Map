@@ -62,14 +62,16 @@ public sealed class HandlersUnitTests
     public async Task Login_WhenCredentialsAreValid_ReturnsTokenFromGenerator()
     {
         var controller = CreateController(
-            authenticator: new StubAuthenticator(new LoginResult("1", "a@uct.cl")));
+            authenticator: new StubAuthenticator(new LoginResult("1", "a@uct.cl", "Ana Torres")));
 
         var result = await controller.Login(
             new LoginRequest("a@uct.cl", "Password123!"),
             CancellationToken.None);
 
         var response = Assert.IsType<OkObjectResult>(result);
-        Assert.Equal("token", Assert.IsType<LoginResult>(response.Value).Token);
+        var loginResult = Assert.IsType<LoginResult>(response.Value);
+        Assert.Equal("token", loginResult.Token);
+        Assert.Equal("Ana Torres", loginResult.Name);
     }
 
     [Fact]
@@ -87,7 +89,7 @@ public sealed class HandlersUnitTests
     {
         var handler = new GetUserByIdHandler(new StubUserQuery());
 
-        var result = await handler.ExecuteAsync("");
+        var result = await handler.ExecuteAsync("", TestUserContext.AdminId, requesterIsAdmin: true);
 
         Assert.Equal(ErrorType.Validation, result.FirstError.Type);
     }
@@ -96,6 +98,7 @@ public sealed class HandlersUnitTests
     [InlineData(ErrorType.NotFound, StatusCodes.Status404NotFound)]
     [InlineData(ErrorType.Conflict, StatusCodes.Status409Conflict)]
     [InlineData(ErrorType.Unauthorized, StatusCodes.Status401Unauthorized)]
+    [InlineData(ErrorType.Forbidden, StatusCodes.Status403Forbidden)]
     [InlineData(ErrorType.Failure, StatusCodes.Status400BadRequest)]
     public async Task RoleEndpoints_MapErrorsToStatusCodes(ErrorType errorType, int expectedStatusCode)
     {
@@ -134,6 +137,8 @@ public sealed class HandlersUnitTests
 
     [Theory]
     [InlineData(ErrorType.NotFound, StatusCodes.Status404NotFound)]
+    [InlineData(ErrorType.Conflict, StatusCodes.Status409Conflict)]
+    [InlineData(ErrorType.Forbidden, StatusCodes.Status403Forbidden)]
     [InlineData(ErrorType.Failure, StatusCodes.Status400BadRequest)]
     public async Task RemoveRole_MapsErrorsToStatusCodes(ErrorType errorType, int expectedStatusCode)
     {
@@ -170,7 +175,10 @@ public sealed class HandlersUnitTests
                 authenticator ?? new StubAuthenticator(null),
                 new StubTokenGenerator()),
             new RegisterUserHandler(registration ?? new StubRegistrationService(null)),
-            new GetUserByIdHandler(new StubUserQuery()));
+            new GetUserByIdHandler(new StubUserQuery()))
+        {
+            ControllerContext = TestUserContext.Admin()
+        };
     }
 
     private sealed class StubAuthenticator(LoginResult? result) : IUserAuthenticator

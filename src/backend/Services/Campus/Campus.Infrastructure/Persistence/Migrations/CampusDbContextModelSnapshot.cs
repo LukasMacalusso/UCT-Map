@@ -31,6 +31,9 @@ namespace Campus.Infrastructure.Migrations
                     b.Property<Guid>("CampusId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("CategoryId")
+                        .HasColumnType("uuid");
+
                     b.Property<TimeOnly?>("CloseTime")
                         .HasColumnType("time");
 
@@ -45,13 +48,15 @@ namespace Campus.Infrastructure.Migrations
                     b.Property<TimeOnly?>("OpenTime")
                         .HasColumnType("time");
 
-                    b.Property<string>("Services")
-                        .HasMaxLength(150)
-                        .HasColumnType("character varying(150)");
+                    b.Property<string>("PhotoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CampusId");
+
+                    b.HasIndex("CategoryId");
 
                     b.ToTable("Buildings");
                 });
@@ -95,9 +100,6 @@ namespace Campus.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("CategoryGroupId")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("Description")
                         .HasMaxLength(250)
                         .HasColumnType("character varying(250)");
@@ -119,30 +121,7 @@ namespace Campus.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoryGroupId");
-
                     b.ToTable("Categories");
-                });
-
-            modelBuilder.Entity("Campus.Domain.Entities.CategoryGroup", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<int>("Order")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0);
-
-                    b.HasKey("Id");
-
-                    b.ToTable("CategoryGroups");
                 });
 
             modelBuilder.Entity("Campus.Domain.Entities.Room", b =>
@@ -152,9 +131,6 @@ namespace Campus.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("BuildingId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("CategoryId")
                         .HasColumnType("uuid");
 
                     b.Property<int>("Floor")
@@ -168,8 +144,6 @@ namespace Campus.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("BuildingId");
-
-                    b.HasIndex("CategoryId");
 
                     b.ToTable("Rooms");
                 });
@@ -208,6 +182,11 @@ namespace Campus.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Campus.Domain.Entities.Category", "Category")
+                        .WithMany("Buildings")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.OwnsOne("Campus.Domain.ValueObjects.Coordinate", "Coordinates", b1 =>
                         {
                             b1.Property<Guid>("BuildingId")
@@ -228,6 +207,8 @@ namespace Campus.Infrastructure.Migrations
                         });
 
                     b.Navigation("Campus");
+
+                    b.Navigation("Category");
 
                     b.Navigation("Coordinates")
                         .IsRequired();
@@ -258,17 +239,6 @@ namespace Campus.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Campus.Domain.Entities.Category", b =>
-                {
-                    b.HasOne("Campus.Domain.Entities.CategoryGroup", "CategoryGroup")
-                        .WithMany("Categories")
-                        .HasForeignKey("CategoryGroupId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("CategoryGroup");
-                });
-
             modelBuilder.Entity("Campus.Domain.Entities.Room", b =>
                 {
                     b.HasOne("Campus.Domain.Entities.Building", "Building")
@@ -277,15 +247,7 @@ namespace Campus.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Campus.Domain.Entities.Category", "Category")
-                        .WithMany("Rooms")
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.Navigation("Building");
-
-                    b.Navigation("Category");
                 });
 
             modelBuilder.Entity("Campus.Domain.Entities.Structure", b =>
@@ -342,14 +304,9 @@ namespace Campus.Infrastructure.Migrations
 
             modelBuilder.Entity("Campus.Domain.Entities.Category", b =>
                 {
-                    b.Navigation("Rooms");
+                    b.Navigation("Buildings");
 
                     b.Navigation("Structures");
-                });
-
-            modelBuilder.Entity("Campus.Domain.Entities.CategoryGroup", b =>
-                {
-                    b.Navigation("Categories");
                 });
 #pragma warning restore 612, 618
         }

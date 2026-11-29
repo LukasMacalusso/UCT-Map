@@ -284,4 +284,42 @@ public class CampusControllerTests
         Assert.Equal("Campus Central", dto.Name);
         Assert.Equal(16m, dto.Camera.Zoom);
     }
+
+    [Fact]
+    public async Task UpdateLocation_WhenCoordinatesAreNaN_ShouldReturnBadRequest()
+    {
+        var request = new UpdateLocationDto(double.NaN, -72.60);
+
+        var result = await _controller.UpdateLocation(Guid.NewGuid(), request, CancellationToken.None);
+
+        Assert.IsType<BadRequestObjectResult>(result);
+    }
+
+    [Fact]
+    public async Task Update_WhenRemainingConstraintsFail_ShouldReturnBadRequest()
+    {
+        var id = Guid.NewGuid();
+
+        Assert.IsType<BadRequestObjectResult>(await _controller.Update(id, new UpdateCampusDto("Campus", "", 0, 0), CancellationToken.None));
+        Assert.IsType<BadRequestObjectResult>(await _controller.Update(id, new UpdateCampusDto("Campus", new string('D', 101), 0, 0), CancellationToken.None));
+        Assert.IsType<BadRequestObjectResult>(await _controller.Update(id, new UpdateCampusDto("Campus", "Dir", 91.0, 0), CancellationToken.None));
+        Assert.IsType<BadRequestObjectResult>(await _controller.Update(id, new UpdateCampusDto("Campus", "Dir", 0, double.PositiveInfinity), CancellationToken.None));
+        Assert.IsType<BadRequestObjectResult>(await _controller.Update(id, new UpdateCampusDto("Campus", "Dir", 0, 0, Pitch: 90m), CancellationToken.None));
+        Assert.IsType<BadRequestObjectResult>(await _controller.Update(id, new UpdateCampusDto("Campus", "Dir", 0, 0, Bearing: -190m), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Delete_WhenCampusHasDependencies_ShouldReturnConflict409()
+    {
+        var buildingRepo = Substitute.For<IGenericRepository<Building>>();
+        var controller = new CampusController(new CampusHandler(_repository, buildingRepo));
+        var campus = new CampusEntity("Con Edificios", "Dir", new Coordinate(0, 0));
+
+        _repository.GetByIdAsync(campus.Id, Arg.Any<CancellationToken>()).Returns(campus);
+        buildingRepo.ExistsAsync(Arg.Any<System.Linq.Expressions.Expression<Func<Building, bool>>>(), Arg.Any<CancellationToken>()).Returns(true);
+
+        var result = await controller.Delete(campus.Id, CancellationToken.None);
+
+        Assert.IsType<ConflictObjectResult>(result);
+    }
 }

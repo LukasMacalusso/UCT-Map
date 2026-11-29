@@ -3,6 +3,7 @@ import type { ReportSearchParams } from "../dtos/incident/reports/ReportSearchPa
 
 export const queryKeys = {
   campuses: ['campuses'] as const,
+  categories: ['categories'] as const,
   buildingLocations: (campusId?: string) => ['buildingLocations', campusId] as const,
   buildingRooms: (buildingId?: string) => ['buildingRooms', buildingId] as const,
   roomSearch: (term: string) => ['roomSearch', term] as const,
@@ -30,5 +31,7 @@ export const queryKeys = {
       ["teachers", teacherId, "workload", from, to] as const,
     meetings: (teacherId?: string, from?: string, to?: string) =>
       ["teachers", teacherId ?? "all", "meetings", from, to] as const,
+    studentMeetings: (studentId: string, from: string, to: string) =>
+      ["teachers", "studentMeetings", studentId, from, to] as const,
   },
 };

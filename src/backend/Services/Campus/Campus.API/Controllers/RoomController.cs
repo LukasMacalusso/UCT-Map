@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Campus.Application.DTOs;
 using Campus.Application.Handlers;
 using System.Threading;
@@ -23,17 +24,16 @@ public class RoomController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<RoomDto>>> GetAll([FromQuery] Guid? buildingId, [FromQuery] Guid? categoryId, CancellationToken cancellationToken)
+    public async Task<ActionResult<IEnumerable<RoomDto>>> GetAll([FromQuery] Guid? buildingId, CancellationToken cancellationToken)
     {
         if (buildingId == Guid.Empty) return BadRequest(new { message = "The 'buildingId' query parameter cannot be empty." });
-        if (categoryId == Guid.Empty) return BadRequest(new { message = "The 'categoryId' query parameter cannot be empty." });
 
-        var rooms = await _handler.GetAllAsync(buildingId, categoryId, cancellationToken);
+        var rooms = await _handler.GetAllAsync(buildingId, cancellationToken);
         return Ok(rooms);
     }
 
     [HttpGet("search")]
-    public async Task<ActionResult<IEnumerable<RoomDto>>> Search([FromQuery] string term, CancellationToken cancellationToken)
+    public async Task<ActionResult<IEnumerable<RoomDto>>> Search([FromQuery] string? term = null, CancellationToken cancellationToken = default)
     {
         var rooms = await _handler.SearchRoomsAsync(term ?? string.Empty, cancellationToken);
         return Ok(rooms);
@@ -56,11 +56,11 @@ public class RoomController : ControllerBase
         );
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateRoomDto request, CancellationToken cancellationToken)
     {
         if (request.BuildingId == Guid.Empty) return BadRequest(new { message = "The 'buildingId' parameter cannot be empty." });
-        if (request.CategoryId == Guid.Empty) return BadRequest(new { message = "The 'categoryId' parameter cannot be empty." });
         if (string.IsNullOrWhiteSpace(request.Name)) return BadRequest(new { message = "Name is required." });
         if (request.Name.Length > 20) return BadRequest(new { message = "Room name cannot exceed 20 characters." });
         if (request.Floor < 1) return BadRequest(new { message = "Floor must be at least 1." });
@@ -77,11 +77,11 @@ public class RoomController : ControllerBase
         );
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateRoomDto request, CancellationToken cancellationToken)
     {
         if (request.BuildingId == Guid.Empty) return BadRequest(new { message = "The 'buildingId' parameter cannot be empty." });
-        if (request.CategoryId == Guid.Empty) return BadRequest(new { message = "The 'categoryId' parameter cannot be empty." });
         if (string.IsNullOrWhiteSpace(request.Name)) return BadRequest(new { message = "Name is required." });
         if (request.Name.Length > 20) return BadRequest(new { message = "Room name cannot exceed 20 characters." });
         if (request.Floor < 1) return BadRequest(new { message = "Floor must be at least 1." });
@@ -98,6 +98,7 @@ public class RoomController : ControllerBase
         );
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {

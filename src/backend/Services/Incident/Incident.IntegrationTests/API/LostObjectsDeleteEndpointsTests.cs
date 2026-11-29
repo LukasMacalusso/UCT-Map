@@ -9,8 +9,8 @@ using System.Net.Http.Json;
 namespace Incident.IntegrationTests.API;
 
 /// <summary>
-/// End-to-end del DELETE de objetos perdidos: el controller solo admite Admin,
-/// ObjectsOfficer y ComplaintsOfficer; el resto recibe 403 antes del handler.
+/// End-to-end del DELETE de objetos perdidos: el handler admite al dueño
+/// (JWT sub = userRefId) o a Admin/ObjectsOfficer/ComplaintsOfficer.
 /// </summary>
 [Collection(MongoCollection.Name)]
 public class LostObjectsDeleteEndpointsTests : ApiTestBase
@@ -21,19 +21,19 @@ public class LostObjectsDeleteEndpointsTests : ApiTestBase
 
     private ObjectRepository CreateRepository() => new(Factory.CreateContext());
 
-    private static LostObject NewLostObject() => new()
+    private static LostObject NewLostObject(Guid? userRefId = null) => new()
     {
         Title = "Mochila negra",
         Description = "Dejada en la biblioteca",
         Status = Objectenum.Pending,
         ReportedAt = new DateTime(2026, 10, 5, 10, 30, 0, DateTimeKind.Utc),
         StructureRefId = Guid.NewGuid(),
-        UserRefId = Guid.NewGuid()
+        UserRefId = userRefId ?? Guid.NewGuid()
     };
 
-    private async Task<string> SeedLostObjectAsync()
+    private async Task<string> SeedLostObjectAsync(Guid? userRefId = null)
     {
-        var lostObject = NewLostObject();
+        var lostObject = NewLostObject(userRefId);
         await CreateRepository().CreateAsync(lostObject);
         return lostObject.Id!;
     }
@@ -57,28 +57,41 @@ public class LostObjectsDeleteEndpointsTests : ApiTestBase
         Assert.Null(await CreateRepository().GetByIdAsync(id));
     }
 
+    [DockerFact]
+    public async Task Delete_ComoDueno_SinRol_Retorna200YBorraElObjeto()
+    {
+        var userId = Guid.NewGuid();
+        var id = await SeedLostObjectAsync(userId);
+        SetToken(userId);
+
+        var response = await Http.DeleteAsync($"{Endpoint}/{id}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Null(await CreateRepository().GetByIdAsync(id));
+    }
+
     [DockerTheory]
     [InlineData("Student")]
-    public async Task Delete_ConRolNoAutorizado_Retorna403YNoBorra(string role)
+    public async Task Delete_ConRolNoAutorizado_Retorna400YNoBorra(string role)
     {
         var id = await SeedLostObjectAsync();
         SetToken(Guid.NewGuid(), role);
 
         var response = await Http.DeleteAsync($"{Endpoint}/{id}");
 
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.NotNull(await CreateRepository().GetByIdAsync(id));
     }
 
     [DockerFact]
-    public async Task Delete_CuandoElTokenNoTieneRol_Retorna403YNoBorra()
+    public async Task Delete_CuandoElTokenNoTieneRol_Retorna400YNoBorra()
     {
         var id = await SeedLostObjectAsync();
         SetToken(Guid.NewGuid());
 
         var response = await Http.DeleteAsync($"{Endpoint}/{id}");
 
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.NotNull(await CreateRepository().GetByIdAsync(id));
     }
 

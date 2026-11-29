@@ -1,13 +1,9 @@
-using MongoDB.Bson.Serialization.Attributes;
-
 namespace Incident.Domain.Entities;
 
 public class GeoPoint
 {
-    [BsonElement("type")]
     public string Type { get; set; } = "Point";
 
-    [BsonElement("coordinates")]
     public double[] Coordinates { get; set; } = new double[2];
 
     public GeoPoint() { }

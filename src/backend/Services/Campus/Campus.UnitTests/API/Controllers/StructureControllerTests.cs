@@ -212,7 +212,7 @@ public class StructureControllerTests
         };
         var categories = new List<Category>
         {
-            new("Recreación", "icon", "desc", Guid.NewGuid())
+            new("Recreación", "icon", "desc")
         };
         // Reflection or setter trick for Category Id if protected, or category mock
         typeof(Category).GetProperty("Id")?.SetValue(categories[0], categoryId);
@@ -343,5 +343,18 @@ public class StructureControllerTests
         var result = await _controller.UpdateLocation(Guid.NewGuid(), request, CancellationToken.None);
 
         Assert.IsType<BadRequestObjectResult>(result);
+    }
+
+    [Fact]
+    public async Task Update_WhenRemainingConstraintsFail_ShouldReturnBadRequest()
+    {
+        var id = Guid.NewGuid();
+        var campusId = Guid.NewGuid();
+
+        Assert.IsType<BadRequestObjectResult>(await _controller.Update(id, new UpdateStructureDto(Guid.Empty, null, "Pérgola", 0, 0), CancellationToken.None));
+        Assert.IsType<BadRequestObjectResult>(await _controller.Update(id, new UpdateStructureDto(campusId, Guid.Empty, "Pérgola", 0, 0), CancellationToken.None));
+        Assert.IsType<BadRequestObjectResult>(await _controller.Update(id, new UpdateStructureDto(campusId, null, new string('P', 101), 0, 0), CancellationToken.None));
+        Assert.IsType<BadRequestObjectResult>(await _controller.Update(id, new UpdateStructureDto(campusId, null, "Pérgola", -95.0, 0), CancellationToken.None));
+        Assert.IsType<BadRequestObjectResult>(await _controller.Update(id, new UpdateStructureDto(campusId, null, "Pérgola", 0, double.NaN), CancellationToken.None));
     }
 }

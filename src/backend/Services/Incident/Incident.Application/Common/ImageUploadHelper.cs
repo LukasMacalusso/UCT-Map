@@ -1,7 +1,7 @@
+using System.Security.Cryptography;
 using ErrorOr;
 using Incident.Application.DTOs;
 using Incident.Domain.Entities;
-using MongoDB.Bson;
 
 namespace Incident.Application.Common;
 
@@ -55,7 +55,7 @@ internal static class ImageUploadHelper
 
             photos.Add(new StoredPhoto
             {
-                Id = ObjectId.GenerateNewId().ToString(),
+                Id = Convert.ToHexString(RandomNumberGenerator.GetBytes(12)).ToLowerInvariant(),
                 Data = processed.Data,
                 ContentType = "image/webp",
                 Width = processed.Width,

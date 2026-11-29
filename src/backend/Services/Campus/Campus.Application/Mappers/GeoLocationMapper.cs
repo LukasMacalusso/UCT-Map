@@ -25,7 +25,7 @@ public static class GeoLocationMapper
             campus.Bearing
         );
 
-    public static BuildingDto ToDto(this Building building) =>
+    public static BuildingDto ToDto(this Building building, string? categoryName = null, string? categoryIcon = null) =>
         new(
             building.Id,
             building.CampusId,
@@ -33,9 +33,12 @@ public static class GeoLocationMapper
             building.FloorsCount,
             building.Coordinates.Latitude,
             building.Coordinates.Longitude,
+            building.CategoryId,
             building.OpenTime,
             building.CloseTime,
-            building.Services
+            building.PhotoUrl,
+            categoryName ?? building.Category?.Name,
+            categoryIcon ?? building.Category?.Icon
         );
 
     public static StructureDto ToDto(this Structure structure) =>
@@ -48,7 +51,7 @@ public static class GeoLocationMapper
             structure.Coordinates.Longitude
         );
 
-    public static BuildingLocationDto ToLocationDto(this Building building) =>
+    public static BuildingLocationDto ToLocationDto(this Building building, string? categoryName = null, string? categoryIcon = null) =>
         new(
             building.Id,
             building.Name,
@@ -57,8 +60,12 @@ public static class GeoLocationMapper
                 building.CampusId,
                 building.FloorsCount,
                 FormatSchedule(building.OpenTime, building.CloseTime),
-                ParseServices(building.Services)
-            )
+                building.CategoryId,
+                building.PhotoUrl,
+                categoryName ?? building.Category?.Name ?? string.Empty,
+                categoryIcon ?? building.Category?.Icon ?? string.Empty
+            ),
+            building.CategoryId
         );
 
     public static StructureLocationDto ToLocationDto(this Structure structure, string? categoryName, string? categoryIcon) =>
@@ -85,7 +92,10 @@ public static class GeoLocationMapper
                 campus.Pitch,
                 campus.Bearing
             ),
-            campus.Buildings.Select(b => b.ToLocationDto()).ToArray(),
+            campus.Buildings.Select(b => b.ToLocationDto(
+                b.Category?.Name ?? string.Empty,
+                b.Category?.Icon ?? string.Empty
+            )).ToArray(),
             campus.Structures.Select(s => s.ToLocationDto(
                 s.Category?.Name ?? string.Empty,
                 s.Category?.Icon ?? string.Empty
@@ -100,9 +110,4 @@ public static class GeoLocationMapper
             (null, { } close) => close.ToString("HH:mm", CultureInfo.InvariantCulture),
             _ => null
         };
-
-    private static string[] ParseServices(string? services) =>
-        string.IsNullOrWhiteSpace(services)
-            ? Array.Empty<string>()
-            : services.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }

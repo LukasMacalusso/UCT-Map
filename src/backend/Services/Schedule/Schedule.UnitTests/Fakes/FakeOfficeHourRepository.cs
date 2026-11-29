@@ -52,9 +52,37 @@ public class FakeOfficeHourRepository : IOfficeHourRepository
         return Task.FromResult(result);
     }
 
+    public Task<IReadOnlyList<OfficeHour>> GetOverlappingAsync(
+        Guid teacherRefId,
+        Guid? structureRefId,
+        DayOfWeek dayOfWeek,
+        TimeOnly start,
+        TimeOnly end,
+        CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<OfficeHour> result = Items
+            .Where(o => o.TeacherRefId == teacherRefId || (structureRefId != null && o.StructureRefId == structureRefId))
+            .Where(o => o.Overlaps(dayOfWeek, start, end))
+            .ToList();
+
+        return Task.FromResult(result);
+    }
+
     public Task AddAsync(OfficeHour officeHour, CancellationToken cancellationToken = default)
     {
         Items.Add(officeHour);
+        return Task.CompletedTask;
+    }
+
+    // Items holds the same instance the handler edits, so there is nothing else to save.
+    public Task UpdateAsync(OfficeHour officeHour, CancellationToken cancellationToken = default)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task RemoveAsync(OfficeHour officeHour, CancellationToken cancellationToken = default)
+    {
+        Items.Remove(officeHour);
         return Task.CompletedTask;
     }
 }

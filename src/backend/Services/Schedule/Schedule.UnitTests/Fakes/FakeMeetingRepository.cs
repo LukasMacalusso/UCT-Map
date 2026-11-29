@@ -21,6 +21,15 @@ public class FakeMeetingRepository : IMeetingRepository
         return Task.FromResult(result);
     }
 
+    public Task<IReadOnlyList<Meeting>> GetByParticipantAsync(Guid userRefId, CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<Meeting> result = Items
+            .Where(m => m.TeacherRefId == userRefId || m.StudentRefId == userRefId)
+            .OrderBy(m => m.ScheduledAt)
+            .ToList();
+        return Task.FromResult(result);
+    }
+
     public Task<IReadOnlyList<Meeting>> GetByTeacherAsync(
         Guid teacherRefId,
         DateTime from,
@@ -68,6 +77,20 @@ public class FakeMeetingRepository : IMeetingRepository
             .Where(m => m.Status != MeetingStatus.Cancelled)
             .Where(m => m.StructureRefId != null && structureRefIds.Contains(m.StructureRefId.Value))
             .Where(m => m.ScheduledAt < end && m.EndsAt > start)
+            .OrderBy(m => m.ScheduledAt)
+            .ToList();
+
+        return Task.FromResult(result);
+    }
+
+    public Task<IReadOnlyList<Meeting>> GetUpcomingByTeacherAsync(
+        Guid teacherRefId,
+        DateTime from,
+        CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<Meeting> result = Items
+            .Where(m => m.TeacherRefId == teacherRefId && m.ScheduledAt >= from)
+            .Where(m => m.Status is MeetingStatus.Pending or MeetingStatus.Confirmed)
             .OrderBy(m => m.ScheduledAt)
             .ToList();
 
