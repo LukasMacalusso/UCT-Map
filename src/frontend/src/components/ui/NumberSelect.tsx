@@ -118,7 +118,7 @@ export const NumberSelect = ({
     <div className="flex flex-col gap-1 w-full">
       {label && <label className="text-sm font-semibold text-gray-700">{label}</label>}
       <div
-        className={`flex ${isHorizontal ? 'flex-row' : 'flex-col-reverse'} items-center bg-gray-50 border-2 rounded-2xl overflow-hidden w-fit transition-colors
+        className={`flex ${isHorizontal ? 'flex-row' : 'flex-col-reverse'} items-center bg-gray-50 border-2 rounded-xl overflow-hidden w-fit transition-colors
           ${errorPulse ? 'animate-shake-error' : 'border-gray-200'}
         `}
       >

@@ -16,11 +16,26 @@
 
 :root {
   font-size: clamp(13px, 0.85vw + 3px, 15px);
+  font-family: 'Rubik', sans-serif;
+}
+
+body, button, input, select, textarea {
+  font-family: 'Rubik', sans-serif;
+}
+
+.font-logo,
+.font-logo span {
+  font-family: 'Rubik', sans-serif;
+  font-weight: 900;
 }
 
 @theme {
   --font-sans: 'Rubik', sans-serif;
   --font-heading: 'Rubik', sans-serif;
+  --font-mono: 'Rubik', sans-serif;
+  --font-serif: 'Rubik', sans-serif;
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
   --color-page-red: #da3134;
   --color-page-blue: #0077c0;
   --color-page-yellow: #ffb800;

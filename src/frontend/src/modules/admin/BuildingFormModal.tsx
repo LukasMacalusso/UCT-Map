@@ -23,7 +23,7 @@ export const BuildingFormModal = ({ onClose }: BuildingFormModalProps) => {
 
   const modalContent = (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <Panel outerClassName="rounded-3xl shadow-2xl max-w-5xl w-full bg-white" innerClassName="flex flex-row p-0 overflow-hidden">
+      <Panel outerClassName="rounded-xl shadow-2xl max-w-5xl w-full bg-white" innerClassName="flex flex-row p-0 overflow-hidden">
 
         {/* Form side */}
         <div className="flex-1 p-8 flex flex-col gap-5 border-r border-gray-200">

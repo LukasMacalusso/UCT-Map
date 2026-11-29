@@ -181,7 +181,7 @@ export const UserProfilePanel = ({
             />
           </div>
 
-          <div className="bg-page-gray-light mt-4 p-4 rounded-2xl overflow-y-auto flex flex-col gap-3 flex-1 min-h-0 shadow-inner">
+          <div className="bg-page-gray-light mt-4 p-4 rounded-xl overflow-y-auto flex flex-col gap-3 flex-1 min-h-0 shadow-inner">
             <div key={effectiveTab} className="w-full flex flex-col gap-3 animate-tab-fade">
               {effectiveTab === 'objects' && canViewObjects && (
                 objectReports.length > 0 ? objectReports.map((report, idx) => (

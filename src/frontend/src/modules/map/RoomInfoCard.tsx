@@ -18,7 +18,7 @@ export const RoomInfoCard = ({
   className = '',
 }: RoomInfoCardProps) => {
   return (
-    <div className={`bg-[#e0e0e0] rounded-2xl px-5 py-4 flex items-center justify-between gap-6 shadow-sm w-full max-w-lg ${className}`}>
+    <div className={`bg-[#e0e0e0] rounded-xl px-5 py-4 flex items-center justify-between gap-6 shadow-sm w-full max-w-lg ${className}`}>
       <div className="flex items-center gap-4">
         <div className="flex-shrink-0 flex items-center justify-center">
           {icon || <DoorIcon className="w-10 h-10 text-gray-900" />}

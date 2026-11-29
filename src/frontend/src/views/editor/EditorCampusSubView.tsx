@@ -243,7 +243,7 @@ export const EditorCampusSubView = () => {
       showCampusSelector={false}
       showControls={false}
     >
-      <div className="absolute top-6 right-6 bottom-6 z-40 flex w-[28.25rem] flex-col">
+      <div className="absolute top-6 right-4 sm:right-6 bottom-6 z-40 flex w-[calc(100%-2rem)] sm:w-[24rem] lg:w-[28.25rem] max-w-[28.25rem] flex-col">
         <Panel
           withUctBorder={false}
           size="sm"
@@ -290,7 +290,7 @@ export const EditorCampusSubView = () => {
                     <div
                       key={campus.id}
                       onClick={() => handleSelectCampus(campus)}
-                      className={`flex items-start justify-between gap-3 rounded-2xl border p-3.5 transition-all cursor-pointer ${
+                      className={`flex items-start justify-between gap-3 rounded-xl border p-3.5 transition-all cursor-pointer ${
                         isSelected
                           ? 'border-page-blue bg-blue-50/60 shadow-sm'
                           : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50/60'

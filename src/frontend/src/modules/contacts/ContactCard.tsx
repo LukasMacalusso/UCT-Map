@@ -43,7 +43,7 @@ export const ContactCard = ({
       {/* Photo */}
       <PhotoFrame
         src={photoUrl}
-        className={`${compact ? 'w-24 h-24 rounded-xl' : 'w-44 h-full min-h-[11rem] rounded-2xl'} flex-shrink-0 shadow-sm`}
+        className={`${compact ? 'w-24 h-24 rounded-xl' : 'w-44 h-full min-h-[11rem] rounded-xl'} flex-shrink-0 shadow-sm`}
       />
 
       {/* Details */}

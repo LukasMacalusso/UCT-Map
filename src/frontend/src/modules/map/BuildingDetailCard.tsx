@@ -51,7 +51,7 @@ export const BuildingDetailCard = ({
     >
       <ScheduleCard schedule={schedule} />
 
-      <div className="flex-1 min-h-0 rounded-2xl bg-page-gray-light px-2 py-1 overflow-y-auto">
+      <div className="flex-1 min-h-0 rounded-xl bg-page-gray-light px-2 py-1 overflow-y-auto">
         {roomsLoading ? (
           <p className="px-2 py-3 text-sm font-semibold text-gray-500">Cargando salas...</p>
         ) : rooms.length === 0 ? (

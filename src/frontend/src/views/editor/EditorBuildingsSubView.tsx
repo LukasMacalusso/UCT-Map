@@ -27,12 +27,14 @@ import { useUiState } from '../../states/uiState';
 import SearchIcon from '../../assets/svg/icons/icon_search.svg?react';
 import BuildingIcon from '../../assets/svg/icons/icon_building.svg?react';
 import CubeIcon from '../../assets/svg/icons/icon_category_cube.svg?react';
+import FilterIcon from '../../assets/svg/icons/icon_filter.svg?react';
 import PencilIcon from '../../assets/svg/icons/icon_pencil.svg?react';
 import TrashIcon from '../../assets/svg/icons/icon_trash.svg?react';
 import PlusIcon from '../../assets/svg/icons/icon_plus.svg?react';
 import DoorIcon from '../../assets/svg/icons/icon_door.svg?react';
 import FloorsIcon from '../../assets/svg/icons/icon_floors.svg?react';
 import ScheduleIcon from '../../assets/svg/icons/icon_schedule.svg?react';
+import { CloseButton } from '../../components/ui/ExitButton';
 
 type EntityFilter = 'all' | 'buildings' | 'structures';
 
@@ -44,6 +46,7 @@ export const EditorBuildingsSubView = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCampus, setSelectedCampus] = useState('');
   const [entityFilter, setEntityFilter] = useState<EntityFilter>('all');
+  const [isFiltersPanelOpen, setIsFiltersPanelOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(paramId);
   const [selectedType, setSelectedType] = useState<'building' | 'structure'>(paramType);
   const [selectedFloor, setSelectedFloor] = useState<number | 'all'>('all');
@@ -431,10 +434,10 @@ export const EditorBuildingsSubView = () => {
   }, [campuses, selectedBuilding, selectedStructure]);
 
   return (
-    <div className="w-full h-full bg-transparent p-6 flex flex-col gap-5 overflow-hidden">
-      {/* Top Filter & Search Bar */}
-      <div className="flex flex-wrap items-end justify-end gap-3 flex-shrink-0">
-        <div className="w-72">
+    <div className="w-full h-full bg-transparent flex flex-col overflow-hidden relative">
+      {/* Top header bar */}
+      <div className="w-full bg-transparent px-6 pt-6 pb-2 flex flex-wrap items-end justify-end gap-4 flex-shrink-0">
+        <div className="w-full sm:w-80">
           <SearchInput
             label="Búsqueda"
             labelColor="text-white"
@@ -446,29 +449,23 @@ export const EditorBuildingsSubView = () => {
           />
         </div>
 
-        <div className="w-52">
-          <Select
-            label="Tipo"
-            options={typeOptions}
-            value={entityFilter}
-            onChange={(val) => setEntityFilter(val as EntityFilter)}
-            icon={<CubeIcon className="w-5 h-5 text-gray-700" />}
-          />
-        </div>
-
-        <div className="w-64">
-          <Select
-            label="Campus"
-            options={campusOptions}
-            value={selectedCampus}
-            onChange={setSelectedCampus}
-            icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
-          />
-        </div>
+        <Button
+          type="button"
+          variant="solid"
+          color={isFiltersPanelOpen ? 'blue' : 'white'}
+          size="md"
+          onClick={() => setIsFiltersPanelOpen((prev) => !prev)}
+          title={isFiltersPanelOpen ? 'Cerrar filtros' : 'Abrir filtros'}
+          className={`!w-auto px-6 h-[50px] flex items-center justify-center gap-2 whitespace-nowrap ${
+            isFiltersPanelOpen ? '' : '!text-page-blue'
+          }`}
+        >
+          <FilterIcon className="w-5 h-5" /> FILTRAR
+        </Button>
       </div>
 
       {/* Main Grid: Left List & Right Detail/Editor */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0 w-full items-stretch">
+      <div className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0 w-full items-stretch relative">
         {/* Left Column: List (4 cols) */}
         <div className="lg:col-span-4 h-full min-h-0 flex flex-col">
           <Panel
@@ -502,7 +499,7 @@ export const EditorBuildingsSubView = () => {
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectItem(item.id, item.type)}
-                    className={`flex w-full items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
+                    className={`flex w-full items-center gap-3.5 rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
                       isSelected
                         ? 'border-page-blue bg-blue-50/60 shadow-sm'
                         : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50/60'
@@ -594,7 +591,7 @@ export const EditorBuildingsSubView = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 rounded-2xl bg-gray-50 p-4 border border-gray-200">
+                <div className="grid grid-cols-2 gap-4 rounded-xl bg-gray-50 p-4 border border-gray-200">
                   <div className="flex flex-col gap-1">
                     <span className="text-xs font-bold text-gray-400 uppercase tracking-wide">Campus</span>
                     <span className="text-base font-bold text-gray-800">{campusName}</span>
@@ -619,7 +616,7 @@ export const EditorBuildingsSubView = () => {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs font-medium text-amber-900 flex items-start gap-2.5">
+                <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs font-medium text-amber-900 flex items-start gap-2.5">
                   <CubeIcon className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
                   <span>
                     Las estructuras no contienen salas.
@@ -670,7 +667,7 @@ export const EditorBuildingsSubView = () => {
                 </div>
 
                 {/* Building Quick Metadata */}
-                <div className="grid grid-cols-3 gap-4 rounded-2xl bg-gray-50 p-4 border border-gray-200">
+                <div className="grid grid-cols-3 gap-4 rounded-xl bg-gray-50 p-4 border border-gray-200">
                   {/* Total pisos */}
                   <div className="flex items-center gap-3.5">
                     <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-page-blue text-white shadow-xs flex-shrink-0">
@@ -793,7 +790,7 @@ export const EditorBuildingsSubView = () => {
                     )}
 
                     {!areRoomsLoading && displayedRooms.length === 0 && (
-                      <div className="flex flex-col items-center justify-center py-8 text-center border-2 border-dashed border-gray-200 rounded-2xl">
+                      <div className="flex flex-col items-center justify-center py-8 text-center border-2 border-dashed border-gray-200 rounded-xl">
                         <DoorIcon className="w-8 h-8 text-gray-300 mb-1" />
                         <span className="text-sm font-semibold text-gray-500">
                           {selectedFloor === 'all'
@@ -807,7 +804,7 @@ export const EditorBuildingsSubView = () => {
                       return (
                         <div
                           key={room.id}
-                          className="group flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-3.5 hover:border-gray-300 transition-colors"
+                          className="group flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-3.5 hover:border-gray-300 transition-colors"
                         >
                           <div className="flex items-center gap-3.5 min-w-0">
                             <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-page-blue text-white shadow-xs flex-shrink-0">
@@ -855,11 +852,74 @@ export const EditorBuildingsSubView = () => {
             )}
           </Panel>
         </div>
+
+        {/* Right Slide-in Filters Panel (Map-style) */}
+        <div
+          className={`fixed top-28 right-6 z-40 w-[calc(100%-2rem)] sm:w-[24rem] lg:w-[28.25rem] max-w-[28.25rem] transition-transform duration-500 ${
+            isFiltersPanelOpen ? 'translate-x-0' : 'translate-x-[150%]'
+          }`}
+        >
+          <Panel
+            withUctBorder={false}
+            size="lg"
+            outerClassName="w-full shadow-2xl"
+            innerClassName="p-5 flex flex-col gap-4"
+          >
+            <div className="flex items-center justify-between gap-2 flex-shrink-0">
+              <div className="flex items-center gap-3">
+                <FilterIcon className="w-7 h-7 shrink-0 text-page-blue" />
+                <h2 className="text-xl font-bold text-gray-800 leading-tight uppercase tracking-tight">
+                  Filtros
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {(entityFilter !== 'all' || Boolean(selectedCampus)) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEntityFilter('all');
+                      setSelectedCampus('');
+                    }}
+                    className="text-xs font-bold text-page-blue hover:underline cursor-pointer"
+                  >
+                    Limpiar
+                  </button>
+                )}
+                <CloseButton
+                  variant="ghost"
+                  size="lg"
+                  onClick={() => setIsFiltersPanelOpen(false)}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-4">
+              <Select
+                label="Tipo"
+                labelColor="text-gray-700"
+                options={typeOptions}
+                value={entityFilter}
+                onChange={(val) => setEntityFilter(val as EntityFilter)}
+                icon={<CubeIcon className="w-5 h-5 text-gray-700" />}
+              />
+
+              <Select
+                label="Campus"
+                labelColor="text-gray-700"
+                options={campusOptions}
+                value={selectedCampus}
+                onChange={setSelectedCampus}
+                icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
+              />
+            </div>
+          </Panel>
+        </div>
       </div>
 
       {/* Modal: Add Room */}
       <ModalOverlay isOpen={isAddRoomOpen} onClose={() => setIsAddRoomOpen(false)}>
-        <div className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Añadir nueva sala
@@ -877,7 +937,7 @@ export const EditorBuildingsSubView = () => {
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-gray-700 uppercase">Piso</label>
               <select
-                className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
+                className="w-full rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
                 value={newRoomFloor}
                 onChange={(e) => setNewRoomFloor(Number(e.target.value))}
               >
@@ -917,7 +977,7 @@ export const EditorBuildingsSubView = () => {
 
       {/* Modal: Edit Room */}
       <ModalOverlay isOpen={!!editingRoom} onClose={() => setEditingRoom(null)}>
-        <div className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Editar sala
@@ -935,7 +995,7 @@ export const EditorBuildingsSubView = () => {
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-gray-700 uppercase">Piso</label>
               <select
-                className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
+                className="w-full rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
                 value={editRoomFloor}
                 onChange={(e) => setEditRoomFloor(Number(e.target.value))}
               >
@@ -975,7 +1035,7 @@ export const EditorBuildingsSubView = () => {
 
       {/* Modal: Edit Building Properties */}
       <ModalOverlay isOpen={isEditBuildingOpen} onClose={() => setIsEditBuildingOpen(false)}>
-        <div className="w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(32rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Editar edificio
@@ -1009,7 +1069,7 @@ export const EditorBuildingsSubView = () => {
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-gray-700 uppercase">Categoría</label>
               <select
-                className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
+                className="w-full rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
                 value={editBuildingCategoryId}
                 onChange={(e) => setEditBuildingCategoryId(e.target.value)}
               >
@@ -1050,7 +1110,7 @@ export const EditorBuildingsSubView = () => {
 
       {/* Modal: Edit Structure Properties */}
       <ModalOverlay isOpen={isEditStructureOpen} onClose={() => setIsEditStructureOpen(false)}>
-        <div className="w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(32rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Editar estructura
@@ -1068,7 +1128,7 @@ export const EditorBuildingsSubView = () => {
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-gray-700 uppercase">Categoría</label>
               <select
-                className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
+                className="w-full rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
                 value={editStructureCategoryId}
                 onChange={(e) => setEditStructureCategoryId(e.target.value)}
               >

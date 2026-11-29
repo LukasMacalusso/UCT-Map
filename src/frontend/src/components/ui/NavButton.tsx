@@ -40,7 +40,7 @@ export const NavButton = ({
     <NavLink
       to={to}
       className={({ isActive }) =>
-        `relative overflow-hidden group flex items-center rounded-md font-medium transition-colors duration-200 z-0 ${padding} ${text} ${gap} ${widthClasses} ${
+        `relative overflow-hidden group flex items-center rounded-xl font-medium transition-colors duration-200 z-0 ${padding} ${text} ${gap} ${widthClasses} ${
           isActive
             ? 'bg-page-blue text-white shadow-md'
             : 'bg-transparent text-gray-700 hover:text-page-blue'
@@ -50,7 +50,7 @@ export const NavButton = ({
       {({ isActive }) => (
         <>
           {!isActive && (
-            <div className="absolute inset-0 bg-blue-100 origin-left scale-x-0 transition-transform duration-300 ease-out group-hover:scale-x-100 -z-10 rounded-md" />
+            <div className="absolute inset-0 bg-blue-100 origin-left scale-x-0 transition-transform duration-300 ease-out group-hover:scale-x-100 -z-10 rounded-xl" />
           )}
           {icon && <span className="flex items-center relative z-10">{icon}</span>}
           <span className="relative z-10">{label}</span>

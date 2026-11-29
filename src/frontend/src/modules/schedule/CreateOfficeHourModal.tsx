@@ -166,7 +166,7 @@ export const CreateOfficeHourModal = ({
     <ModalOverlay isOpen={isOpen} onClose={handleClose}>
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4"
+        className="w-full max-w-md bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4"
       >
         <div className="flex items-center justify-between pb-3 border-b border-gray-100">
           <div className="flex flex-col min-w-0 pr-2">

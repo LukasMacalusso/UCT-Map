@@ -241,7 +241,7 @@ export const GlobalModals = () => {
         <div className="fixed bottom-6 right-6 z-50 pointer-events-none">
           <div
             key={editorToast.id}
-            className={`animate-toast-expo flex items-center px-4 py-2.5 rounded-2xl text-xs font-bold shadow-2xl border backdrop-blur-md will-change-transform ${
+            className={`animate-toast-expo flex items-center px-4 py-2.5 rounded-xl text-xs font-bold shadow-2xl border backdrop-blur-md will-change-transform ${
               editorToast.type === 'error'
                 ? 'bg-red-50/95 border-red-200 text-page-red'
                 : editorToast.type === 'info'

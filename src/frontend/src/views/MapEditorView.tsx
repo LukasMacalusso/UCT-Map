@@ -27,9 +27,9 @@ export const MapEditorView = () => {
       </div>
 
       {/* Full-Width Bottom White Strip */}
-      <div className="w-full bg-white px-6 py-3 flex flex-row items-center justify-between gap-4 flex-shrink-0 z-30 shadow-lg relative min-h-[4rem]">
+      <div className="w-full bg-white px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 flex-shrink-0 z-30 shadow-lg relative min-h-[4rem]">
         {/* Left: Navigation Buttons */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {EDITOR_SECTIONS.map(({ path, label, icon: Icon }) => {
             const isActive = location.pathname.startsWith(path);
             return (

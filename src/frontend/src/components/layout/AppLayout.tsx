@@ -20,7 +20,6 @@ import UserIcon from '../../assets/svg/icons/icon_user.svg?react';
 import { RoleGuard } from '../../router/RoleGuard';
 import { GlobalModals } from './GlobalModals';
 import { useUiState } from '../../states/uiState';
-import { GeometricBackground } from '../ui/GeometricBackground';
 
 export const AppLayout = () => {
   const { isExpanded, isHidden, setIsExpanded, setIsHidden } = useNavStore();
@@ -86,7 +85,7 @@ export const AppLayout = () => {
       >
         {/* LOGO CONTAINER */}
         <div
-          className={`flex items-center mb-4 bg-white rounded-2xl relative transition-all duration-300 ease-in-out shadow-md flex-shrink-0 z-50 w-max overflow-hidden ${
+          className={`flex items-center mb-4 bg-white rounded-xl relative transition-all duration-300 ease-in-out shadow-md flex-shrink-0 z-50 w-max overflow-hidden ${
             isExpanded ? 'h-24 min-w-72 pr-2' : 'h-14 min-w-0 pr-4'
           }`}
         >
@@ -114,7 +113,7 @@ export const AppLayout = () => {
 
             {/* LOGO TEXT */}
             <div
-              className={`flex flex-col justify-center transition-all duration-300 ease-in-out overflow-hidden whitespace-nowrap ${
+              className={`flex flex-col justify-center transition-all duration-300 ease-in-out overflow-hidden whitespace-nowrap font-logo ${
                 isExpanded
                   ? 'max-w-[250px] opacity-100 ml-3'
                   : 'max-w-0 opacity-0 ml-0'
@@ -216,7 +215,7 @@ export const AppLayout = () => {
             <button
               type="button"
               onClick={() => useUiState.getState().openPanel('userProfile')}
-              className={`flex items-center rounded-2xl relative transition-all duration-300 ease-in-out flex-shrink-0 z-50 overflow-hidden text-left cursor-pointer hover:brightness-95 active:scale-[0.98] ${
+              className={`flex items-center rounded-xl relative transition-all duration-300 ease-in-out flex-shrink-0 z-50 overflow-hidden text-left cursor-pointer hover:brightness-95 active:scale-[0.98] ${
                 isExpanded ? 'bg-white shadow-md h-24 w-72 p-2 pr-4' : 'bg-transparent h-14 w-14 p-0'
               }`}
               title="Información de cuenta"
@@ -265,10 +264,7 @@ export const AppLayout = () => {
         style={{ left: '5.5rem' }}
       />
 
-      <main className="flex-1 relative overflow-auto z-10">
-        <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
-          <GeometricBackground variant="dark" className="w-full h-full" />
-        </div>
+      <main className="flex-1 relative overflow-auto z-10 bg-page-dark">
         <Outlet />
       </main>
 

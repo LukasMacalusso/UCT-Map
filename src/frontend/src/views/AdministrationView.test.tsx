@@ -198,13 +198,13 @@ describe('AdministrationView', () => {
 
     await screen.findByText('Usuario 0');
     fireEvent.click(screen.getAllByRole('button', { name: 'Todos los roles' })[0]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Profesor' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Profesor' }).at(-1)!);
 
     expect(screen.getByText('Usuario 1')).toBeInTheDocument();
     expect(screen.queryByText('Usuario 0')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Profesor' })[0]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Administrador' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Profesor' }).at(-1)!);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Administrador' }).at(-1)!);
 
     expect(screen.getByText('No se encontraron usuarios')).toBeInTheDocument();
   });

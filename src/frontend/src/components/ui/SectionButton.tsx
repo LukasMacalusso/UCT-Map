@@ -20,7 +20,7 @@ export const SectionButton = ({
       to={to}
       style={{ '--expanded-width': expandedWidth } as React.CSSProperties}
       className={({ isActive }) =>
-        `relative flex items-center h-14 rounded-2xl transition-all duration-300 ease-in-out cursor-pointer overflow-hidden ${
+        `relative flex items-center h-14 rounded-xl transition-all duration-300 ease-in-out cursor-pointer overflow-hidden ${
           isExpanded ? 'w-[var(--expanded-width)]' : 'w-14'
         } ${
           isActive ? 'bg-page-white shadow-md' : 'bg-page-white shadow-sm hover:shadow-md'
@@ -30,7 +30,7 @@ export const SectionButton = ({
       {({ isActive }) => (
         <>
           {/* ICON CONTAINER */}
-          <div className={`flex-shrink-0 flex items-center justify-center w-14 h-14 rounded-2xl transition-colors duration-300 ${
+          <div className={`flex-shrink-0 flex items-center justify-center w-14 h-14 rounded-xl transition-colors duration-300 ${
             isActive
               ? 'bg-page-yellow text-page-white'
               : 'bg-transparent text-page-blue'
