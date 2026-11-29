@@ -14,8 +14,8 @@ import {
   type ReportLostObjectData,
 } from '../modules/objects/ReportLostObjectCard';
 import { useLostObjects, useCreateLostObject, useDeleteLostObject } from '../hooks/useLostObjects';
-import { TimedActionCard } from '../components/ui/TimedActionCard';
 import { useAuthState } from '../states/authState';
+import { useUiState } from '../states/uiState';
 import { RoleGuard } from '../router/RoleGuard';
 import { Role } from '../constants/role';
 import { useCampuses, useStructures, useBuildingLocations } from '../hooks/useCampus';
@@ -61,11 +61,36 @@ export const ObjectsView = () => {
   const createLostObject = useCreateLostObject();
   const deleteLostObject = useDeleteLostObject();
   const currentUser = useAuthState((state) => state.user);
+  const showAlert = useUiState((state) => state.showAlert);
   const canManageStatus =
     currentUser?.role === Role.Admin || currentUser?.role === Role.ObjectsOfficer;
   const canDeleteObject = canManageStatus;
   const [selectedStatusObject, setSelectedStatusObject] = useState<LostObjectDto | null>(null);
-  const [deletingObject, setDeletingObject] = useState<LostObjectDto | null>(null);
+
+  const handleRequestDeleteObject = (lostObject: LostObjectDto) => {
+    showAlert({
+      title: 'Eliminar objeto perdido',
+      description: `¿Estás seguro de que deseas eliminar el objeto "${
+        lostObject.title || 'Objeto perdido'
+      }"? Esta acción no se puede deshacer.`,
+      initialDurationMs: 1500,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => {},
+        },
+        {
+          label: 'Sí, eliminar',
+          color: 'red',
+          onClick: () => {
+            if (!lostObject.id) return;
+            deleteLostObject.mutate(lostObject.id);
+          },
+        },
+      ],
+    });
+  };
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -318,7 +343,7 @@ export const ObjectsView = () => {
                       canManageStatus ? () => setSelectedStatusObject(lostObject) : undefined
                     }
                     onDeleteClick={
-                      canDeleteObject ? () => setDeletingObject(lostObject) : undefined
+                      canDeleteObject ? () => handleRequestDeleteObject(lostObject) : undefined
                     }
                     actions={[
                       {
@@ -358,35 +383,6 @@ export const ObjectsView = () => {
         onClose={() => setSelectedStatusObject(null)}
         lostObject={selectedStatusObject}
       />
-
-      <ModalOverlay isOpen={!!deletingObject} onClose={() => setDeletingObject(null)}>
-        <TimedActionCard
-          title="Eliminar objeto perdido"
-          description={`¿Estás seguro de que deseas eliminar el objeto "${
-            deletingObject?.title || 'Objeto perdido'
-          }"? Esta acción no se puede deshacer.`}
-          initialDurationMs={1500}
-          options={[
-            {
-              label: 'Cancelar',
-              color: 'gray',
-              onClick: () => setDeletingObject(null),
-            },
-            {
-              label: 'Sí, eliminar',
-              color: 'red',
-              onClick: () => {
-                if (!deletingObject?.id) return;
-                deleteLostObject.mutate(deletingObject.id, {
-                  onSuccess: () => {
-                    setDeletingObject(null);
-                  },
-                });
-              },
-            },
-          ]}
-        />
-      </ModalOverlay>
     </div>
   );
 };

@@ -1,10 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Panel } from '../components/layout/Panel';
-import { ModalOverlay } from '../components/layout/ModalOverlay';
 import { Select } from '../components/ui/Select';
 import { Button } from '../components/ui/Button';
 import { SquareButton } from '../components/ui/SquareButton';
-import { TimedActionCard } from '../components/ui/TimedActionCard';
 import { EmptyState } from '../components/ui/EmptyState';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { IconText } from '../components/ui/IconText';
@@ -16,6 +14,7 @@ import {
 import { useStructures } from '../hooks/useCampus';
 import { useUsers } from '../hooks/useUsers';
 import { useAuthState } from '../states/authState';
+import { useUiState } from '../states/uiState';
 import { MeetingStatusSelect } from '../modules/schedule/MeetingStatusSelect';
 import { CreateOfficeHourModal } from '../modules/schedule/CreateOfficeHourModal';
 import type { OfficeHourDto } from '../dtos/schedule/OfficeHourDto';
@@ -56,15 +55,62 @@ const STATUS_OPTIONS = [
 
 export const ScheduleView = () => {
   const user = useAuthState((state) => state.user);
+  const showAlert = useUiState((state) => state.showAlert);
   const [daysAhead, setDaysAhead] = useState('14');
   const [statusFilter, setStatusFilter] = useState('todos');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingOfficeHour, setEditingOfficeHour] = useState<OfficeHourDto | null>(null);
-  const [deletingOfficeHour, setDeletingOfficeHour] = useState<OfficeHourDto | null>(null);
-  const [cancellingMeeting, setCancellingMeeting] = useState<MeetingDto | null>(null);
 
   const deleteOfficeHour = useDeleteOfficeHour();
   const cancelMeeting = useCancelMeeting();
+
+  const handleRequestDeleteOfficeHour = (block: OfficeHourDto) => {
+    showAlert({
+      title: 'Eliminar bloque de atención',
+      description: `¿Estás seguro de que deseas eliminar el bloque "${formatOfficeHour(
+        block,
+      )}"? Las reuniones pendientes o confirmadas fuera del nuevo horario serán canceladas.`,
+      initialDurationMs: 1500,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => {},
+        },
+        {
+          label: 'Sí, eliminar',
+          color: 'red',
+          onClick: () => {
+            if (!block.id) return;
+            deleteOfficeHour?.mutate?.(block.id);
+          },
+        },
+      ],
+    });
+  };
+
+  const handleRequestCancelMeeting = (meeting: MeetingDto) => {
+    showAlert({
+      title: 'Cancelar reunión',
+      description: '¿Estás seguro de que deseas cancelar esta reunión agendada?',
+      initialDurationMs: 1500,
+      options: [
+        {
+          label: 'Volver',
+          color: 'gray',
+          onClick: () => {},
+        },
+        {
+          label: 'Sí, cancelar reunión',
+          color: 'red',
+          onClick: () => {
+            if (!meeting.id) return;
+            cancelMeeting?.mutate?.(meeting.id);
+          },
+        },
+      ],
+    });
+  };
 
   const dateRange = useMemo(() => {
     const fromDate = startOfDay(new Date());
@@ -299,7 +345,7 @@ export const ScheduleView = () => {
                             type="button"
                             title="Eliminar bloque"
                             className="!w-8 !h-8 !rounded-lg shrink-0 !shadow-none border border-gray-200 hover:border-page-red transition-colors"
-                            onClick={() => setDeletingOfficeHour(block)}
+                            onClick={() => handleRequestDeleteOfficeHour(block)}
                           >
                             <TrashIcon className="w-3.5 h-3.5 pointer-events-none text-page-red" />
                           </SquareButton>
@@ -382,7 +428,7 @@ export const ScheduleView = () => {
                               type="button"
                               title="Cancelar reunión"
                               className="!w-9 !h-9 !rounded-xl shrink-0 !shadow-none border border-gray-200 hover:border-page-red transition-colors"
-                              onClick={() => setCancellingMeeting(meeting)}
+                              onClick={() => handleRequestCancelMeeting(meeting)}
                             >
                               <TrashIcon className="w-4 h-4 pointer-events-none text-page-red" />
                             </SquareButton>
@@ -408,58 +454,6 @@ export const ScheduleView = () => {
         structures={structures}
         editingOfficeHour={editingOfficeHour}
       />
-
-      <ModalOverlay isOpen={!!deletingOfficeHour} onClose={() => setDeletingOfficeHour(null)}>
-        <TimedActionCard
-          title="Eliminar bloque de atención"
-          description={`¿Estás seguro de que deseas eliminar el bloque "${
-            deletingOfficeHour ? formatOfficeHour(deletingOfficeHour) : ''
-          }"? Las reuniones pendientes o confirmadas fuera del nuevo horario serán canceladas.`}
-          initialDurationMs={1500}
-          options={[
-            {
-              label: 'Cancelar',
-              color: 'gray',
-              onClick: () => setDeletingOfficeHour(null),
-            },
-            {
-              label: 'Sí, eliminar',
-              color: 'red',
-              onClick: () => {
-                if (!deletingOfficeHour?.id) return;
-                deleteOfficeHour?.mutate?.(deletingOfficeHour.id, {
-                  onSuccess: () => setDeletingOfficeHour(null),
-                });
-              },
-            },
-          ]}
-        />
-      </ModalOverlay>
-
-      <ModalOverlay isOpen={!!cancellingMeeting} onClose={() => setCancellingMeeting(null)}>
-        <TimedActionCard
-          title="Cancelar reunión"
-          description="¿Estás seguro de que deseas cancelar esta reunión agendada?"
-          initialDurationMs={1500}
-          options={[
-            {
-              label: 'Volver',
-              color: 'gray',
-              onClick: () => setCancellingMeeting(null),
-            },
-            {
-              label: 'Sí, cancelar reunión',
-              color: 'red',
-              onClick: () => {
-                if (!cancellingMeeting?.id) return;
-                cancelMeeting?.mutate?.(cancellingMeeting.id, {
-                  onSuccess: () => setCancellingMeeting(null),
-                });
-              },
-            },
-          ]}
-        />
-      </ModalOverlay>
     </div>
   );
 };

@@ -3,8 +3,6 @@ import { Button } from '../../components/ui/Button';
 import { Panel } from '../../components/layout/Panel';
 import { SquareButton } from '../../components/ui/SquareButton';
 import { Input } from '../../components/ui/Input';
-import { ModalOverlay } from '../../components/layout/ModalOverlay';
-import { TimedActionCard } from '../../components/ui/TimedActionCard';
 import {
   useCampuses,
   useCreateCampus,
@@ -44,9 +42,9 @@ export const EditorCampusSubView = () => {
   const [editName, setEditName] = useState('');
   const [editAddress, setEditAddress] = useState('');
   const [editCamera, setEditCamera] = useState<CampusCamera | null>(null);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const notifyEditor = useUiState((state) => state.notifyEditor);
+  const showAlert = useUiState((state) => state.showAlert);
 
   // Queries & Mutations
   const { data: campuses, isLoading: areCampusesLoading } = useCampuses();
@@ -194,11 +192,48 @@ export const EditorCampusSubView = () => {
 
     deleteCampus.mutate(selectedCampusId, {
       onSuccess: () => {
-        setIsDeleteModalOpen(false);
         setSelectedCampusId(null);
         setMode('list');
         notifyEditor('Campus eliminado con éxito.');
       },
+    });
+  };
+
+  const handleRequestDeleteCampus = () => {
+    if (hasAssociatedEntities) {
+      showAlert({
+        title: 'Eliminar campus',
+        description: `Este campus tiene ${selectedBuildingCount} edificio${
+          selectedBuildingCount === 1 ? '' : 's'
+        } y ${selectedStructureCount} estructura${
+          selectedStructureCount === 1 ? '' : 's'
+        } asociada${
+          selectedBuildingCount + selectedStructureCount === 1 ? '' : 's'
+        }. Debes eliminarlos o reasignarlos antes de poder eliminar el campus.`,
+        initialDurationMs: 0,
+        confirmLabel: 'Entendido',
+        color: 'gray',
+      });
+      return;
+    }
+
+    showAlert({
+      title: 'Eliminar campus',
+      description:
+        '¿Estás seguro de que deseas eliminar este campus? Esta acción no se puede deshacer.',
+      initialDurationMs: 2000,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => {},
+        },
+        {
+          label: 'Sí, eliminar',
+          color: 'red',
+          onClick: handleDelete,
+        },
+      ],
     });
   };
 
@@ -575,7 +610,7 @@ export const EditorCampusSubView = () => {
                       color="red"
                       variant="outline"
                       className="!w-full !py-2 text-sm cursor-pointer"
-                      onClick={() => setIsDeleteModalOpen(true)}
+                      onClick={handleRequestDeleteCampus}
                       disabled={areBuildingsLoading || areStructuresLoading || deleteCampus.isPending}
                     >
                       Eliminar este campus
@@ -587,40 +622,6 @@ export const EditorCampusSubView = () => {
           )}
         </Panel>
       </div>
-
-      <ModalOverlay isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)}>
-        <TimedActionCard
-          title="Eliminar campus"
-          description={
-            hasAssociatedEntities
-              ? `Este campus tiene ${selectedBuildingCount} edificio${selectedBuildingCount === 1 ? '' : 's'} y ${selectedStructureCount} estructura${selectedStructureCount === 1 ? '' : 's'} asociada${selectedBuildingCount + selectedStructureCount === 1 ? '' : 's'}. Debes eliminarlos o reasignarlos antes de poder eliminar el campus.`
-              : '¿Estás seguro de que deseas eliminar este campus? Esta acción no se puede deshacer.'
-          }
-          initialDurationMs={hasAssociatedEntities ? 0 : 2000}
-          options={
-            hasAssociatedEntities
-              ? [
-                  {
-                    label: 'Entendido',
-                    color: 'gray',
-                    onClick: () => setIsDeleteModalOpen(false),
-                  },
-                ]
-              : [
-                  {
-                    label: 'Cancelar',
-                    color: 'gray',
-                    onClick: () => setIsDeleteModalOpen(false),
-                  },
-                  {
-                    label: 'Sí, eliminar',
-                    color: 'red',
-                    onClick: handleDelete,
-                  },
-                ]
-          }
-        />
-      </ModalOverlay>
     </EditorMapCanvas>
   );
 };

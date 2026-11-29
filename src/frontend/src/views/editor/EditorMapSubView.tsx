@@ -5,7 +5,6 @@ import { EditorMapCanvas } from './EditorMapCanvas';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { ModalOverlay } from '../../components/layout/ModalOverlay';
-import { TimedActionCard } from '../../components/ui/TimedActionCard';
 import { useUiState } from '../../states/uiState';
 import {
   useCampuses,
@@ -25,6 +24,8 @@ import CubeIcon from '../../assets/svg/icons/icon_category_cube.svg?react';
 export const EditorMapSubView = () => {
   const navigate = useNavigate();
   const notifyEditor = useUiState((state) => state.notifyEditor);
+  const showAlert = useUiState((state) => state.showAlert);
+  const closeAlert = useUiState((state) => state.closeAlert);
 
   // Active Tool & Selected Marker
   const [activeTool, setActiveTool] = useState<EditorMapTool>('none');
@@ -40,9 +41,6 @@ export const EditorMapSubView = () => {
   const [newCategoryId, setNewCategoryId] = useState('');
   const [createCampusId, setCreateCampusId] = useState('');
 
-  // Deletion modal state
-  const [deletingMarker, setDeletingMarker] = useState<MapMarkerItem | null>(null);
-
   // Queries & Mutations
   const { data: campuses } = useCampuses();
   const { data: categories } = useCategories();
@@ -56,19 +54,68 @@ export const EditorMapSubView = () => {
 
   const effectiveCampusId = activeCampusId || campuses?.[0]?.id || '';
 
+  // Confirm delete
+  const handleConfirmDelete = useCallback(
+    (targetMarker: MapMarkerItem) => {
+      if (targetMarker.type === 'building') {
+        deleteBuilding.mutate(targetMarker.id, {
+          onSuccess: () => {
+            notifyEditor(`Edificio "${targetMarker.name}" eliminado.`);
+            setSelectedMarker((prev) => (prev?.id === targetMarker.id ? null : prev));
+            setActiveTool('none');
+          },
+        });
+      } else {
+        deleteStructure.mutate(targetMarker.id, {
+          onSuccess: () => {
+            notifyEditor(`Estructura "${targetMarker.name}" eliminada.`);
+            setSelectedMarker((prev) => (prev?.id === targetMarker.id ? null : prev));
+            setActiveTool('none');
+          },
+        });
+      }
+    },
+    [deleteBuilding, deleteStructure, notifyEditor],
+  );
+
+  const openDeleteMarkerAlert = useCallback(
+    (marker: MapMarkerItem) => {
+      showAlert({
+        title: marker.type === 'building' ? 'Eliminar edificio' : 'Eliminar estructura',
+        description: `¿Estás seguro de que deseas eliminar ${
+          marker.type === 'building' ? 'el edificio' : 'la estructura'
+        } "${marker.name}"? Esta acción no se puede deshacer.`,
+        initialDurationMs: 1500,
+        options: [
+          {
+            label: 'Cancelar',
+            color: 'gray',
+            onClick: () => {},
+          },
+          {
+            label: 'Sí, eliminar',
+            color: 'red',
+            onClick: () => handleConfirmDelete(marker),
+          },
+        ],
+      });
+    },
+    [showAlert, handleConfirmDelete],
+  );
+
   // Cancel tool or selection on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setActiveTool('none');
         setIsCreateOpen(false);
-        setDeletingMarker(null);
+        closeAlert();
         setSelectedMarker(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [closeAlert]);
 
   // Map Ground Click (triggered in 'create' mode or deselects)
   const handleMapClick = useCallback(
@@ -103,10 +150,10 @@ export const EditorMapSubView = () => {
       if (activeTool === 'inspect') {
         navigate(`/edition/buildings?id=${marker.id}&type=${marker.type}`);
       } else if (activeTool === 'delete') {
-        setDeletingMarker(marker);
+        openDeleteMarkerAlert(marker);
       }
     },
-    [activeTool, navigate],
+    [activeTool, navigate, openDeleteMarkerAlert],
   );
 
   // Handle Tool selection from Panel
@@ -117,12 +164,12 @@ export const EditorMapSubView = () => {
         return;
       }
       if (tool === 'delete' && selectedMarker) {
-        setDeletingMarker(selectedMarker);
+        openDeleteMarkerAlert(selectedMarker);
         return;
       }
       setActiveTool(tool);
     },
-    [navigate, selectedMarker],
+    [navigate, selectedMarker, openDeleteMarkerAlert],
   );
 
   // Marker Drag End (triggered in 'move' mode)
@@ -203,35 +250,6 @@ export const EditorMapSubView = () => {
           },
         },
       );
-    }
-  };
-
-  // Confirm delete
-  const handleConfirmDelete = () => {
-    if (!deletingMarker) return;
-
-    if (deletingMarker.type === 'building') {
-      deleteBuilding.mutate(deletingMarker.id, {
-        onSuccess: () => {
-          notifyEditor(`Edificio "${deletingMarker.name}" eliminado.`);
-          if (selectedMarker?.id === deletingMarker.id) {
-            setSelectedMarker(null);
-          }
-          setDeletingMarker(null);
-          setActiveTool('none');
-        },
-      });
-    } else {
-      deleteStructure.mutate(deletingMarker.id, {
-        onSuccess: () => {
-          notifyEditor(`Estructura "${deletingMarker.name}" eliminada.`);
-          if (selectedMarker?.id === deletingMarker.id) {
-            setSelectedMarker(null);
-          }
-          setDeletingMarker(null);
-          setActiveTool('none');
-        },
-      });
     }
   };
 
@@ -456,29 +474,6 @@ export const EditorMapSubView = () => {
             </Button>
           </div>
         </div>
-      </ModalOverlay>
-
-      {/* Modal: Delete Marker Confirmation */}
-      <ModalOverlay isOpen={!!deletingMarker} onClose={() => setDeletingMarker(null)}>
-        <TimedActionCard
-          title={deletingMarker?.type === 'building' ? 'Eliminar edificio' : 'Eliminar estructura'}
-          description={`¿Estás seguro de que deseas eliminar ${
-            deletingMarker?.type === 'building' ? 'el edificio' : 'la estructura'
-          } "${deletingMarker?.name}"? Esta acción no se puede deshacer.`}
-          initialDurationMs={1500}
-          options={[
-            {
-              label: 'Cancelar',
-              color: 'gray',
-              onClick: () => setDeletingMarker(null),
-            },
-            {
-              label: 'Sí, eliminar',
-              color: 'red',
-              onClick: handleConfirmDelete,
-            },
-          ]}
-        />
       </ModalOverlay>
     </div>
   );
