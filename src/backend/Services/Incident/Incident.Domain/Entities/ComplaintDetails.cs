@@ -7,4 +7,6 @@ public class ComplaintDetails
     public required string Description { get; set; }
 
     public required Complainenum Status { get; set; }
+
+    public IReadOnlyList<StoredPhoto>? Photos { get; init; }
 }

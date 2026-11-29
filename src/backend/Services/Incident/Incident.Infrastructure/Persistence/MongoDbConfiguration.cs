@@ -16,6 +16,9 @@ public static class MongoDbConfiguration
         {
             if (_registered) return;
 
+            if (!BsonClassMap.IsClassMapRegistered(typeof(StoredPhoto)))
+                BsonClassMap.RegisterClassMap(new StoredPhotoMap());
+
             if (!BsonClassMap.IsClassMapRegistered(typeof(Ticket)))
                 BsonClassMap.RegisterClassMap(new TicketMap());
 

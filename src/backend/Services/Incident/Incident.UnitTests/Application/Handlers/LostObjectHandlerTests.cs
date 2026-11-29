@@ -1,10 +1,12 @@
 using ErrorOr;
+using Incident.Application.Common;
 using Incident.Application.DTOs;
 using Incident.Application.Handlers;
 using Incident.Domain.Entities;
 using Incident.Domain.Interfaces;
 using Incident.Domain.Queries;
 using NSubstitute;
+using Incident.UnitTests.TestDoubles;
 
 namespace Incident.UnitTests.Application.Handlers;
 
@@ -16,55 +18,66 @@ public class LostObjectHandlerTests
     public LostObjectHandlerTests()
     {
         _repository = Substitute.For<ILostObjectRepository>();
-        _handler = new LostObjectHandler(_repository);
+        _handler = new LostObjectHandler(
+            _repository, Substitute.For<ITicketRepository>(), StubImageProcessor.Instance);
     }
 
-    private static CreateLostObjectRequest ValidRequest(
-        string photoUrl = "https://campus.uct.cl/foto.png",
-        Guid? structureId = null) =>
+    private static CreateLostObjectRequest ValidRequest(Guid? structureId = null) =>
         new(
             Title: "Mochila negra",
             Description: "Mochila con libros dejada en la biblioteca",
             Status: (int)Objectenum.Pending,
-            PhotoUrl: photoUrl,
             StructureId: structureId ?? Guid.NewGuid(),
             UserRefId: Guid.NewGuid());
+
+    private static ImageUpload Image(long length = 1) =>
+        new(new MemoryStream(new byte[Math.Max(length, 1)]), length, "foto.png");
 
     // ---------- CreateObjectAsync ----------
 
     [Fact]
-    public async Task CreateObjectAsync_ConPhotoUrlNoEsUrl_RetornaValidation()
+    public async Task CreateObjectAsync_ConDemasiadasImagenes_RetornaValidation()
     {
-        var result = await _handler.CreateObjectAsync(ValidRequest(photoUrl: "no-es-una-url"));
+        var images = Enumerable.Range(0, ImageLimits.MaxFilesPerRequest + 1)
+            .Select(_ => Image())
+            .ToList();
+
+        var result = await _handler.CreateObjectAsync(ValidRequest(), images);
 
         Assert.True(result.IsError);
         Assert.Equal(ErrorType.Validation, result.Errors[0].Type);
-        Assert.Equal("LostObject.PhotoUrl", result.Errors[0].Code);
+        Assert.Equal("ImageUpload.Limit", result.Errors[0].Code);
         await _repository.DidNotReceiveWithAnyArgs().CreateAsync(default!);
     }
 
-    [Theory]
-    [InlineData("ftp://campus.uct.cl/foto.png")]
-    [InlineData("javascript:alert(1)")]
-    [InlineData("/ruta/relativa/foto.png")]
-    public async Task CreateObjectAsync_ConPhotoUrlDeSchemeInvalido_RetornaValidation(string photoUrl)
+    [Fact]
+    public async Task CreateObjectAsync_ConImagenVacia_RetornaValidation()
     {
-        var result = await _handler.CreateObjectAsync(ValidRequest(photoUrl: photoUrl));
+        var result = await _handler.CreateObjectAsync(ValidRequest(), [Image(length: 0)]);
 
         Assert.True(result.IsError);
-        Assert.Equal("LostObject.PhotoUrl", result.Errors[0].Code);
+        Assert.Equal("ImageUpload.Empty", result.Errors[0].Code);
+        await _repository.DidNotReceiveWithAnyArgs().CreateAsync(default!);
     }
 
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    [InlineData(null)]
-    public async Task CreateObjectAsync_ConPhotoUrlVacia_NoValidaElFormato(string? photoUrl)
+    [Fact]
+    public async Task CreateObjectAsync_ConImagenQueSuperaElTamano_RetornaValidation()
     {
-        var result = await _handler.CreateObjectAsync(ValidRequest(photoUrl: photoUrl!));
+        var result = await _handler.CreateObjectAsync(
+            ValidRequest(), [Image(ImageLimits.MaxFileSizeBytes + 1)]);
+
+        Assert.True(result.IsError);
+        Assert.Equal("ImageUpload.TooLarge", result.Errors[0].Code);
+        await _repository.DidNotReceiveWithAnyArgs().CreateAsync(default!);
+    }
+
+    [Fact]
+    public async Task CreateObjectAsync_SinImagenes_NoGuardaFotos()
+    {
+        var result = await _handler.CreateObjectAsync(ValidRequest());
 
         Assert.False(result.IsError);
-        await _repository.Received(1).CreateAsync(Arg.Any<LostObject>());
+        await _repository.Received(1).CreateAsync(Arg.Is<LostObject>(lo => lo.Photos == null));
     }
 
     [Fact]
@@ -86,7 +99,6 @@ public class LostObjectHandlerTests
             Title: "Paraguas azul",
             Description: "Paraguas en el pasillo del piso 2",
             Status: (int)Objectenum.Resolved,
-            PhotoUrl: "https://campus.uct.cl/paraguas.jpg",
             StructureId: structureId,
             UserRefId: Guid.NewGuid());
 
@@ -97,7 +109,6 @@ public class LostObjectHandlerTests
             lo.Title == "Paraguas azul" &&
             lo.Description == "Paraguas en el pasillo del piso 2" &&
             lo.Status == Objectenum.Resolved &&
-            lo.PhotoUrl == "https://campus.uct.cl/paraguas.jpg" &&
             lo.StructureRefId == structureId));
     }
 
@@ -127,10 +138,21 @@ public class LostObjectHandlerTests
     }
 
     [Fact]
-    public async Task GetByIdAsync_CuandoExiste_MapeaTodosLosCampos()
+    public async Task GetByIdAsync_CuandoExiste_MapeaTodosLosCamposYFotos()
     {
         var structureId = Guid.NewGuid();
         var reportedAt = new DateTime(2026, 10, 14, 20, 0, 0, DateTimeKind.Utc);
+        var createdAt = new DateTime(2026, 10, 14, 20, 1, 0, DateTimeKind.Utc);
+        var photo = new StoredPhoto
+        {
+            Id = "64b00000000000000000000f",
+            Data = [0x52, 0x49, 0x46, 0x46],
+            ContentType = "image/webp",
+            Width = 640,
+            Height = 480,
+            SizeBytes = 4,
+            CreatedAt = createdAt
+        };
         var entity = new LostObject
         {
             Id = "64b000000000000000000001",
@@ -138,7 +160,7 @@ public class LostObjectHandlerTests
             Description = "Audifonos inalambricos",
             Status = Objectenum.In_Process,
             ReportedAt = reportedAt,
-            PhotoUrl = "https://campus.uct.cl/audifonos.jpg",
+            Photos = [photo],
             StructureRefId = structureId,
             UserRefId = Guid.NewGuid()
         };
@@ -147,14 +169,19 @@ public class LostObjectHandlerTests
         var result = await _handler.GetByIdAsync(entity.Id);
 
         Assert.False(result.IsError);
-        Assert.Equal(new LostObjectResponse(
-            "Audifonos",
-            "Audifonos inalambricos",
-            reportedAt.ToString(),
-            nameof(Objectenum.In_Process),
-            "https://campus.uct.cl/audifonos.jpg",
-            entity.Id,
-            structureId), result.Value);
+        var detail = result.Value;
+        Assert.Equal("Audifonos", detail.Title);
+        Assert.Equal("Audifonos inalambricos", detail.Description);
+        Assert.Equal(reportedAt.ToString(), detail.Date);
+        Assert.Equal(nameof(Objectenum.In_Process), detail.Status);
+        Assert.Equal(entity.Id, detail.lostObjectId);
+        Assert.Equal(structureId, detail.StructureId);
+
+        var mappedPhoto = Assert.Single(detail.Photos!);
+        Assert.Equal(new PhotoDetailResponse(
+            photo.Id,
+            $"/api/incident/lost-objects/{entity.Id}/photos/{photo.Id}",
+            "image/webp", 640, 480, 4, createdAt, photo.Data), mappedPhoto);
     }
 
     // ---------- UpdateStatusAsync ----------
@@ -196,7 +223,7 @@ public class LostObjectHandlerTests
             UserRefId = Guid.NewGuid()
         };
         _repository.GetByIdAsync(entity.Id).Returns(Task.FromResult<LostObject?>(entity));
-        _repository.UpdateStatusAsync(entity, (int)Objectenum.Resolved).Returns(Task.FromResult(false));
+        _repository.UpdateStatusAsync(entity.Id!, (int)Objectenum.Resolved).Returns(Task.FromResult(false));
 
         var result = await _handler.UpdateStatusAsync(entity.Id!, new UpdateStatus((int)Objectenum.Resolved));
 
@@ -219,13 +246,13 @@ public class LostObjectHandlerTests
             UserRefId = Guid.NewGuid()
         };
         _repository.GetByIdAsync(entity.Id).Returns(Task.FromResult<LostObject?>(entity));
-        _repository.UpdateStatusAsync(entity, (int)Objectenum.Canceled).Returns(Task.FromResult(true));
+        _repository.UpdateStatusAsync(entity.Id!, (int)Objectenum.Canceled).Returns(Task.FromResult(true));
 
         var result = await _handler.UpdateStatusAsync(entity.Id!, new UpdateStatus((int)Objectenum.Canceled));
 
         Assert.False(result.IsError);
         Assert.Equal(Result.Success, result.Value);
-        await _repository.Received(1).UpdateStatusAsync(entity, (int)Objectenum.Canceled);
+        await _repository.Received(1).UpdateStatusAsync(entity.Id!, (int)Objectenum.Canceled);
     }
 
     // ---------- SearchAsync ----------
@@ -312,7 +339,6 @@ public class LostObjectHandlerTests
             Description = "Casco de bicicleta",
             Status = Objectenum.Resolved,
             ReportedAt = reportedAt,
-            PhotoUrl = "https://campus.uct.cl/casco.jpg",
             StructureRefId = structureId,
             UserRefId = Guid.NewGuid()
         };
@@ -331,7 +357,7 @@ public class LostObjectHandlerTests
         Assert.Equal("Casco", item.Title);
         Assert.Equal(reportedAt.ToString(), item.Date);
         Assert.Equal(nameof(Objectenum.Resolved), item.Status);
-        Assert.Equal("https://campus.uct.cl/casco.jpg", item.PhotoUrl);
+        Assert.Null(item.Photos);
         Assert.Equal(structureId, item.StructureId);
     }
 

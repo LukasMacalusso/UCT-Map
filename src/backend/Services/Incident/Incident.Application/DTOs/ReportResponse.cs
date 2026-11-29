@@ -3,6 +3,18 @@ using System;
 
 namespace Incident.Application.DTOs;
 
+public record ComplaintDetailsResponse(
+    string Title,
+    string Description,
+    Complainenum Status,
+    IReadOnlyList<PhotoMetadataResponse>? Photos = null);
+
+public record ComplaintDetailsDetailResponse(
+    string Title,
+    string Description,
+    Complainenum Status,
+    IReadOnlyList<PhotoDetailResponse>? Photos = null);
+
 public record TicketResponse(
     string Id,
     Guid UserRefId,
@@ -10,7 +22,18 @@ public record TicketResponse(
     Tickets TicketType,
     bool IsActive,
     DateTime ReportedAt,
-    ComplaintDetails? ComplaintDetails = null,
+    ComplaintDetailsResponse? ComplaintDetails = null,
+    string? LostObjectId = null);
+
+
+public record TicketDetailResponse(
+    string Id,
+    Guid UserRefId,
+    Guid? StructureRefId,
+    Tickets TicketType,
+    bool IsActive,
+    DateTime ReportedAt,
+    ComplaintDetailsDetailResponse? ComplaintDetails = null,
     string? LostObjectId = null);
 
 public record TicketPageResponse(
@@ -21,4 +44,3 @@ public record TicketPageResponse(
 {
     public int TotalPages => (int)Math.Ceiling(TotalCount / (double)PageSize);
 }
-

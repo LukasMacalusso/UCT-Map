@@ -3,7 +3,6 @@ using System;
 namespace Incident.Domain.Entities;
 
 
-
 public class LostObject
 {
     public string? Id { get; init; }
@@ -20,5 +19,5 @@ public class LostObject
 
     public required DateTime ReportedAt { get; init; }
 
-    public string? PhotoUrl { get; init; }
+    public IReadOnlyList<StoredPhoto>? Photos { get; init; }
 }
