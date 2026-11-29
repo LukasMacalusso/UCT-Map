@@ -1,3 +1,4 @@
+using ErrorOr;
 using Identity.Application.DTOs;
 using Identity.Application.Interfaces;
 using Identity.Domain.Entities;
@@ -9,27 +10,50 @@ public sealed class IdentityUserRegistrationService(
     UserManager<User> userManager,
     RoleManager<Role> roleManager) : IUserRegistrationService
 {
-    public async Task<RegisteredUserResponse?> RegisterAsync(
+    public async Task<ErrorOr<RegisteredUserResponse>> RegisterAsync(
         RegisterRequest request,
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(request.Email) ||
             string.IsNullOrWhiteSpace(request.Password) ||
-            string.IsNullOrWhiteSpace(request.Name)) return null;
+            string.IsNullOrWhiteSpace(request.Name))
+        {
+            return Error.Validation(
+                code: "Identity.Register.InvalidRequest",
+                description: "Name, email, and password are required.");
+        }
 
-        var existingUser = await userManager.FindByEmailAsync(request.Email);
-        if (existingUser is not null) return null;
+        var existingUser = await userManager.FindByEmailAsync(request.Email.Trim());
+        if (existingUser is not null)
+        {
+            return Error.Failure(
+                code: "Identity.Register.Failed",
+                description: "Unable to register the user.");
+        }
 
         if (!string.IsNullOrWhiteSpace(request.Role)
             && !string.Equals(request.Role, Role.Student, StringComparison.OrdinalIgnoreCase))
         {
-            return null;
+            return Error.Validation(
+                code: "Identity.Register.RoleNotAllowed",
+                description: "Only the Student role can be requested on registration.");
         }
 
         var user = User.Create(request.Name, request.Email);
         var result = await userManager.CreateAsync(user, request.Password);
 
-        if (!result.Succeeded) return null;
+        if (!result.Succeeded)
+        {
+            var reasons = new List<string>();
+            foreach (var error in result.Errors)
+            {
+                reasons.Add(error.Description);
+            }
+
+            return Error.Validation(
+                code: "Identity.Register.Rejected",
+                description: string.Join(" ", reasons));
+        }
 
         var roleName = Role.Student;
 

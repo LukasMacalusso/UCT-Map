@@ -14,7 +14,7 @@ public sealed class IdentityUserAuthenticator(UserManager<User> userManager) : I
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password)) return null;
 
-        var user = await userManager.FindByEmailAsync(email);
+        var user = await userManager.FindByEmailAsync(email.Trim());
 
         if (user is null || user.IsSuspended || !await userManager.CheckPasswordAsync(user, password)) return null;
 
