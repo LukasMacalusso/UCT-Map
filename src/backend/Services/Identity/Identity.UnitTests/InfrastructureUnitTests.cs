@@ -88,7 +88,7 @@ public sealed class InfrastructureUnitTests
     }
 
     [Fact]
-    public async Task RegisterAsync_WhenRequestIsInvalidOrDuplicated_ReturnsNull()
+    public async Task RegisterAsync_WhenRequestIsInvalidOrDuplicated_ReturnsReason()
     {
         using var provider = CreateServices();
         var userManager = provider.GetRequiredService<UserManager<User>>();
@@ -97,9 +97,15 @@ public sealed class InfrastructureUnitTests
             userManager,
             provider.GetRequiredService<RoleManager<Role>>());
 
-        Assert.Null(await service.RegisterAsync(new RegisterRequest("", "new@uct.cl", Password)));
-        Assert.Null(await service.RegisterAsync(new RegisterRequest("User", "taken@uct.cl", Password)));
-        Assert.Null(await service.RegisterAsync(new RegisterRequest("User", "weak@uct.cl", "weak")));
+        var missingName = await service.RegisterAsync(new RegisterRequest("", "new@uct.cl", Password));
+        var duplicated = await service.RegisterAsync(new RegisterRequest("User", " taken@uct.cl ", Password));
+        var weakPassword = await service.RegisterAsync(new RegisterRequest("User", "weak@uct.cl", "weak"));
+
+        Assert.Equal(ErrorType.Validation, missingName.FirstError.Type);
+        Assert.Equal("Unable to register the user.", duplicated.FirstError.Description);
+        Assert.Equal("Identity.Register.Rejected", weakPassword.FirstError.Code);
+        Assert.Contains("Passwords must", weakPassword.FirstError.Description);
+        Assert.Null(await userManager.FindByEmailAsync("weak@uct.cl"));
     }
 
     [Fact]
@@ -136,8 +142,8 @@ public sealed class InfrastructureUnitTests
         Assert.False((await service.AddRoleAsync(user.Id, Role.Teacher)).IsError);
         Assert.Equal(ErrorType.Conflict, (await service.AddRoleAsync(user.Id, Role.Teacher)).FirstError.Type);
         Assert.Equal(ErrorType.NotFound, (await service.ReplaceRolesAsync(user.Id, ["Unknown"])).FirstError.Type);
-        Assert.False((await service.RemoveRoleAsync(user.Id, Role.Teacher)).IsError);
-        Assert.Equal(ErrorType.NotFound, (await service.RemoveRoleAsync(user.Id, Role.Teacher)).FirstError.Type);
+        Assert.Equal(ErrorType.Validation, (await service.RemoveRoleAsync(user.Id, Role.Teacher)).FirstError.Type);
+        Assert.Equal(ErrorType.NotFound, (await service.RemoveRoleAsync(user.Id, Role.Student)).FirstError.Type);
         Assert.Equal(ErrorType.Validation, (await service.ReplaceRolesAsync(user.Id, [])).FirstError.Type);
     }
 

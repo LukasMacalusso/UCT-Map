@@ -201,10 +201,12 @@ public sealed class HandlersUnitTests
     private sealed class StubRegistrationService(RegisteredUserResponse? result)
         : IUserRegistrationService
     {
-        public Task<RegisteredUserResponse?> RegisterAsync(
+        public Task<ErrorOr<RegisteredUserResponse>> RegisterAsync(
             RegisterRequest request,
             CancellationToken cancellationToken = default) =>
-            Task.FromResult(result);
+            Task.FromResult<ErrorOr<RegisteredUserResponse>>(result is null
+                ? Error.Failure(code: "Identity.Register.Failed", description: "Unable to register the user.")
+                : result);
     }
 
     private sealed class StubUserQuery : IUserQuery

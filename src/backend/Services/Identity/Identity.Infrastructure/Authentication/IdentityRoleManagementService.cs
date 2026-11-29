@@ -166,6 +166,13 @@ public sealed class IdentityRoleManagementService(
             return LastActiveAdmin();
         }
 
+        if ((await userManager.GetRolesAsync(user)).Count == 1)
+        {
+            return Error.Validation(
+                code: "Identity.Role.Required",
+                description: "At least one role is required.");
+        }
+
         var result = await userManager.RemoveFromRoleAsync(user, role);
         return result.Succeeded
             ? Result.Success

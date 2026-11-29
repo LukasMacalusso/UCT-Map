@@ -23,7 +23,6 @@ public class ObjectRepositoryTests : MongoTestBase
             Description = "Dejada en la biblioteca",
             Status = status,
             ReportedAt = reportedAt ?? DateTime.UtcNow,
-            PhotoUrl = "https://campus.uct.cl/mochila.png",
             StructureRefId = structureId ?? Guid.NewGuid(),
             UserRefId = Guid.NewGuid()
         };
@@ -43,7 +42,7 @@ public class ObjectRepositoryTests : MongoTestBase
         Assert.Equal("Mochila negra", persisted.Title);
         Assert.Equal("Dejada en la biblioteca", persisted.Description);
         Assert.Equal(Objectenum.In_Process, persisted.Status);
-        Assert.Equal("https://campus.uct.cl/mochila.png", persisted.PhotoUrl);
+        Assert.Null(persisted.Photos);
         Assert.Equal(lostObject.StructureRefId, persisted.StructureRefId);
     }
 
@@ -64,7 +63,7 @@ public class ObjectRepositoryTests : MongoTestBase
         var lostObject = NewLostObject(Objectenum.Pending);
         await repository.CreateAsync(lostObject);
 
-        var updated = await repository.UpdateStatusAsync(lostObject, (int)Objectenum.Canceled);
+        var updated = await repository.UpdateStatusAsync(lostObject.Id!, (int)Objectenum.Canceled);
 
         Assert.True(updated);
         var persisted = await repository.GetByIdAsync(lostObject.Id!);
@@ -80,7 +79,7 @@ public class ObjectRepositoryTests : MongoTestBase
         var lostObject = NewLostObject(Objectenum.Pending);
         await repository.CreateAsync(lostObject);
 
-        var updated = await repository.UpdateStatusAsync(lostObject, (int)Objectenum.Pending);
+        var updated = await repository.UpdateStatusAsync(lostObject.Id!, (int)Objectenum.Pending);
 
         Assert.False(updated);
     }

@@ -52,7 +52,6 @@ public class ReportsCreateWithLostObjectTests : ApiTestBase
             Description = "Dejada en la biblioteca",
             Status = Objectenum.Pending,
             ReportedAt = DateTime.UtcNow,
-            PhotoUrl = "https://campus.uct.cl/mochila.png",
             StructureRefId = Guid.NewGuid(),
             UserRefId = Guid.NewGuid()
         };

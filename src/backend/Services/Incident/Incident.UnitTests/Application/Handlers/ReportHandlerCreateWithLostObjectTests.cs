@@ -4,6 +4,7 @@ using Incident.Application.Handlers;
 using Incident.Domain.Entities;
 using Incident.Domain.Interfaces;
 using NSubstitute;
+using Incident.UnitTests.TestDoubles;
 
 namespace Incident.UnitTests.Application.Handlers;
 
@@ -21,13 +22,13 @@ public class ReportHandlerCreateWithLostObjectTests
 
     public ReportHandlerCreateWithLostObjectTests()
     {
-        _handler = new ReportHandler(_repository, _lostObjectRepository);
+        _handler = new ReportHandler(_repository, _lostObjectRepository, StubImageProcessor.Instance);
     }
 
     private static CreateReportRequest Request(
         int ticketType = (int)Tickets.Pending,
         string? lostObjectId = null,
-        ComplaintDetails? complaint = null) =>
+        CreateComplaintRequest? complaint = null) =>
         new(
             UserRefId: Guid.NewGuid(),
             StructureRefId: Guid.NewGuid(),
@@ -100,12 +101,10 @@ public class ReportHandlerCreateWithLostObjectTests
     [Fact]
     public async Task CreateReportAsync_ConReclamo_MapeaElDetalleEmbebido()
     {
-        var complaint = new ComplaintDetails
-        {
-            Title = "Fuga de agua",
-            Description = "Baño del segundo piso",
-            Status = Complainenum.Claim
-        };
+        var complaint = new CreateComplaintRequest(
+            Title: "Fuga de agua",
+            Description: "Baño del segundo piso",
+            Status: (int)Complainenum.Claim);
 
         var result = await _handler.CreateReportAsync(Request(complaint: complaint));
 

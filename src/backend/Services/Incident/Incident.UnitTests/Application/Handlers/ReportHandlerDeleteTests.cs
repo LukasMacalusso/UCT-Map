@@ -3,6 +3,7 @@ using Incident.Application.Handlers;
 using Incident.Domain.Entities;
 using Incident.Domain.Interfaces;
 using NSubstitute;
+using Incident.UnitTests.TestDoubles;
 
 namespace Incident.UnitTests.Application.Handlers;
 
@@ -20,7 +21,8 @@ public class ReportHandlerDeleteTests
 
     public ReportHandlerDeleteTests()
     {
-        _handler = new ReportHandler(_repository, Substitute.For<ILostObjectRepository>());
+        _handler = new ReportHandler(
+            _repository, Substitute.For<ILostObjectRepository>(), StubImageProcessor.Instance);
     }
 
     private static Ticket NewTicket(Guid owner, string id = TicketId) => new()
