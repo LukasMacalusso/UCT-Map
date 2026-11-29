@@ -108,7 +108,8 @@ the `role` claim, so clients can show the real name without parsing the email.
 **❌ Error Responses**
 
 - **`400 Bad Request`**: Email or password is missing.
-- **`401 Unauthorized`**: The credentials are invalid.
+- **`401 Unauthorized`**: The credentials are invalid or the account is
+  suspended. Spaces around the email are ignored.
 
 ---
 
@@ -143,7 +144,11 @@ the `role` claim, so clients can show the real name without parsing the email.
 
 **❌ Error Responses**
 
-- **`400 Bad Request`**: A required field is missing or registration fails.
+- **`400 Bad Request`**: A required field is missing, the requested role is
+  not `Student`, or the password does not meet the password policy (the
+  `title` says which rule failed). An already registered email returns the
+  generic `Unable to register the user.` so the endpoint does not reveal which
+  emails exist.
 
 ---
 
@@ -267,6 +272,7 @@ the `role` claim, so clients can show the real name without parsing the email.
 **❌ Error Responses**
 
 - **`400 Bad Request`**: Role cannot be removed or is invalid.
+  A user must keep at least one role, so removing the last one returns `400`.
 - **`403 Forbidden`**: Caller does not have the `Admin` role, or the
   administrator tried to remove their own `Admin` role.
 - **`404 Not Found`**: User or role assignment not found.

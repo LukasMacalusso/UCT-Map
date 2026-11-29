@@ -202,16 +202,58 @@ public sealed class IdentityApiHttpTests : IDisposable
     }
 
     [Fact]
+    public async Task RemoveRole_WhenItIsTheLastRole_ReturnsBadRequestAndKeepsRole()
+    {
+        await _factory.CreateUserAsync(AdminEmail, Role.Admin);
+        var userId = await _factory.CreateUserAsync(StudentEmail, Role.Student, Role.Teacher);
+        var client = await _factory.CreateAuthenticatedClientAsync(AdminEmail);
+        var rolesUrl = $"/api/identity/{userId}/roles";
+
+        var removeOne = await client.DeleteAsync($"{rolesUrl}/{Role.Teacher}");
+        var removeLast = await client.DeleteAsync($"{rolesUrl}/{Role.Student}");
+        var roles = await (await client.GetAsync(rolesUrl)).Content.ReadFromJsonAsync<RoleAssignmentResponse>();
+
+        Assert.Equal(HttpStatusCode.NoContent, removeOne.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, removeLast.StatusCode);
+        Assert.Equal([Role.Student], roles?.Roles);
+    }
+
+    [Fact]
+    public async Task Register_WithWeakPassword_ReturnsTheReason()
+    {
+        var response = await _factory.CreateClient().PostAsJsonAsync(
+            "/api/identity/register",
+            new RegisterRequest("Ana Torres", "ana@uct.cl", "weak"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("Passwords must", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Login_WithSpacesAroundEmail_ReturnsToken()
+    {
+        await _factory.CreateUserAsync(StudentEmail, Role.Student);
+
+        var response = await _factory.CreateClient().PostAsJsonAsync(
+            "/api/identity/login",
+            new LoginRequest($"  {StudentEmail} ", IdentityApiFactory.Password));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
     public async Task AdminProtection_AllowsManagingAnotherAdminWhenOneStaysActive()
     {
         await _factory.CreateUserAsync(AdminEmail, Role.Admin);
         var otherAdminId = await _factory.CreateUserAsync("other-admin@uct.cl", Role.Admin);
         var client = await _factory.CreateAuthenticatedClientAsync(AdminEmail);
 
-        var remove = await client.DeleteAsync($"/api/identity/{otherAdminId}/roles/{Role.Admin}");
+        var demote = await client.PutAsJsonAsync(
+            $"/api/identity/{otherAdminId}/roles",
+            new RoleReplacementRequest([Role.Teacher]));
         var suspend = await client.PostAsync($"/api/identity/{otherAdminId}/suspension", null);
 
-        Assert.Equal(HttpStatusCode.NoContent, remove.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, demote.StatusCode);
         Assert.Equal(HttpStatusCode.OK, suspend.StatusCode);
     }
 

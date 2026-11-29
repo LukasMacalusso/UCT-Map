@@ -41,7 +41,7 @@ public sealed class RoleManagementTests
         var result = await service.RegisterAsync(
             new RegisterRequest("Public User", "public@uct.cl", "Password123!", Role.Admin));
 
-        Assert.Null(result);
+        Assert.Equal("Identity.Register.RoleNotAllowed", result.FirstError.Code);
         Assert.Null(await userManager.FindByEmailAsync("public@uct.cl"));
     }
 
