@@ -5,7 +5,6 @@ import { Button } from '../../components/ui/Button';
 import { SquareButton } from '../../components/ui/SquareButton';
 import { Input } from '../../components/ui/Input';
 import { ModalOverlay } from '../../components/layout/ModalOverlay';
-import { TimedActionCard } from '../../components/ui/TimedActionCard';
 import { queryKeys } from '../../api/queryKeys';
 import {
   useCategories,
@@ -70,10 +69,6 @@ export const EditorFiltersSubView = () => {
   const [categoryIcon, setCategoryIcon] = useState('book');
   const [categoryDescription, setCategoryDescription] = useState('');
 
-  // Deletion modal state
-  const [deletingCategory, setDeletingCategory] = useState<CategoryDto | null>(null);
-  const [deletionError, setDeletionError] = useState<string | null>(null);
-
   // Queries & Mutations
   const { data: categories, isLoading: isCategoriesLoading } = useCategories();
   const createCategory = useCreateCategory();
@@ -82,6 +77,7 @@ export const EditorFiltersSubView = () => {
   const deleteCategory = useDeleteCategory();
 
   const notifyEditor = useUiState((state) => state.notifyEditor);
+  const showAlert = useUiState((state) => state.showAlert);
 
   // Sorted Categories by order
   const sortedCategories = useMemo(() => {
@@ -145,21 +141,43 @@ export const EditorFiltersSubView = () => {
     }
   };
 
-  const handleDeleteCategory = () => {
-    if (!deletingCategory) return;
-    const catName = deletingCategory.name;
+  const handleDeleteCategory = (cat: CategoryDto) => {
+    const catName = cat.name;
 
-    deleteCategory.mutate(deletingCategory.id, {
+    deleteCategory.mutate(cat.id, {
       onSuccess: () => {
-        setDeletingCategory(null);
-        setDeletionError(null);
         notifyEditor(`Filtro "${catName}" eliminado.`);
       },
       onError: (err) => {
-        setDeletionError(
-          err.message || 'No se pudo eliminar el filtro. Puede estar asociado a edificios o salas.',
-        );
+        showAlert({
+          title: 'No se pudo eliminar el filtro',
+          description:
+            err.message ||
+            'No se pudo eliminar el filtro. Puede estar asociado a edificios o salas.',
+          color: 'gray',
+          confirmLabel: 'Entendido',
+        });
       },
+    });
+  };
+
+  const handleRequestDeleteCategory = (cat: CategoryDto) => {
+    showAlert({
+      title: 'Eliminar filtro',
+      description: `¿Estás seguro de que deseas eliminar el filtro "${cat.name}"? Los edificios y salas que tengan este filtro asignado quedarán sin categoría. Esta acción no se puede deshacer.`,
+      initialDurationMs: 1500,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => {},
+        },
+        {
+          label: 'Sí, eliminar',
+          color: 'red',
+          onClick: () => handleDeleteCategory(cat),
+        },
+      ],
     });
   };
 
@@ -355,7 +373,7 @@ export const EditorFiltersSubView = () => {
                           type="button"
                           title="Eliminar filtro"
                           className="!w-9 !h-9 !rounded-xl shrink-0 !shadow-none border border-gray-200 hover:border-page-red transition-colors"
-                          onClick={() => setDeletingCategory(cat)}
+                          onClick={() => handleRequestDeleteCategory(cat)}
                         >
                           <TrashIcon className="w-4 h-4 pointer-events-none text-page-red" />
                         </SquareButton>
@@ -455,52 +473,6 @@ export const EditorFiltersSubView = () => {
             </Button>
           </div>
         </div>
-      </ModalOverlay>
-
-      {/* Modal: Delete Category Confirmation */}
-      <ModalOverlay
-        isOpen={!!deletingCategory}
-        onClose={() => {
-          setDeletingCategory(null);
-          setDeletionError(null);
-        }}
-      >
-        <TimedActionCard
-          title={deletionError ? 'No se pudo eliminar el filtro' : 'Eliminar filtro'}
-          description={
-            deletionError ||
-            `¿Estás seguro de que deseas eliminar el filtro "${deletingCategory?.name}"? Los edificios y salas que tengan este filtro asignado quedarán sin categoría. Esta acción no se puede deshacer.`
-          }
-          initialDurationMs={deletionError ? 0 : 1500}
-          options={
-            deletionError
-              ? [
-                  {
-                    label: 'Entendido',
-                    color: 'gray',
-                    onClick: () => {
-                      setDeletingCategory(null);
-                      setDeletionError(null);
-                    },
-                  },
-                ]
-              : [
-                  {
-                    label: 'Cancelar',
-                    color: 'gray',
-                    onClick: () => {
-                      setDeletingCategory(null);
-                      setDeletionError(null);
-                    },
-                  },
-                  {
-                    label: 'Sí, eliminar',
-                    color: 'red',
-                    onClick: handleDeleteCategory,
-                  },
-                ]
-          }
-        />
       </ModalOverlay>
     </div>
   );

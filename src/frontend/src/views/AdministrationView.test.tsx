@@ -1,8 +1,11 @@
 import { screen, fireEvent, act, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { AdministrationView } from './AdministrationView';
+import { ModalOverlay } from '../components/layout/ModalOverlay';
+import { TimedActionCard } from '../components/ui/TimedActionCard';
 import { renderWithQueryClient } from '../test/renderWithQueryClient';
 import { useAuthState } from '../states/authState';
+import { useUiState } from '../states/uiState';
 import { Role } from '../constants/role';
 import type { UserIdentity } from '../interfaces/identities/UserIdentity';
 
@@ -36,10 +39,29 @@ const makeUsers = (total: number): UserIdentity[] =>
     isSuspended: false,
   }));
 
+const GlobalAlertOutlet = () => {
+  const globalAlert = useUiState((state) => state.globalAlert);
+  const closeAlert = useUiState((state) => state.closeAlert);
+  return (
+    <ModalOverlay isOpen={!!globalAlert} onClose={closeAlert}>
+      {globalAlert && (
+        <TimedActionCard
+          key={globalAlert.id}
+          title={globalAlert.title}
+          description={globalAlert.description}
+          initialDurationMs={globalAlert.initialDurationMs}
+          options={globalAlert.options}
+        />
+      )}
+    </ModalOverlay>
+  );
+};
+
 describe('AdministrationView', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     useAuthState.getState().mockLoginAs(Role.Admin);
+    useUiState.setState({ activePanel: 'none', editorToast: null, globalAlert: null });
   });
 
   afterEach(() => {
@@ -202,7 +224,12 @@ describe('AdministrationView', () => {
   it('muestra error si falla el cambio de rol', async () => {
     getAllUsersMock.mockResolvedValue(makeUsers(2));
     updateUserRoleMock.mockRejectedValue(new Error('fail'));
-    renderWithQueryClient(<AdministrationView />);
+    renderWithQueryClient(
+      <>
+        <AdministrationView />
+        <GlobalAlertOutlet />
+      </>,
+    );
 
     await screen.findByText('Usuario 1');
 
@@ -226,7 +253,12 @@ describe('AdministrationView', () => {
   it('muestra error si falla la suspensión', async () => {
     getAllUsersMock.mockResolvedValue(makeUsers(2));
     suspendUserMock.mockRejectedValue(new Error('fail'));
-    renderWithQueryClient(<AdministrationView />);
+    renderWithQueryClient(
+      <>
+        <AdministrationView />
+        <GlobalAlertOutlet />
+      </>,
+    );
 
     await screen.findByText('Usuario 1');
 

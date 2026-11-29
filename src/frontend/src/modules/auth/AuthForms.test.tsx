@@ -5,6 +5,7 @@ import { LoginForm } from './LoginForm';
 import { RegisterForm } from './RegisterForm';
 import { renderWithQueryClient } from '../../test/renderWithQueryClient';
 import { useAuthState } from '../../states/authState';
+import { useUiState } from '../../states/uiState';
 
 const { mutateAsyncLoginMock, mutateAsyncRegisterMock } = vi.hoisted(() => ({
   mutateAsyncLoginMock: vi.fn(),
@@ -32,7 +33,8 @@ vi.mock('../../hooks/useRegister', () => ({
 describe('AuthForms', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    useAuthState.setState({ token: null, user: null, role: null });
+    useAuthState.setState({ token: null, user: null, isAuthenticated: false });
+    useUiState.setState({ activePanel: 'none', editorToast: null, globalAlert: null });
   });
 
   describe('LoginForm', () => {
@@ -90,7 +92,6 @@ describe('AuthForms', () => {
   describe('RegisterForm', () => {
     it('renders form and submits registration successfully for @uct.cl and @alu.uct.cl', async () => {
       const onSwitchToLogin = vi.fn();
-      vi.spyOn(window, 'alert').mockImplementation(() => {});
       mutateAsyncRegisterMock.mockResolvedValueOnce({ id: 'u1' });
 
       renderWithQueryClient(
@@ -127,7 +128,6 @@ describe('AuthForms', () => {
     });
 
     it('shows visual feedback error and blocks registration for non-institutional email', () => {
-      const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
       renderWithQueryClient(
         <MemoryRouter>
           <RegisterForm onSwitchToLogin={vi.fn()} />
@@ -152,14 +152,13 @@ describe('AuthForms', () => {
       const submitButton = screen.getByRole('button', { name: 'Registrarse' });
       fireEvent.click(submitButton);
 
-      expect(alertSpy).toHaveBeenCalledWith(
+      expect(useUiState.getState().globalAlert?.description).toBe(
         'Debes utilizar un correo institucional terminado en @uct.cl o @alu.uct.cl.',
       );
       expect(mutateAsyncRegisterMock).not.toHaveBeenCalled();
     });
 
-    it('alerts when passwords do not match', () => {
-      const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    it('shows global alert when passwords do not match', () => {
       renderWithQueryClient(
         <MemoryRouter>
           <RegisterForm onSwitchToLogin={vi.fn()} />
@@ -173,7 +172,27 @@ describe('AuthForms', () => {
       const submitButton = screen.getByRole('button', { name: 'Registrarse' });
       fireEvent.click(submitButton);
 
-      expect(alertSpy).toHaveBeenCalledWith('Las contraseñas no coinciden');
+      expect(useUiState.getState().globalAlert?.title).toBe('Contraseñas no coinciden');
+      expect(mutateAsyncRegisterMock).not.toHaveBeenCalled();
+    });
+
+    it('shows global alert when password does not meet security rules', () => {
+      renderWithQueryClient(
+        <MemoryRouter>
+          <RegisterForm onSwitchToLogin={vi.fn()} />
+        </MemoryRouter>,
+      );
+
+      const emailInput = screen.getByPlaceholderText('usuario@uct.cl');
+      const passwordInputs = screen.getAllByPlaceholderText('••••••••');
+      fireEvent.change(emailInput, { target: { value: 'juan@uct.cl' } });
+      fireEvent.change(passwordInputs[0], { target: { value: 'short' } });
+      fireEvent.change(passwordInputs[1], { target: { value: 'short' } });
+
+      const submitButton = screen.getByRole('button', { name: 'Registrarse' });
+      fireEvent.click(submitButton);
+
+      expect(useUiState.getState().globalAlert?.title).toBe('Contraseña insegura');
       expect(mutateAsyncRegisterMock).not.toHaveBeenCalled();
     });
   });

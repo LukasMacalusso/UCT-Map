@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useUiState } from '../../states/uiState';
 import { useAuthState } from '../../states/authState';
 import { ModalOverlay } from './ModalOverlay';
+import { TimedActionCard } from '../ui/TimedActionCard';
 import {
   UserProfilePanel,
   type UserProfileMeetingItem,
@@ -43,6 +44,8 @@ export const GlobalModals = () => {
   const activePanel = useUiState((state) => state.activePanel);
   const closePanel = useUiState((state) => state.closePanel);
   const editorToast = useUiState((state) => state.editorToast);
+  const globalAlert = useUiState((state) => state.globalAlert);
+  const closeAlert = useUiState((state) => state.closeAlert);
   const user = useAuthState((state) => state.user);
   const logout = useAuthState((state) => state.logout);
   const navigate = useNavigate();
@@ -217,6 +220,18 @@ export const GlobalModals = () => {
             isCancellingMeeting={
               updateMeetingStatus.isPending || Boolean(cancelMeeting?.isPending)
             }
+          />
+        )}
+      </ModalOverlay>
+
+      <ModalOverlay isOpen={!!globalAlert} onClose={closeAlert}>
+        {globalAlert && (
+          <TimedActionCard
+            key={globalAlert.id}
+            title={globalAlert.title}
+            description={globalAlert.description}
+            initialDurationMs={globalAlert.initialDurationMs}
+            options={globalAlert.options}
           />
         )}
       </ModalOverlay>

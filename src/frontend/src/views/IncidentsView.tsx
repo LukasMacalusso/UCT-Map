@@ -10,8 +10,8 @@ import { IncidentCard } from '../modules/incidents/IncidentCard';
 import { ChangeReportStatusModal } from '../modules/incidents/ChangeReportStatusModal';
 import { PublishReportCard, type PublishIncidentReportData } from '../modules/incidents/PublishReportCard';
 import { useReports, useCreateReport, useDeleteReport } from '../hooks/useReports';
-import { TimedActionCard } from '../components/ui/TimedActionCard';
 import { useAuthState } from '../states/authState';
+import { useUiState } from '../states/uiState';
 import { RoleGuard } from '../router/RoleGuard';
 import { Role, ROLES } from '../constants/role';
 import { useCampuses, useStructures, useBuildingLocations } from '../hooks/useCampus';
@@ -53,11 +53,36 @@ export const IncidentsView = () => {
   const createReport = useCreateReport();
   const deleteReport = useDeleteReport();
   const currentUser = useAuthState((state) => state.user);
+  const showAlert = useUiState((state) => state.showAlert);
   const canManageStatus =
     currentUser?.role === Role.Admin || currentUser?.role === Role.ComplaintsOfficer;
   const canDeleteReport = canManageStatus;
   const [selectedStatusReport, setSelectedStatusReport] = useState<ReportDto | null>(null);
-  const [deletingReport, setDeletingReport] = useState<ReportDto | null>(null);
+
+  const handleRequestDeleteReport = (report: ReportDto) => {
+    showAlert({
+      title: 'Eliminar reporte',
+      description: `¿Estás seguro de que deseas eliminar el reporte "${
+        report.complaintDetails?.title || 'Reporte'
+      }"? Esta acción no se puede deshacer.`,
+      initialDurationMs: 1500,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => {},
+        },
+        {
+          label: 'Sí, eliminar',
+          color: 'red',
+          onClick: () => {
+            if (!report.id) return;
+            deleteReport.mutate(report.id);
+          },
+        },
+      ],
+    });
+  };
 
   const params = useMemo<ReportSearchParams>(
     () => ({
@@ -273,7 +298,7 @@ export const IncidentsView = () => {
                       canManageStatus ? () => setSelectedStatusReport(report) : undefined
                     }
                     onDeleteClick={
-                      canDeleteReport ? () => setDeletingReport(report) : undefined
+                      canDeleteReport ? () => handleRequestDeleteReport(report) : undefined
                     }
                   />
                 );
@@ -311,35 +336,6 @@ export const IncidentsView = () => {
           undefined
         }
       />
-
-      <ModalOverlay isOpen={!!deletingReport} onClose={() => setDeletingReport(null)}>
-        <TimedActionCard
-          title="Eliminar reporte"
-          description={`¿Estás seguro de que deseas eliminar el reporte "${
-            deletingReport?.complaintDetails?.title || 'Reporte'
-          }"? Esta acción no se puede deshacer.`}
-          initialDurationMs={1500}
-          options={[
-            {
-              label: 'Cancelar',
-              color: 'gray',
-              onClick: () => setDeletingReport(null),
-            },
-            {
-              label: 'Sí, eliminar',
-              color: 'red',
-              onClick: () => {
-                if (!deletingReport?.id) return;
-                deleteReport.mutate(deletingReport.id, {
-                  onSuccess: () => {
-                    setDeletingReport(null);
-                  },
-                });
-              },
-            },
-          ]}
-        />
-      </ModalOverlay>
     </div>
   );
 };

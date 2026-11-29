@@ -3,6 +3,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import EyeIcon from '../../assets/svg/icons/icon_eye.svg?react';
 import { useRegister } from '../../hooks/useRegister';
+import { useUiState } from '../../states/uiState';
 
 interface RegisterFormProps {
   onSwitchToLogin: () => void;
@@ -23,6 +24,7 @@ export const RegisterForm = ({ onSwitchToLogin }: RegisterFormProps) => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const { mutateAsync: register, isPending: isRegisterLoading, error: registerError, reset: resetRegisterError } = useRegister();
+  const showAlert = useUiState((state) => state.showAlert);
 
   const isEmailValid = useMemo(() => isInstitutionalEmail(registerEmail), [registerEmail]);
   const emailError = useMemo(() => {
@@ -65,17 +67,29 @@ export const RegisterForm = ({ onSwitchToLogin }: RegisterFormProps) => {
     setEmailTouched(true);
 
     if (registerPassword !== registerConfirmPassword) {
-      alert("Las contraseñas no coinciden");
+      showAlert({
+        title: 'Contraseñas no coinciden',
+        description: 'Las contraseñas no coinciden. Verifica que ambas sean idénticas.',
+        color: 'red',
+      });
       return;
     }
 
     if (!isEmailValid) {
-      alert("Debes utilizar un correo institucional terminado en @uct.cl o @alu.uct.cl.");
+      showAlert({
+        title: 'Correo institucional requerido',
+        description: 'Debes utilizar un correo institucional terminado en @uct.cl o @alu.uct.cl.',
+        color: 'red',
+      });
       return;
     }
 
     if (!isPasswordValid) {
-      alert("La contraseña no cumple con los requisitos de seguridad requeridos.");
+      showAlert({
+        title: 'Contraseña insegura',
+        description: 'La contraseña no cumple con los requisitos de seguridad requeridos.',
+        color: 'red',
+      });
       return;
     }
 
@@ -91,8 +105,13 @@ export const RegisterForm = ({ onSwitchToLogin }: RegisterFormProps) => {
       setEmailTouched(false);
       setRegisterPassword('');
       setRegisterConfirmPassword('');
-      
-      alert("¡Cuenta creada con éxito! Ahora inicia sesión.");
+
+      showAlert({
+        title: '¡Cuenta creada con éxito!',
+        description: '¡Cuenta creada con éxito! Ahora inicia sesión.',
+        color: 'blue',
+        onConfirm: onSwitchToLogin,
+      });
       onSwitchToLogin();
     } catch {
       return;

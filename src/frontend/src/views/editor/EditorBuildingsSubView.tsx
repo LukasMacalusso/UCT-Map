@@ -7,7 +7,6 @@ import { Button } from '../../components/ui/Button';
 import { SquareButton } from '../../components/ui/SquareButton';
 import { Input } from '../../components/ui/Input';
 import { ModalOverlay } from '../../components/layout/ModalOverlay';
-import { TimedActionCard } from '../../components/ui/TimedActionCard';
 import {
   useBuildingLocations,
   useCampuses,
@@ -58,8 +57,6 @@ export const EditorBuildingsSubView = () => {
   const [editRoomName, setEditRoomName] = useState('');
   const [editRoomFloor, setEditRoomFloor] = useState<number>(1);
 
-  const [deletingRoom, setDeletingRoom] = useState<RoomDto | null>(null);
-
   // Building edit modal state
   const [isEditBuildingOpen, setIsEditBuildingOpen] = useState(false);
   const [editBuildingName, setEditBuildingName] = useState('');
@@ -71,11 +68,6 @@ export const EditorBuildingsSubView = () => {
   const [isEditStructureOpen, setIsEditStructureOpen] = useState(false);
   const [editStructureName, setEditStructureName] = useState('');
   const [editStructureCategoryId, setEditStructureCategoryId] = useState('');
-
-  // Delete modal states (visual)
-  const [isDeleteBuildingModalOpen, setIsDeleteBuildingModalOpen] = useState(false);
-  const [isDeleteStructureModalOpen, setIsDeleteStructureModalOpen] = useState(false);
-  const [isDeleteFloorModalOpen, setIsDeleteFloorModalOpen] = useState(false);
 
   // Queries
   const { data: campuses } = useCampuses();
@@ -97,6 +89,7 @@ export const EditorBuildingsSubView = () => {
   const deleteStructure = useDeleteStructure();
 
   const notifyEditor = useUiState((state) => state.notifyEditor);
+  const showAlert = useUiState((state) => state.showAlert);
 
   // Active Building / Structure
   const selectedBuilding = useMemo(
@@ -242,15 +235,112 @@ export const EditorBuildingsSubView = () => {
     );
   };
 
-  const handleDeleteRoom = () => {
-    if (!deletingRoom) return;
+  const handleRequestDeleteRoom = (room: RoomDto) => {
+    showAlert({
+      title: 'Eliminar sala',
+      description: `¿Estás seguro de que deseas eliminar la sala "${room.name}"? Esta acción no se puede deshacer.`,
+      initialDurationMs: 1500,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => {},
+        },
+        {
+          label: 'Sí, eliminar',
+          color: 'red',
+          onClick: () => {
+            const rName = room.name;
+            deleteRoom.mutate(room.id, {
+              onSuccess: () => {
+                notifyEditor(`Sala "${rName}" eliminada.`);
+              },
+            });
+          },
+        },
+      ],
+    });
+  };
 
-    const rName = deletingRoom.name;
-    deleteRoom.mutate(deletingRoom.id, {
-      onSuccess: () => {
-        setDeletingRoom(null);
-        notifyEditor(`Sala "${rName}" eliminada.`);
-      },
+  const handleRequestDeleteBuilding = () => {
+    if (!selectedBuilding) return;
+    const targetBuilding = selectedBuilding;
+    showAlert({
+      title: 'Eliminar Edificio',
+      description: `¿Estás seguro de que deseas eliminar el edificio "${targetBuilding.name}"? Esta acción no se puede deshacer.`,
+      initialDurationMs: 1500,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => {},
+        },
+        {
+          label: 'Sí, eliminar',
+          color: 'red',
+          onClick: () => {
+            const bName = targetBuilding.name || 'Edificio';
+            deleteBuilding.mutate(targetBuilding.id, {
+              onSuccess: () => {
+                setSelectedId(null);
+                notifyEditor(`Edificio "${bName}" eliminado.`);
+              },
+            });
+          },
+        },
+      ],
+    });
+  };
+
+  const handleRequestDeleteStructure = () => {
+    if (!selectedStructure) return;
+    const targetStructure = selectedStructure;
+    showAlert({
+      title: 'Eliminar Estructura',
+      description: `¿Estás seguro de que deseas eliminar la estructura "${targetStructure.name}"? Esta acción no se puede deshacer.`,
+      initialDurationMs: 1500,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => {},
+        },
+        {
+          label: 'Sí, eliminar',
+          color: 'red',
+          onClick: () => {
+            const sName = targetStructure.name || 'Estructura';
+            deleteStructure.mutate(targetStructure.id, {
+              onSuccess: () => {
+                setSelectedId(null);
+                notifyEditor(`Estructura "${sName}" eliminada.`);
+              },
+            });
+          },
+        },
+      ],
+    });
+  };
+
+  const handleRequestDeleteFloor = () => {
+    showAlert({
+      title: 'Eliminar Piso',
+      description: `¿Estás seguro de que deseas eliminar el piso del edificio "${selectedBuilding?.name}"?`,
+      initialDurationMs: 1500,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => {},
+        },
+        {
+          label: 'Sí, eliminar',
+          color: 'red',
+          onClick: () => {
+            notifyEditor('Piso eliminado con éxito.');
+          },
+        },
+      ],
     });
   };
 
@@ -485,7 +575,7 @@ export const EditorBuildingsSubView = () => {
                       variant="outline"
                       color="red"
                       className="!w-auto flex items-center gap-2 text-sm font-bold"
-                      onClick={() => setIsDeleteStructureModalOpen(true)}
+                      onClick={handleRequestDeleteStructure}
                     >
                       <TrashIcon className="w-4 h-4" />
                       Eliminar estructura
@@ -560,7 +650,7 @@ export const EditorBuildingsSubView = () => {
                       variant="outline"
                       color="red"
                       className="!w-auto flex items-center gap-2 text-sm font-bold"
-                      onClick={() => setIsDeleteBuildingModalOpen(true)}
+                      onClick={handleRequestDeleteBuilding}
                     >
                       <TrashIcon className="w-4 h-4" />
                       Eliminar edificio
@@ -643,7 +733,7 @@ export const EditorBuildingsSubView = () => {
                         variant="outline"
                         color="red"
                         className="!w-auto flex items-center gap-2 text-sm font-bold"
-                        onClick={() => setIsDeleteFloorModalOpen(true)}
+                        onClick={handleRequestDeleteFloor}
                       >
                         <TrashIcon className="w-4 h-4" />
                         Eliminar piso
@@ -751,7 +841,7 @@ export const EditorBuildingsSubView = () => {
                               type="button"
                               title="Eliminar sala"
                               className="!w-10 !h-10 !rounded-xl shrink-0 !shadow-none border border-gray-200 hover:border-page-red hover:bg-red-50/70 active:!bg-page-red transition-colors [&>span]:!w-5 [&>span]:!h-5"
-                              onClick={() => setDeletingRoom(room)}
+                              onClick={() => handleRequestDeleteRoom(room)}
                             >
                               <TrashIcon className="w-5 h-5 pointer-events-none text-page-red" />
                             </SquareButton>
@@ -883,27 +973,6 @@ export const EditorBuildingsSubView = () => {
         </div>
       </ModalOverlay>
 
-      {/* Modal: Delete Room Confirmation */}
-      <ModalOverlay isOpen={!!deletingRoom} onClose={() => setDeletingRoom(null)}>
-        <TimedActionCard
-          title="Eliminar sala"
-          description={`¿Estás seguro de que deseas eliminar la sala "${deletingRoom?.name}"? Esta acción no se puede deshacer.`}
-          initialDurationMs={1500}
-          options={[
-            {
-              label: 'Cancelar',
-              color: 'gray',
-              onClick: () => setDeletingRoom(null),
-            },
-            {
-              label: 'Sí, eliminar',
-              color: 'red',
-              onClick: handleDeleteRoom,
-            },
-          ]}
-        />
-      </ModalOverlay>
-
       {/* Modal: Edit Building Properties */}
       <ModalOverlay isOpen={isEditBuildingOpen} onClose={() => setIsEditBuildingOpen(false)}>
         <div className="w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
@@ -1032,101 +1101,6 @@ export const EditorBuildingsSubView = () => {
             </Button>
           </div>
         </div>
-      </ModalOverlay>
-
-      {/* Modal: Delete Building Confirmation */}
-      <ModalOverlay
-        isOpen={isDeleteBuildingModalOpen}
-        onClose={() => setIsDeleteBuildingModalOpen(false)}
-      >
-        <TimedActionCard
-          title="Eliminar Edificio"
-          description={`¿Estás seguro de que deseas eliminar el edificio "${selectedBuilding?.name}"? Esta acción no se puede deshacer.`}
-          initialDurationMs={1500}
-          options={[
-            {
-              label: 'Cancelar',
-              color: 'gray',
-              onClick: () => setIsDeleteBuildingModalOpen(false),
-            },
-            {
-              label: 'Sí, eliminar',
-              color: 'red',
-              onClick: () => {
-                if (!selectedBuilding) return;
-                const bName = selectedBuilding.name || 'Edificio';
-                deleteBuilding.mutate(selectedBuilding.id, {
-                  onSuccess: () => {
-                    setIsDeleteBuildingModalOpen(false);
-                    setSelectedId(null);
-                    notifyEditor(`Edificio "${bName}" eliminado.`);
-                  },
-                });
-              },
-            },
-          ]}
-        />
-      </ModalOverlay>
-
-      {/* Modal: Delete Structure Confirmation */}
-      <ModalOverlay
-        isOpen={isDeleteStructureModalOpen}
-        onClose={() => setIsDeleteStructureModalOpen(false)}
-      >
-        <TimedActionCard
-          title="Eliminar Estructura"
-          description={`¿Estás seguro de que deseas eliminar la estructura "${selectedStructure?.name}"? Esta acción no se puede deshacer.`}
-          initialDurationMs={1500}
-          options={[
-            {
-              label: 'Cancelar',
-              color: 'gray',
-              onClick: () => setIsDeleteStructureModalOpen(false),
-            },
-            {
-              label: 'Sí, eliminar',
-              color: 'red',
-              onClick: () => {
-                if (!selectedStructure) return;
-                const sName = selectedStructure.name || 'Estructura';
-                deleteStructure.mutate(selectedStructure.id, {
-                  onSuccess: () => {
-                    setIsDeleteStructureModalOpen(false);
-                    setSelectedId(null);
-                    notifyEditor(`Estructura "${sName}" eliminada.`);
-                  },
-                });
-              },
-            },
-          ]}
-        />
-      </ModalOverlay>
-
-      {/* Modal: Delete Floor Confirmation (Visual) */}
-      <ModalOverlay
-        isOpen={isDeleteFloorModalOpen}
-        onClose={() => setIsDeleteFloorModalOpen(false)}
-      >
-        <TimedActionCard
-          title="Eliminar Piso"
-          description={`¿Estás seguro de que deseas eliminar el piso del edificio "${selectedBuilding?.name}"?`}
-          initialDurationMs={1500}
-          options={[
-            {
-              label: 'Cancelar',
-              color: 'gray',
-              onClick: () => setIsDeleteFloorModalOpen(false),
-            },
-            {
-              label: 'Sí, eliminar',
-              color: 'red',
-              onClick: () => {
-                setIsDeleteFloorModalOpen(false);
-                notifyEditor('Piso eliminado con éxito.');
-              },
-            },
-          ]}
-        />
       </ModalOverlay>
     </div>
   );

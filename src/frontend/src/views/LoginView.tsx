@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthState } from '../states/authState';
 import { Button } from '../components/ui/Button';
+import { GlobalModals } from '../components/layout/GlobalModals';
 import { LoginForm } from '../modules/auth/LoginForm';
 import { RegisterForm } from '../modules/auth/RegisterForm';
 import logoUrl from '../assets/svg/logo.svg';
@@ -171,7 +172,7 @@ export const LoginView = () => {
         </div>
       </div>
 
-
+      <GlobalModals />
 
     </div>
   );
