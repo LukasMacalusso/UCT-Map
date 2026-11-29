@@ -230,11 +230,11 @@ export const AdministrationView = () => {
     <div className="p-6 min-h-screen bg-transparent flex flex-col gap-6">
 
       {/* Filter Bar */}
-      <div className="py-2 px-4 flex flex-col gap-4">
+      <div className="py-2 px-2 sm:px-4 flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-end gap-4">
 
           {/* User Search */}
-          <div className="w-80">
+          <div className="w-full sm:w-72 lg:w-80">
             <SearchInput
               label="Búsqueda"
               placeholder="Buscar por nombre o correo..."
@@ -246,7 +246,7 @@ export const AdministrationView = () => {
           </div>
 
           {/* Role Filter */}
-          <div className="w-72">
+          <div className="w-full sm:w-64 lg:w-72">
             <Select
               label="Rol"
               options={roleOptions}
@@ -285,7 +285,7 @@ export const AdministrationView = () => {
         ) : filteredUsers.length === 0 ? (
           <EmptyState message="No se encontraron usuarios" />
         ) : (
-          <div className="flex items-start gap-6">
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-start gap-6">
             <div className="flex-1 flex flex-col gap-4 min-w-0">
               {paginatedUsers.map((user) => (
                 <UserManagementCard

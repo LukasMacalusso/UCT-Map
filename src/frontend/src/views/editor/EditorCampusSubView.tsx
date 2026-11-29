@@ -243,7 +243,7 @@ export const EditorCampusSubView = () => {
       showCampusSelector={false}
       showControls={false}
     >
-      <div className="absolute top-6 right-6 bottom-6 z-40 flex w-[28.25rem] flex-col">
+      <div className="absolute top-6 right-4 sm:right-6 bottom-6 z-40 flex w-[calc(100%-2rem)] sm:w-[24rem] lg:w-[28.25rem] max-w-[28.25rem] flex-col">
         <Panel
           withUctBorder={false}
           size="sm"

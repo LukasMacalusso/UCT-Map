@@ -434,7 +434,7 @@ export const EditorBuildingsSubView = () => {
     <div className="w-full h-full bg-transparent p-6 flex flex-col gap-5 overflow-hidden">
       {/* Top Filter & Search Bar */}
       <div className="flex flex-wrap items-end justify-end gap-3 flex-shrink-0">
-        <div className="w-72">
+        <div className="w-full sm:w-64 lg:w-72">
           <SearchInput
             label="Búsqueda"
             labelColor="text-white"
@@ -446,7 +446,7 @@ export const EditorBuildingsSubView = () => {
           />
         </div>
 
-        <div className="w-52">
+        <div className="w-full sm:w-48 lg:w-52">
           <Select
             label="Tipo"
             options={typeOptions}
@@ -456,7 +456,7 @@ export const EditorBuildingsSubView = () => {
           />
         </div>
 
-        <div className="w-64">
+        <div className="w-full sm:w-56 lg:w-64">
           <Select
             label="Campus"
             options={campusOptions}
@@ -859,7 +859,7 @@ export const EditorBuildingsSubView = () => {
 
       {/* Modal: Add Room */}
       <ModalOverlay isOpen={isAddRoomOpen} onClose={() => setIsAddRoomOpen(false)}>
-        <div className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Añadir nueva sala
@@ -917,7 +917,7 @@ export const EditorBuildingsSubView = () => {
 
       {/* Modal: Edit Room */}
       <ModalOverlay isOpen={!!editingRoom} onClose={() => setEditingRoom(null)}>
-        <div className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Editar sala
@@ -975,7 +975,7 @@ export const EditorBuildingsSubView = () => {
 
       {/* Modal: Edit Building Properties */}
       <ModalOverlay isOpen={isEditBuildingOpen} onClose={() => setIsEditBuildingOpen(false)}>
-        <div className="w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(32rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Editar edificio
@@ -1050,7 +1050,7 @@ export const EditorBuildingsSubView = () => {
 
       {/* Modal: Edit Structure Properties */}
       <ModalOverlay isOpen={isEditStructureOpen} onClose={() => setIsEditStructureOpen(false)}>
-        <div className="w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(32rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Editar estructura

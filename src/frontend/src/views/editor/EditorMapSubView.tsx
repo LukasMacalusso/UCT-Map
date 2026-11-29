@@ -320,7 +320,7 @@ export const EditorMapSubView = () => {
 
       {/* Modal: Create Building or Structure */}
       <ModalOverlay isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)}>
-        <div className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Nuevo Marcador en el Mapa

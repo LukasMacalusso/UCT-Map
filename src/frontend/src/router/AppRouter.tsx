@@ -14,12 +14,21 @@ import { EditorMapSubView } from '../views/editor/EditorMapSubView';
 import { EditorCampusSubView } from '../views/editor/EditorCampusSubView';
 import { EditorBuildingsSubView } from '../views/editor/EditorBuildingsSubView';
 import { EditorFiltersSubView } from '../views/editor/EditorFiltersSubView';
+import { MobileDownloadView } from '../views/MobileDownloadView';
+import { useIsMobileDevice } from '../hooks/useIsMobileDevice';
 import { Role } from '../constants/role';
 
 export const AppRouter = () => {
+  const isMobileDevice = useIsMobileDevice();
+
+  if (isMobileDevice) {
+    return <MobileDownloadView />;
+  }
+
   return (
     <Routes>
       <Route path="/login" element={<LoginView />} />
+      <Route path="/mobile" element={<MobileDownloadView />} />
 
       <Route element={<AppLayout />}>
 

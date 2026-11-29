@@ -114,7 +114,7 @@ export const ModalOverlay = ({ isOpen, onClose, children, className = '' }: Moda
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
-        className={`max-h-full outline-none opacity-100 scale-100 translate-y-0 transition-all duration-300 motion-reduce:transition-none starting:opacity-0 starting:scale-95 starting:translate-y-4 ${className}`.trim()}
+        className={`max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto outline-none opacity-100 scale-100 translate-y-0 transition-all duration-300 motion-reduce:transition-none starting:opacity-0 starting:scale-95 starting:translate-y-4 ${className}`.trim()}
       >
         {children}
       </div>
