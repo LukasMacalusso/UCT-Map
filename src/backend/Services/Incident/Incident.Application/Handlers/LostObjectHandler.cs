@@ -163,7 +163,8 @@ public class LostObjectHandler : ILostObjectHandler
         return Result.Success;
     }
 
-    public async Task<ErrorOr<StoredPhoto>> GetPhotoAsync(string id, string photoId){
+    public async Task<ErrorOr<StoredPhoto>> GetPhotoAsync(string id, string photoId)
+    {
         var lostObject = await _lostObjectRepository.GetByIdAsync(id);
         if (lostObject is null) return Error.NotFound(
                 code: "LostObject.NotFound",
