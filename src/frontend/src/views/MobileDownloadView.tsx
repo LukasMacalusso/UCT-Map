@@ -19,7 +19,7 @@ export const MobileDownloadView = () => {
               alt="UCT Logo"
               className="w-16 h-16 object-contain"
             />
-            <div className="ml-3 flex flex-col justify-center text-left">
+            <div className="ml-3 flex flex-col justify-center text-left font-logo">
               <span className="text-gray-800 font-black text-3xl leading-none tracking-wide block">
                 UCT
               </span>
@@ -31,7 +31,7 @@ export const MobileDownloadView = () => {
 
           {/* Title & Description */}
           <div className="flex flex-col gap-2">
-            <h1 className="text-2xl font-black text-gray-800 uppercase tracking-tight leading-tight">
+            <h1 className="text-2xl font-bold text-gray-800 uppercase tracking-tight leading-tight">
               En la comodidad de tu bolsillo
             </h1>
             <p className="text-sm text-gray-600 font-medium leading-relaxed">

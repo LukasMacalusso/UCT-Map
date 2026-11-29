@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Select } from '../components/ui/Select';
 import { Button } from '../components/ui/Button';
+import { SearchInput } from '../components/ui/SearchInput';
+import { CloseButton } from '../components/ui/ExitButton';
+import { Panel } from '../components/layout/Panel';
 import { EmptyState } from '../components/ui/EmptyState';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { Pagination } from '../components/ui/Pagination';
@@ -26,8 +29,10 @@ import { formatRelativeTime } from '../utils/date';
 import type { ReportSearchParams } from '../dtos/incident/reports/ReportSearchParams';
 import type { ReportDto } from '../dtos/incident/reports/ReportDto';
 
+import SearchIcon from '../assets/svg/icons/icon_search.svg?react';
 import BuildingIcon from '../assets/svg/icons/icon_building.svg?react';
 import SortIcon from '../assets/svg/icons/icon_sort.svg?react';
+import FilterIcon from '../assets/svg/icons/icon_filter.svg?react';
 import PlusIcon from '../assets/svg/icons/icon_plus.svg?react';
 
 const PAGE_SIZE = 10;
@@ -35,9 +40,11 @@ const PAGE_SIZE = 10;
 type ReportPrefill = { campusId?: string; structureName?: string };
 
 export const IncidentsView = () => {
+  const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState('reciente');
   const [campusId, setCampusId] = useState('');
   const [structureId, setStructureId] = useState('');
+  const [isFiltersPanelOpen, setIsFiltersPanelOpen] = useState(false);
   const [page, setPage] = useState(1);
   const location = useLocation();
   const navigate = useNavigate();
@@ -105,14 +112,34 @@ export const IncidentsView = () => {
   }, [buildings, structures]);
 
   const visibleReports = useMemo(() => {
+    const normalizedSearch = searchQuery.trim().toLowerCase();
     const items = (data?.items ?? []).filter((report) => report.complaintDetails != null);
-    if (!campusId) return items;
+
     return items.filter((report) => {
-      if (!report.structureRefId) return false;
-      const location = locationsById.get(report.structureRefId);
-      return location?.campusId === campusId;
+      if (campusId) {
+        if (!report.structureRefId) return false;
+        const loc = locationsById.get(report.structureRefId);
+        if (loc?.campusId !== campusId) return false;
+      }
+
+      if (normalizedSearch) {
+        const title = report.complaintDetails?.title?.toLowerCase() ?? '';
+        const description = report.complaintDetails?.description?.toLowerCase() ?? '';
+        const locName = report.structureRefId
+          ? (locationsById.get(report.structureRefId)?.name.toLowerCase() ?? '')
+          : '';
+        if (
+          !title.includes(normalizedSearch) &&
+          !description.includes(normalizedSearch) &&
+          !locName.includes(normalizedSearch)
+        ) {
+          return false;
+        }
+      }
+
+      return true;
     });
-  }, [data?.items, campusId, locationsById]);
+  }, [data?.items, campusId, locationsById, searchQuery]);
 
   const campusNames = useMemo(
     () => new Map(campuses.map((campus) => [campus.id, campus.name])),
@@ -146,6 +173,11 @@ export const IncidentsView = () => {
       })),
   ];
 
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    setPage(1);
+  };
+
   const handleCampusChange = (value: string) => {
     setCampusId(value);
     setStructureId('');
@@ -161,6 +193,15 @@ export const IncidentsView = () => {
     setSortOrder(value);
     setPage(1);
   };
+
+  const handleClearFilters = () => {
+    setSortOrder('reciente');
+    setCampusId('');
+    setStructureId('');
+    setPage(1);
+  };
+
+  const hasActiveFilters = sortOrder !== 'reciente' || Boolean(campusId) || Boolean(structureId);
 
   const isAuthenticated = useAuthState((state) => state.isAuthenticated);
 
@@ -208,35 +249,17 @@ export const IncidentsView = () => {
   };
 
   return (
-    <div className="p-6 min-h-screen bg-transparent flex flex-col gap-6">
-      <div className="py-2 px-4 flex flex-wrap items-end justify-end gap-4">
-        <div className="w-52">
-          <Select
-            label="Ordenar por"
-            options={sortOptions}
-            value={sortOrder}
-            onChange={handleSortChange}
-            icon={<SortIcon className="w-5 h-5 text-gray-700" />}
-          />
-        </div>
-
-        <div className="w-72">
-          <Select
-            label="Campus"
-            options={campusOptions}
-            value={campusId}
-            onChange={handleCampusChange}
-            icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
-          />
-        </div>
-
-        <div className="w-72">
-          <Select
-            label="Edificio"
-            options={structureOptions}
-            value={structureId}
-            onChange={handleStructureChange}
-            icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
+    <div className="min-h-screen bg-transparent flex flex-col relative overflow-x-hidden">
+      {/* Full-width darker top header bar without borders */}
+      <div className="w-full bg-[#282828] px-6 py-4 flex flex-wrap items-end justify-end gap-4">
+        <div className="w-full sm:w-80">
+          <SearchInput
+            label="Búsqueda"
+            placeholder="Buscar reporte..."
+            value={searchQuery}
+            onChange={handleSearchChange}
+            icon={<SearchIcon className="w-5 h-5 text-gray-500" />}
+            showSuggestions={false}
           />
         </div>
 
@@ -247,15 +270,30 @@ export const IncidentsView = () => {
               color="blue"
               size="md"
               onClick={openCreate}
-              className="font-bold tracking-wide shadow-md hover:scale-105 transition-transform whitespace-nowrap !w-auto px-6 h-[50px] flex items-center justify-center gap-2"
+              className="!w-auto px-6 h-[50px] flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <PlusIcon className="w-5 h-5 stroke-[3]" /> PUBLICAR
             </Button>
           </div>
         </RoleGuard>
+
+        <Button
+          type="button"
+          variant="solid"
+          color={isFiltersPanelOpen ? 'blue' : 'white'}
+          size="md"
+          onClick={() => setIsFiltersPanelOpen((prev) => !prev)}
+          title={isFiltersPanelOpen ? 'Cerrar filtros' : 'Abrir filtros'}
+          className={`!w-auto px-6 h-[50px] flex items-center justify-center gap-2 whitespace-nowrap ${
+            isFiltersPanelOpen ? '' : '!text-page-blue'
+          }`}
+        >
+          <FilterIcon className="w-5 h-5" /> FILTRAR
+        </Button>
       </div>
 
-      <div className="flex-1 flex items-start gap-6">
+      {/* Main Content Area */}
+      <div className="p-6 flex-1 flex items-start gap-6 relative">
         {isLoading ? (
           <div className="flex-1 flex items-center justify-center p-12">
             <LoadingSpinner size="lg" text="Cargando reportes..." />
@@ -313,6 +351,77 @@ export const IncidentsView = () => {
             />
           </>
         )}
+
+        {/* Right Slide-in Filters Panel (Map-style) */}
+        <div
+          className={`fixed top-28 right-6 z-40 w-[calc(100%-2rem)] sm:w-[24rem] lg:w-[28.25rem] max-w-[28.25rem] transition-transform duration-500 ${
+            isFiltersPanelOpen ? 'translate-x-0' : 'translate-x-[150%]'
+          }`}
+        >
+          <Panel
+            withUctBorder={false}
+            size="lg"
+            outerClassName="w-full shadow-2xl"
+            innerClassName="p-5 flex flex-col gap-4"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between gap-2 flex-shrink-0">
+              <div className="flex items-center gap-3">
+                <FilterIcon className="w-7 h-7 shrink-0 text-page-blue" />
+                <h2 className="text-xl font-bold text-gray-800 leading-tight uppercase tracking-tight">
+                  Filtros
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={handleClearFilters}
+                    className="text-xs font-bold text-page-blue hover:underline cursor-pointer"
+                  >
+                    Limpiar
+                  </button>
+                )}
+                <CloseButton
+                  variant="ghost"
+                  size="lg"
+                  onClick={() => setIsFiltersPanelOpen(false)}
+                />
+              </div>
+            </div>
+
+            {/* Filter Selects */}
+            <div className="flex flex-col gap-4">
+              <Select
+                label="Ordenar por"
+                labelColor="text-gray-700"
+                options={sortOptions}
+                value={sortOrder}
+                onChange={handleSortChange}
+                icon={<SortIcon className="w-5 h-5 text-gray-700" />}
+              />
+
+              <Select
+                label="Campus"
+                labelColor="text-gray-700"
+                options={campusOptions}
+                value={campusId}
+                onChange={handleCampusChange}
+                icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
+              />
+
+              <Select
+                label="Edificio"
+                labelColor="text-gray-700"
+                options={structureOptions}
+                value={structureId}
+                onChange={handleStructureChange}
+                icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
+              />
+            </div>
+          </Panel>
+        </div>
       </div>
 
       <ModalOverlay isOpen={isCreateOpen} onClose={closeCreate}>

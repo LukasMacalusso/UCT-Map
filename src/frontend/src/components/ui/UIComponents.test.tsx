@@ -4,7 +4,6 @@ import { MemoryRouter } from 'react-router-dom';
 import { CategoryIcon } from './CategoryIcon';
 import { CheckboxItem } from './CheckboxItem';
 import { FileUpload } from './FileUpload';
-import { GeometricBackground } from './GeometricBackground';
 import { MapMarker } from './MapMarker';
 import { NavButton } from './NavButton';
 import { SquareButton } from './SquareButton';
@@ -178,11 +177,6 @@ describe('UI Components', () => {
     expect(onConfirm).toHaveBeenCalled();
 
     vi.useRealTimers();
-  });
-
-  it('renders GeometricBackground', () => {
-    render(<GeometricBackground />);
-    expect(document.querySelector('svg')).toBeInTheDocument();
   });
 
   it('renders MapMarker', () => {

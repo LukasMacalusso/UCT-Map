@@ -6,16 +6,10 @@ import { MobileDownloadView } from './MobileDownloadView';
 import { isMobileEnvironment } from '../hooks/useIsMobileDevice';
 import { renderWithQueryClient } from '../test/renderWithQueryClient';
 
-describe('MobileDownloadView & Mobile Device Detection', () => {
-  const originalInnerWidth = window.innerWidth;
+describe('MobileDownloadView & Mobile OS Detection', () => {
   const originalUserAgent = navigator.userAgent;
 
   afterEach(() => {
-    Object.defineProperty(window, 'innerWidth', {
-      writable: true,
-      configurable: true,
-      value: originalInnerWidth,
-    });
     Object.defineProperty(navigator, 'userAgent', {
       writable: true,
       configurable: true,
@@ -23,11 +17,11 @@ describe('MobileDownloadView & Mobile Device Detection', () => {
     });
   });
 
-  it('detects mobile user agents and small viewports in isMobileEnvironment', () => {
-    expect(isMobileEnvironment('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)', 1280)).toBe(true);
-    expect(isMobileEnvironment('Mozilla/5.0 (Linux; Android 14; Pixel 8)', 1280)).toBe(true);
-    expect(isMobileEnvironment('Mozilla/5.0 (X11; Linux x86_64)', 390)).toBe(true);
-    expect(isMobileEnvironment('Mozilla/5.0 (X11; Linux x86_64)', 1024)).toBe(false);
+  it('detects mobile operating systems strictly by User-Agent and ignores desktop zoom/viewport', () => {
+    expect(isMobileEnvironment('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)')).toBe(true);
+    expect(isMobileEnvironment('Mozilla/5.0 (Linux; Android 14; Pixel 8)')).toBe(true);
+    expect(isMobileEnvironment('Mozilla/5.0 (X11; Linux x86_64)')).toBe(false);
+    expect(isMobileEnvironment('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe(false);
   });
 
   it('renders MobileDownloadView without location caption and shows feedback when the fake download button is clicked', () => {
@@ -51,11 +45,11 @@ describe('MobileDownloadView & Mobile Device Detection', () => {
     );
   });
 
-  it('redirects the whole AppRouter to MobileDownloadView when on a mobile viewport', () => {
-    Object.defineProperty(window, 'innerWidth', {
+  it('redirects the whole AppRouter to MobileDownloadView only when on a mobile OS User-Agent', () => {
+    Object.defineProperty(navigator, 'userAgent', {
       writable: true,
       configurable: true,
-      value: 375,
+      value: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36',
     });
 
     renderWithQueryClient(
@@ -69,10 +63,10 @@ describe('MobileDownloadView & Mobile Device Detection', () => {
     ).toBeInTheDocument();
 
     act(() => {
-      Object.defineProperty(window, 'innerWidth', {
+      Object.defineProperty(navigator, 'userAgent', {
         writable: true,
         configurable: true,
-        value: 1280,
+        value: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36',
       });
       window.dispatchEvent(new Event('resize'));
     });

@@ -332,7 +332,7 @@ export const EditorMapSubView = () => {
             {pendingCoords && (
               <div className="text-[11px] text-gray-500 bg-gray-50 p-2.5 rounded-xl border border-gray-100 flex items-center justify-between">
                 <span className="font-semibold">Coordenadas seleccionadas:</span>
-                <span className="font-mono text-page-blue font-bold">
+                <span className="text-page-blue font-bold">
                   {pendingCoords[1].toFixed(5)}, {pendingCoords[0].toFixed(5)}
                 </span>
               </div>

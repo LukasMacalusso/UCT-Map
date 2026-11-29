@@ -20,7 +20,6 @@ import UserIcon from '../../assets/svg/icons/icon_user.svg?react';
 import { RoleGuard } from '../../router/RoleGuard';
 import { GlobalModals } from './GlobalModals';
 import { useUiState } from '../../states/uiState';
-import { GeometricBackground } from '../ui/GeometricBackground';
 
 export const AppLayout = () => {
   const { isExpanded, isHidden, setIsExpanded, setIsHidden } = useNavStore();
@@ -114,7 +113,7 @@ export const AppLayout = () => {
 
             {/* LOGO TEXT */}
             <div
-              className={`flex flex-col justify-center transition-all duration-300 ease-in-out overflow-hidden whitespace-nowrap ${
+              className={`flex flex-col justify-center transition-all duration-300 ease-in-out overflow-hidden whitespace-nowrap font-logo ${
                 isExpanded
                   ? 'max-w-[250px] opacity-100 ml-3'
                   : 'max-w-0 opacity-0 ml-0'
@@ -265,10 +264,7 @@ export const AppLayout = () => {
         style={{ left: '5.5rem' }}
       />
 
-      <main className="flex-1 relative overflow-auto z-10">
-        <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
-          <GeometricBackground variant="dark" className="w-full h-full" />
-        </div>
+      <main className="flex-1 relative overflow-auto z-10 bg-page-dark">
         <Outlet />
       </main>
 

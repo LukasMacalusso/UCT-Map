@@ -27,12 +27,14 @@ import { useUiState } from '../../states/uiState';
 import SearchIcon from '../../assets/svg/icons/icon_search.svg?react';
 import BuildingIcon from '../../assets/svg/icons/icon_building.svg?react';
 import CubeIcon from '../../assets/svg/icons/icon_category_cube.svg?react';
+import FilterIcon from '../../assets/svg/icons/icon_filter.svg?react';
 import PencilIcon from '../../assets/svg/icons/icon_pencil.svg?react';
 import TrashIcon from '../../assets/svg/icons/icon_trash.svg?react';
 import PlusIcon from '../../assets/svg/icons/icon_plus.svg?react';
 import DoorIcon from '../../assets/svg/icons/icon_door.svg?react';
 import FloorsIcon from '../../assets/svg/icons/icon_floors.svg?react';
 import ScheduleIcon from '../../assets/svg/icons/icon_schedule.svg?react';
+import { CloseButton } from '../../components/ui/ExitButton';
 
 type EntityFilter = 'all' | 'buildings' | 'structures';
 
@@ -44,6 +46,7 @@ export const EditorBuildingsSubView = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCampus, setSelectedCampus] = useState('');
   const [entityFilter, setEntityFilter] = useState<EntityFilter>('all');
+  const [isFiltersPanelOpen, setIsFiltersPanelOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(paramId);
   const [selectedType, setSelectedType] = useState<'building' | 'structure'>(paramType);
   const [selectedFloor, setSelectedFloor] = useState<number | 'all'>('all');
@@ -431,10 +434,10 @@ export const EditorBuildingsSubView = () => {
   }, [campuses, selectedBuilding, selectedStructure]);
 
   return (
-    <div className="w-full h-full bg-transparent p-6 flex flex-col gap-5 overflow-hidden">
-      {/* Top Filter & Search Bar */}
-      <div className="flex flex-wrap items-end justify-end gap-3 flex-shrink-0">
-        <div className="w-full sm:w-64 lg:w-72">
+    <div className="w-full h-full bg-transparent flex flex-col overflow-hidden relative">
+      {/* Full-width darker top header bar without borders */}
+      <div className="w-full bg-[#282828] px-6 py-4 flex flex-wrap items-end justify-end gap-4 flex-shrink-0">
+        <div className="w-full sm:w-80">
           <SearchInput
             label="Búsqueda"
             labelColor="text-white"
@@ -446,29 +449,23 @@ export const EditorBuildingsSubView = () => {
           />
         </div>
 
-        <div className="w-full sm:w-48 lg:w-52">
-          <Select
-            label="Tipo"
-            options={typeOptions}
-            value={entityFilter}
-            onChange={(val) => setEntityFilter(val as EntityFilter)}
-            icon={<CubeIcon className="w-5 h-5 text-gray-700" />}
-          />
-        </div>
-
-        <div className="w-full sm:w-56 lg:w-64">
-          <Select
-            label="Campus"
-            options={campusOptions}
-            value={selectedCampus}
-            onChange={setSelectedCampus}
-            icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
-          />
-        </div>
+        <Button
+          type="button"
+          variant="solid"
+          color={isFiltersPanelOpen ? 'blue' : 'white'}
+          size="md"
+          onClick={() => setIsFiltersPanelOpen((prev) => !prev)}
+          title={isFiltersPanelOpen ? 'Cerrar filtros' : 'Abrir filtros'}
+          className={`!w-auto px-6 h-[50px] flex items-center justify-center gap-2 whitespace-nowrap ${
+            isFiltersPanelOpen ? '' : '!text-page-blue'
+          }`}
+        >
+          <FilterIcon className="w-5 h-5" /> FILTRAR
+        </Button>
       </div>
 
       {/* Main Grid: Left List & Right Detail/Editor */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0 w-full items-stretch">
+      <div className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0 w-full items-stretch relative">
         {/* Left Column: List (4 cols) */}
         <div className="lg:col-span-4 h-full min-h-0 flex flex-col">
           <Panel
@@ -853,6 +850,69 @@ export const EditorBuildingsSubView = () => {
                 </div>
               </div>
             )}
+          </Panel>
+        </div>
+
+        {/* Right Slide-in Filters Panel (Map-style) */}
+        <div
+          className={`fixed top-28 right-6 z-40 w-[calc(100%-2rem)] sm:w-[24rem] lg:w-[28.25rem] max-w-[28.25rem] transition-transform duration-500 ${
+            isFiltersPanelOpen ? 'translate-x-0' : 'translate-x-[150%]'
+          }`}
+        >
+          <Panel
+            withUctBorder={false}
+            size="lg"
+            outerClassName="w-full shadow-2xl"
+            innerClassName="p-5 flex flex-col gap-4"
+          >
+            <div className="flex items-center justify-between gap-2 flex-shrink-0">
+              <div className="flex items-center gap-3">
+                <FilterIcon className="w-7 h-7 shrink-0 text-page-blue" />
+                <h2 className="text-xl font-bold text-gray-800 leading-tight uppercase tracking-tight">
+                  Filtros
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {(entityFilter !== 'all' || Boolean(selectedCampus)) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEntityFilter('all');
+                      setSelectedCampus('');
+                    }}
+                    className="text-xs font-bold text-page-blue hover:underline cursor-pointer"
+                  >
+                    Limpiar
+                  </button>
+                )}
+                <CloseButton
+                  variant="ghost"
+                  size="lg"
+                  onClick={() => setIsFiltersPanelOpen(false)}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-4">
+              <Select
+                label="Tipo"
+                labelColor="text-gray-700"
+                options={typeOptions}
+                value={entityFilter}
+                onChange={(val) => setEntityFilter(val as EntityFilter)}
+                icon={<CubeIcon className="w-5 h-5 text-gray-700" />}
+              />
+
+              <Select
+                label="Campus"
+                labelColor="text-gray-700"
+                options={campusOptions}
+                value={selectedCampus}
+                onChange={setSelectedCampus}
+                icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
+              />
+            </div>
           </Panel>
         </div>
       </div>

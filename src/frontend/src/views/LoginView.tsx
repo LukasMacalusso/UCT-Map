@@ -29,7 +29,7 @@ export const LoginView = () => {
             {/* Header */}
             <div className="flex items-center mb-5 sm:mb-6 flex-shrink-0">
               <img src={logoUrl} alt="UCT Logo" className="w-14 h-14 sm:w-16 sm:h-16 object-contain" />
-              <div className="ml-4 flex flex-col justify-center">
+              <div className="ml-4 flex flex-col justify-center font-logo">
                 <span className="text-gray-800 font-black text-2xl sm:text-3xl leading-none tracking-wide block">UCT</span>
                 <span className="text-gray-800 font-black text-2xl sm:text-3xl leading-none tracking-wide block">MAP</span>
               </div>

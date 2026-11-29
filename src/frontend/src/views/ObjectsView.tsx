@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Select } from '../components/ui/Select';
 import { Button } from '../components/ui/Button';
 import { SearchInput } from '../components/ui/SearchInput';
+import { CloseButton } from '../components/ui/ExitButton';
+import { Panel } from '../components/layout/Panel';
 import { EmptyState } from '../components/ui/EmptyState';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { Pagination } from '../components/ui/Pagination';
@@ -46,6 +48,7 @@ export const ObjectsView = () => {
   const [structureId, setStructureId] = useState('');
   const [sortOrder, setSortOrder] = useState('reciente');
   const [statusFilter, setStatusFilter] = useState('');
+  const [isFiltersPanelOpen, setIsFiltersPanelOpen] = useState(false);
   const [page, setPage] = useState(1);
   const location = useLocation();
   const navigate = useNavigate();
@@ -192,6 +195,17 @@ export const ObjectsView = () => {
     setPage(1);
   };
 
+  const handleClearFilters = () => {
+    setSortOrder('reciente');
+    setStatusFilter('');
+    setCampusId('');
+    setStructureId('');
+    setPage(1);
+  };
+
+  const hasActiveFilters =
+    sortOrder !== 'reciente' || Boolean(statusFilter) || Boolean(campusId) || Boolean(structureId);
+
   const isAuthenticated = useAuthState((state) => state.isAuthenticated);
 
   useEffect(() => {
@@ -233,79 +247,51 @@ export const ObjectsView = () => {
   };
 
   return (
-    <div className="p-6 min-h-screen bg-transparent flex flex-col gap-6">
-      <div className="py-2 px-4 flex flex-col gap-4">
-        <div className="flex flex-wrap items-end justify-end gap-4">
-          <div className="w-80">
-            <SearchInput
-              label="Búsqueda"
-              placeholder="Buscar Pérdida..."
-              value={searchQuery}
-              onChange={setSearchQuery}
-              icon={<SearchIcon className="w-5 h-5 text-gray-500" />}
-              showSuggestions={false}
-            />
-          </div>
-
-          <div className="w-72">
-            <Select
-              label="Campus"
-              options={campusOptions}
-              value={campusId}
-              onChange={handleCampusChange}
-              icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
-            />
-          </div>
-
-          <div className="w-72">
-            <Select
-              label="Edificio"
-              options={structureOptions}
-              value={structureId}
-              onChange={handleStructureChange}
-              icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
-            />
-          </div>
-
-          <RoleGuard allowedRoles={[Role.ObjectsOfficer, Role.Admin]}>
-            <div>
-              <Button
-                variant="solid"
-                color="blue"
-                size="md"
-                onClick={openCreate}
-                className="font-bold tracking-wide shadow-md hover:scale-105 transition-transform whitespace-nowrap !w-auto px-6 h-[50px] flex items-center justify-center gap-2"
-              >
-                <PlusIcon className="w-5 h-5 stroke-[3]" /> PUBLICAR
-              </Button>
-            </div>
-          </RoleGuard>
+    <div className="min-h-screen bg-transparent flex flex-col relative overflow-x-hidden">
+      {/* Full-width darker top header bar without borders */}
+      <div className="w-full bg-[#282828] px-6 py-4 flex flex-wrap items-end justify-end gap-4">
+        <div className="w-full sm:w-80">
+          <SearchInput
+            label="Búsqueda"
+            placeholder="Buscar Pérdida..."
+            value={searchQuery}
+            onChange={setSearchQuery}
+            icon={<SearchIcon className="w-5 h-5 text-gray-500" />}
+            showSuggestions={false}
+          />
         </div>
 
-        <div className="flex flex-wrap items-end justify-end gap-4 pt-2">
-          <div className="w-52">
-            <Select
-              label="Ordenar por"
-              options={sortOptions}
-              value={sortOrder}
-              onChange={handleSortChange}
-              icon={<SortIcon className="w-5 h-5 text-gray-700" />}
-            />
+        <RoleGuard allowedRoles={[Role.ObjectsOfficer, Role.Admin]}>
+          <div>
+            <Button
+              variant="solid"
+              color="blue"
+              size="md"
+              onClick={openCreate}
+              className="!w-auto px-6 h-[50px] flex items-center justify-center gap-2 whitespace-nowrap"
+            >
+              <PlusIcon className="w-5 h-5 stroke-[3]" /> PUBLICAR
+            </Button>
           </div>
+        </RoleGuard>
 
-          <div className="w-72">
-            <Select
-              label="Estado"
-              options={statusOptions}
-              value={statusFilter}
-              onChange={handleStatusChange}
-              icon={<FilterIcon className="w-5 h-5 text-gray-700" />}
-            />
-          </div>
-        </div>
+        <Button
+          type="button"
+          variant="solid"
+          color={isFiltersPanelOpen ? 'blue' : 'white'}
+          size="md"
+          onClick={() => setIsFiltersPanelOpen((prev) => !prev)}
+          title={isFiltersPanelOpen ? 'Cerrar filtros' : 'Abrir filtros'}
+          className={`!w-auto px-6 h-[50px] flex items-center justify-center gap-2 whitespace-nowrap ${
+            isFiltersPanelOpen ? '' : '!text-page-blue'
+          }`}
+        >
+          <FilterIcon className="w-5 h-5" /> FILTRAR
+        </Button>
       </div>
 
-      <div className="flex-1 flex items-start gap-6">
+      {/* Main Content Area */}
+      <div className="p-6 flex-1 flex items-start gap-6 relative">
         {isLoading ? (
           <div className="flex-1 flex items-center justify-center p-12">
             <LoadingSpinner size="lg" text="Cargando objetos perdidos..." />
@@ -365,6 +351,86 @@ export const ObjectsView = () => {
             />
           </>
         )}
+
+        {/* Right Slide-in Filters Panel (Map-style) */}
+        <div
+          className={`fixed top-28 right-6 z-40 w-[calc(100%-2rem)] sm:w-[24rem] lg:w-[28.25rem] max-w-[28.25rem] transition-transform duration-500 ${
+            isFiltersPanelOpen ? 'translate-x-0' : 'translate-x-[150%]'
+          }`}
+        >
+          <Panel
+            withUctBorder={false}
+            size="lg"
+            outerClassName="w-full shadow-2xl"
+            innerClassName="p-5 flex flex-col gap-4"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between gap-2 flex-shrink-0">
+              <div className="flex items-center gap-3">
+                <FilterIcon className="w-7 h-7 shrink-0 text-page-blue" />
+                <h2 className="text-xl font-bold text-gray-800 leading-tight uppercase tracking-tight">
+                  Filtros
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={handleClearFilters}
+                    className="text-xs font-bold text-page-blue hover:underline cursor-pointer"
+                  >
+                    Limpiar
+                  </button>
+                )}
+                <CloseButton
+                  variant="ghost"
+                  size="lg"
+                  onClick={() => setIsFiltersPanelOpen(false)}
+                />
+              </div>
+            </div>
+
+            {/* Filter Selects */}
+            <div className="flex flex-col gap-4">
+              <Select
+                label="Ordenar por"
+                labelColor="text-gray-700"
+                options={sortOptions}
+                value={sortOrder}
+                onChange={handleSortChange}
+                icon={<SortIcon className="w-5 h-5 text-gray-700" />}
+              />
+
+              <Select
+                label="Estado"
+                labelColor="text-gray-700"
+                options={statusOptions}
+                value={statusFilter}
+                onChange={handleStatusChange}
+                icon={<FilterIcon className="w-5 h-5 text-gray-700" />}
+              />
+
+              <Select
+                label="Campus"
+                labelColor="text-gray-700"
+                options={campusOptions}
+                value={campusId}
+                onChange={handleCampusChange}
+                icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
+              />
+
+              <Select
+                label="Edificio"
+                labelColor="text-gray-700"
+                options={structureOptions}
+                value={structureId}
+                onChange={handleStructureChange}
+                icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
+              />
+            </div>
+          </Panel>
+        </div>
       </div>
 
       <ModalOverlay isOpen={isCreateOpen} onClose={closeCreate}>

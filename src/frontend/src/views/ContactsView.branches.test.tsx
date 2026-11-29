@@ -332,7 +332,7 @@ describe('ContactsView branches', () => {
     state.createMeeting.isPending = false;
     state.createMeeting.error = null;
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Cerrar' }).at(-1)!);
     expect(screen.queryByText('Atención Estudiantes')).not.toBeInTheDocument();
   });
 
