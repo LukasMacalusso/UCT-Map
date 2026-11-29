@@ -6,7 +6,6 @@ using System.Linq;
 using Microsoft.AspNetCore.Http;
 using Incident.Application.Common;
 using ErrorOr;
-using MongoDB.Bson;
 using Microsoft.AspNetCore.Authorization;
 namespace Incident.API.Controllers;
 

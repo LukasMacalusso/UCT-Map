@@ -1,4 +1,13 @@
 node_modules
 dist
-.env.local
+coverage
+.vitest
+.env
+.env.*
+!.env.example
+seed.js
+src/test
+**/*.test.ts
+**/*.test.tsx
+README.md
 .DS_Store

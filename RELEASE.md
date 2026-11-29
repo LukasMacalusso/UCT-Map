@@ -20,55 +20,52 @@ Before deploying this project to a production environment, ensure the following 
 - [x] **Network Architecture**: Segmented two-tier Docker network topology in `docker-compose.yml`: `uct_edge_net` (perimeter connecting only `frontend` and `api-gateway`) and `uct_backend_net` (`internal: true`, isolating microservices and databases from direct external/frontend reach), with configurable driver (`${UCT_NETWORK_DRIVER:-bridge}` for single-host or `overlay` for multi-node Swarm) and container healthchecks across all services.
 
 ### Databases & Migrations
-- [ ] **EF Core Auto-Migrations**: Remove `await context.Database.MigrateAsync()` from the `Program.cs` of microservices (`Identity`, `Campus`, `Schedule`). Implement a dedicated CI/CD migration step (such as an Init Container or EF Core migration bundle) to prevent multi-replica concurrency races and limit production DB privileges.
-- [x] **Identity Migrations & Seeding**: Identity runs migrations and seeding through `IdentityDatabaseInitializer`, protected by a PostgreSQL advisory lock so concurrent replicas cannot race. The process is idempotent, fails fast with clear logs, and supports a dedicated release step (`dotnet Identity.API.dll --migrate`) with a separate owner connection string. See [Identity Migration & Seeding Procedure](#identity-migration--seeding-procedure).
+- [x] **EF Core Auto-Migrations**: Direct `MigrateAsync()` startup calls in `Program.cs` were replaced across all EF Core microservices (`Identity`, `Campus`, `Schedule`) with dedicated initializers (`IdentityDatabaseInitializer`, `CampusDatabaseInitializer`, `ScheduleDatabaseInitializer`) guarded by PostgreSQL session advisory locks (`pg_try_advisory_lock`), `Database__ApplyMigrationsOnStartup` toggles, and dedicated `--migrate` CLI release-step execution.
+- [x] **Identity Migrations & Seeding**: Identity runs migrations and seeding through `IdentityDatabaseInitializer`, protected by a PostgreSQL advisory lock so concurrent replicas cannot race. The process is idempotent, fails fast with clear logs, and supports a dedicated release step (`dotnet Identity.API.dll --migrate`) with a separate owner connection string. See [Database Migration & Seeding Procedure](#database-migration--seeding-procedure).
 - [x] **Identity Admin Seed Credentials**: The hardcoded initial administrator password was removed from the code. It is injected through `IDENTITY_ADMIN_PASSWORD` (`IdentitySeed__AdminPassword`) and only used when no active administrator exists.
-- [ ] **Kubero Identity Release Step**: Configure the Identity release job in Kubero and set `Database__ApplyMigrationsOnStartup=false` on the API (see the procedure below).
+- [x] **Kubero Release Step Readiness**: All relational microservices (`Identity.API`, `Campus.API`, `Schedule.API`) support standalone release jobs (`dotnet <Service>.API.dll --migrate`) with dedicated DDL connection strings (`ConnectionStrings__<Service>DbMigrations`) and `Database__ApplyMigrationsOnStartup=false` for least-privilege multi-replica operation in Kubero.
 
 ### API Gateway, Codebase & Architecture
 - [x] **CORS Security**: Removed `AllowAnyOrigin()` in API Gateway `Program.cs` and restricted `Cors:AllowedOrigins` in `appsettings.Production.json` exclusively to `https://uctmap.inf.uct.cl` (`FrontendPolicy`).
 - [x] **Allowed Hosts**: Removed wildcard `*` in `ApiGateway.API/appsettings.Production.json`, locking `AllowedHosts` to `uctmap.inf.uct.cl;uctmap-api.inf.uct.cl;api-gateway-kuberoapp`.
-- [ ] **Code Cleanup**: Thoroughly clean up unused files, unreferenced routes, dead code, and caches before the final production build.
-- [ ] **MongoDB Domain Coupling**: Check remaining persistence coupling in the Incident microservice and ensure strict Clean Architecture boundaries via `BsonClassMap` in Infrastructure.
+- [x] **Code Cleanup**: Removed committed HTML coverage artifacts, duplicate Dockerfiles, and obsolete ignore entries; hardened root and frontend `.dockerignore` files so `.env*`, test suites, coverage reports, and local dev scripts (`seed.js`) are excluded from production Docker build contexts.
+- [x] **MongoDB Domain Coupling**: Removed `MongoDB.Bson` package and `[BsonElement]` attributes from `Incident.Domain`; all BSON document mappings (`TicketMap`, `LostObjectMap`, `ComplainDetailsMap`, `GeoPointMap`) reside strictly in `Incident.Infrastructure` via `BsonClassMap` (`MongoDbConfiguration.RegisterClassMaps()`).
 
 ---
 
-## Identity Migration & Seeding Procedure
+## Database Migration & Seeding Procedure
 
 ### What happens during initialization
-`IdentityDatabaseInitializer` runs these steps in order:
+Each relational microservice (`Identity`, `Campus`, `Schedule`) runs its initializer in order:
 
-1. Creates `uct_identity_db` only if it does not exist. If two instances try at the same time, the duplicate is ignored.
-2. Takes a PostgreSQL session advisory lock (`pg_try_advisory_lock`). Other instances wait, polling every 2 seconds, up to `Database__MigrationLockTimeoutSeconds` (default `120`), and then fail with a `TimeoutException`.
-3. Applies only the pending EF Core migrations and logs their names.
-4. Seeds the default roles. A role created by another instance at the same time is not treated as an error.
-5. Seeds the initial administrator **only if no active administrator exists**:
-   - If an active admin already exists, nothing is created or changed, so a demoted seed account is never promoted again.
-   - An existing account keeps its password. The configured password is used only when the account is created.
-   - A suspended account is never reactivated automatically.
-   - If `IdentitySeed__AdminEmail` or `IdentitySeed__AdminPassword` is missing, the admin is not created and a warning is logged.
-6. Releases the lock.
+1. Creates its target database (`uct_identity_db`, `uct_campus_db`, `uct_schedule_db`) only if it does not exist. Concurrent creation attempts ignore duplicate-database errors safely.
+2. Acquires a service-specific PostgreSQL session advisory lock (`pg_try_advisory_lock`: `7139001` Identity, `7139002` Campus, `7139003` Schedule). Concurrent replicas poll every 2 seconds up to `Database__MigrationLockTimeoutSeconds` (default `120`) before failing with `TimeoutException`.
+3. Applies only pending EF Core migrations and logs their names.
+4. Runs idempotent seeders where applicable:
+   - **Campus**: seeds campuses, categories, buildings, rooms, and structures if not already initialized.
+   - **Identity**: seeds default roles and creates the initial administrator **only if no active administrator exists** (never overwriting passwords or reactivating suspended accounts).
+5. Releases the advisory lock.
 
-Any failure is logged as `Critical` and stops the process: the API does not start with a half-initialized database, and `--migrate` exits with code `1`. Error messages include Identity error codes, never passwords.
+Any failure is logged as `Critical` and stops the process: the API does not start with a half-initialized database, and `--migrate` exits with code `1`.
 
 ### Configuration
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
-| `Database__ApplyMigrationsOnStartup` | `true` | Runs initialization when the API starts. Set it to `false` in Production once the release step is configured. |
-| `Database__MigrationLockTimeoutSeconds` | `120` | Maximum time an instance waits for the migration lock. |
-| `ConnectionStrings__IdentityDbMigrations` | _(empty)_ | Optional connection string with DDL privileges, used only by `--migrate`. If empty, `ConnectionStrings__IdentityDb` is used. |
+| `Database__ApplyMigrationsOnStartup` | `true` | Runs initialization when the API starts. Set to `false` in Production when running `--migrate` as a dedicated release job. |
+| `Database__MigrationLockTimeoutSeconds` | `120` | Maximum time an instance waits for the PostgreSQL migration advisory lock. |
+| `ConnectionStrings__IdentityDbMigrations` | _(empty)_ | Optional DDL connection string used by `dotnet Identity.API.dll --migrate` (falls back to `ConnectionStrings__IdentityDb`). |
+| `ConnectionStrings__CampusDbMigrations` | _(empty)_ | Optional DDL connection string used by `dotnet Campus.API.dll --migrate` (falls back to `ConnectionStrings__CampusDb`). |
+| `ConnectionStrings__ScheduleDbMigrations` | _(empty)_ | Optional DDL connection string used by `dotnet Schedule.API.dll --migrate` (falls back to `ConnectionStrings__ScheduleDb`). |
 | `IdentitySeed__AdminEmail` / `IDENTITY_ADMIN_EMAIL` | `admin@uct.cl` (compose) | Email of the initial administrator. |
-| `IdentitySeed__AdminPassword` / `IDENTITY_ADMIN_PASSWORD` | _required in compose_ | Password of the initial administrator. Inject it as a secret and change it after the first login. |
+| `IdentitySeed__AdminPassword` / `IDENTITY_ADMIN_PASSWORD` | _required in compose_ | Password of the initial administrator. Inject as a secret and rotate after first login. |
 
 ### Local and CI (`docker compose`)
-Startup migrations stay enabled (`Database__ApplyMigrationsOnStartup=true`), so `make up` keeps working. The advisory lock makes it safe even with several replicas. `IDENTITY_ADMIN_PASSWORD` must be defined in `.env` (see `.env.example`). CI defines it in `backend-ci.yml` for the Newman E2E tests.
+Startup migrations stay enabled (`Database__ApplyMigrationsOnStartup=true`), so `make up` and `make up-dev` work seamlessly. PostgreSQL advisory locks keep concurrent startup safe. `IDENTITY_ADMIN_PASSWORD` must be defined in `.env` (see `.env.example`).
 
 ### Production (Kubero)
 1. **Database users** (least privilege):
-   - `identity_owner`: owner of `uct_identity_db`, used only by the release step.
-   - `identity_app`: `CONNECT`, `USAGE` on schema `public`, and `SELECT, INSERT, UPDATE, DELETE` on tables and `USAGE, SELECT` on sequences (via `ALTER DEFAULT PRIVILEGES FOR ROLE identity_owner`). It cannot change the schema.
-2. **Release step**: run the same `uct-identity-api` image as a pre-deploy job or init container, with the command `dotnet Identity.API.dll --migrate` and the variables `ConnectionStrings__IdentityDbMigrations` (owner), `IdentitySeed__AdminEmail` and `IdentitySeed__AdminPassword`. `JwtConfig__*` is not required for this step. The deploy must continue only if the job exits with code `0`.
-3. **API**: set `ConnectionStrings__IdentityDb` to `identity_app` and `Database__ApplyMigrationsOnStartup=false`.
-
-Re-running the release step is safe: without pending migrations it only verifies the schema and seed data.
+   - `<service>_owner`: database owner used only by the pre-deploy migration job.
+   - `<service>_app`: runtime user restricted to DML (`CONNECT`, `USAGE` on `public`, `SELECT, INSERT, UPDATE, DELETE` on tables, `USAGE, SELECT` on sequences).
+2. **Release step**: run the corresponding image (`uct-identity-api`, `uct-campus-api`, `uct-schedule-api`) as a pre-deploy job or init container with `--migrate` and `ConnectionStrings__<Service>DbMigrations` (`JwtConfig__*` is not required during `--migrate`). Continue deployment only if exit code is `0`.
+3. **API**: set `ConnectionStrings__<Service>Db` to `<service>_app` and `Database__ApplyMigrationsOnStartup=false`.

@@ -22,6 +22,7 @@ public static class DependencyInjection
         services.AddDbContext<ScheduleDbContext>(options =>
             options.UseNpgsql(connectionString, npgsql =>
                 npgsql.MigrationsHistoryTable("__EFMigrationsHistory_Schedule")));
+        services.AddScoped<ScheduleDatabaseInitializer>();
 
         services.AddScoped<IOfficeHourRepository, OfficeHourRepository>();
         services.AddScoped<IMeetingRepository, MeetingRepository>();
