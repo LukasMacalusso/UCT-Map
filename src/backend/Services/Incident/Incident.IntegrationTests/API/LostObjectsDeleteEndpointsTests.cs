@@ -9,7 +9,8 @@ using System.Net.Http.Json;
 namespace Incident.IntegrationTests.API;
 
 /// <summary>
-/// End-to-end del DELETE de objetos perdidos: solo Admin y ObjectsOfficer.
+/// End-to-end del DELETE de objetos perdidos: el controller solo admite Admin,
+/// ObjectsOfficer y ComplaintsOfficer; el resto recibe 403 antes del handler.
 /// </summary>
 [Collection(MongoCollection.Name)]
 public class LostObjectsDeleteEndpointsTests : ApiTestBase
@@ -26,7 +27,6 @@ public class LostObjectsDeleteEndpointsTests : ApiTestBase
         Description = "Dejada en la biblioteca",
         Status = Objectenum.Pending,
         ReportedAt = new DateTime(2026, 10, 5, 10, 30, 0, DateTimeKind.Utc),
-        PhotoUrl = "https://campus.uct.cl/mochila.png",
         StructureRefId = Guid.NewGuid(),
         UserRefId = Guid.NewGuid()
     };
@@ -59,26 +59,26 @@ public class LostObjectsDeleteEndpointsTests : ApiTestBase
 
     [DockerTheory]
     [InlineData("Student")]
-    public async Task Delete_ConRolNoAutorizado_Retorna400YNoBorra(string role)
+    public async Task Delete_ConRolNoAutorizado_Retorna403YNoBorra(string role)
     {
         var id = await SeedLostObjectAsync();
         SetToken(Guid.NewGuid(), role);
 
         var response = await Http.DeleteAsync($"{Endpoint}/{id}");
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.NotNull(await CreateRepository().GetByIdAsync(id));
     }
 
     [DockerFact]
-    public async Task Delete_CuandoElTokenNoTieneRol_Retorna400YNoBorra()
+    public async Task Delete_CuandoElTokenNoTieneRol_Retorna403YNoBorra()
     {
         var id = await SeedLostObjectAsync();
         SetToken(Guid.NewGuid());
 
         var response = await Http.DeleteAsync($"{Endpoint}/{id}");
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.NotNull(await CreateRepository().GetByIdAsync(id));
     }
 

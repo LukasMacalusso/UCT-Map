@@ -44,7 +44,7 @@ public class ReportsControllerTests
     private static CreateReportRequest ValidRequest() =>
         new(Guid.NewGuid(), Guid.NewGuid(), (int)Tickets.Pending, true, DateTime.UtcNow);
 
-    private static TicketResponse AnyTicket() =>
+    private static TicketDetailResponse AnyTicket() =>
         new("64b00000000000000000000b", Guid.NewGuid(), Guid.NewGuid(),
             Tickets.Pending, true, DateTime.UtcNow);
 
@@ -112,7 +112,7 @@ public class ReportsControllerTests
     public async Task GetById_CuandoExiste_Retorna200ConElTicket()
     {
         var ticket = AnyTicket();
-        _handler.GetByIdAsync(ticket.Id).Returns(Task.FromResult<ErrorOr<TicketResponse>>(ticket));
+        _handler.GetByIdAsync(ticket.Id).Returns(Task.FromResult<ErrorOr<TicketDetailResponse>>(ticket));
 
         var result = await _controller.GetById(ticket.Id);
 
@@ -125,7 +125,7 @@ public class ReportsControllerTests
     public async Task GetById_CuandoNoExiste_Retorna404()
     {
         _handler.GetByIdAsync("64b00000000000000000000b")
-            .Returns(Task.FromResult<ErrorOr<TicketResponse>>(
+            .Returns(Task.FromResult<ErrorOr<TicketDetailResponse>>(
                 Error.NotFound("Report.NotFound", "Report not found")));
 
         var result = await _controller.GetById("64b00000000000000000000b");
@@ -139,7 +139,7 @@ public class ReportsControllerTests
     public async Task GetById_CuandoHayErrorDeValidacion_Retorna400()
     {
         _handler.GetByIdAsync("64b00000000000000000000b")
-            .Returns(Task.FromResult<ErrorOr<TicketResponse>>(
+            .Returns(Task.FromResult<ErrorOr<TicketDetailResponse>>(
                 Error.Validation("Report.Validation", "Invalid")));
 
         var result = await _controller.GetById("64b00000000000000000000b");

@@ -42,8 +42,8 @@ public class LostObjectMap : BsonClassMap<LostObject>
         MapMember(x => x.ReportedAt)
                     .SetElementName("date_lost_object");
 
-        MapMember(x => x.PhotoUrl)
-                    .SetElementName("photo_url");
+        MapMember(x => x.Photos)
+                    .SetElementName("photos");
 
     }
 

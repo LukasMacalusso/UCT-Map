@@ -1,6 +1,3 @@
-
-using Incident.Domain.Entities;
-
 namespace Incident.Application.DTOs;
 
 public record LostObjectResponse(
@@ -8,10 +5,19 @@ public record LostObjectResponse(
     string Description,
     string Date,
     string Status,
-    string PhotoUrl,
     string lostObjectId,
-    Guid StructureId // -> FindName
-);
+    Guid StructureId,
+    IReadOnlyList<PhotoMetadataResponse>? Photos = null);
+
+
+public record LostObjectDetailResponse(
+    string Title,
+    string Description,
+    string Date,
+    string Status,
+    string lostObjectId,
+    Guid StructureId,
+    IReadOnlyList<PhotoDetailResponse>? Photos = null);
 
 public record LostObjectPageResponse(
     IReadOnlyList<LostObjectResponse> Items,

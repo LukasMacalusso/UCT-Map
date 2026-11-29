@@ -43,5 +43,12 @@ public class ObjectRepository : MongoRepository<LostObject>, ILostObjectReposito
 
         return new PagedResult<LostObject>(items, total, c.Page, c.PageSize);
     }
+    public async Task<StoredPhoto?> GetPhotoByIdAsync(string id, LostObject lostObject)
+    {
+        if (string.IsNullOrWhiteSpace(id) || lostObject.Photos is null)
+            return null;
+
+        return lostObject.Photos.FirstOrDefault(p => p.Id == id);
+    }
 
 }

@@ -5,6 +5,7 @@ using Incident.Domain.Entities;
 using Incident.Domain.Interfaces;
 using Incident.Domain.Queries;
 using NSubstitute;
+using Incident.UnitTests.TestDoubles;
 
 namespace Incident.UnitTests.Application.Handlers;
 
@@ -18,7 +19,7 @@ public class ReportHandlerTests
     {
         _repository = Substitute.For<ITicketRepository>();
         _lostObjectRepository = Substitute.For<ILostObjectRepository>();
-        _handler = new ReportHandler(_repository, _lostObjectRepository);
+        _handler = new ReportHandler(_repository, _lostObjectRepository, StubImageProcessor.Instance);
     }
 
     private static CreateReportRequest ValidRequest(
@@ -132,14 +133,15 @@ public class ReportHandlerTests
         var result = await _handler.GetByIdAsync(entity.Id!);
 
         Assert.False(result.IsError);
-        Assert.Equal(new TicketResponse(
+        Assert.Equal(new TicketDetailResponse(
             entity.Id!,
             userRefId,
             structureRefId,
             Tickets.Resolved,
             true,
             reportedAt,
-            complaint,
+            new ComplaintDetailsDetailResponse(
+                complaint.Title, complaint.Description, complaint.Status),
             "64b000000000000000000002"), result.Value);
     }
 
@@ -421,7 +423,10 @@ public class ReportHandlerTests
         Assert.Equal(Tickets.In_Process, item.TicketType);
         Assert.True(item.IsActive);
         Assert.Equal(reportedAt, item.ReportedAt);
-        Assert.Same(complaint, item.ComplaintDetails);
+        Assert.NotNull(item.ComplaintDetails);
+        Assert.Equal(complaint.Title, item.ComplaintDetails!.Title);
+        Assert.Equal(complaint.Description, item.ComplaintDetails.Description);
+        Assert.Equal(complaint.Status, item.ComplaintDetails.Status);
         Assert.Equal(entity.LostObjectId, item.LostObjectId);
     }
 

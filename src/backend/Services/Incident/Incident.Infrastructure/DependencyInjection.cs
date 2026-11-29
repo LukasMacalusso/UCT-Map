@@ -1,5 +1,7 @@
+using Incident.Application.Common;
 using Incident.Application.Handlers;
 using Incident.Domain.Interfaces;
+using Incident.Infrastructure.Imaging;
 using Incident.Infrastructure.Persistence;
 using Incident.Infrastructure.Persistence.Repositories;
 using Microsoft.Extensions.Configuration;
@@ -37,6 +39,7 @@ public static class DependencyInjection
         services.AddScoped<IReportHandler, ReportHandler>();
         services.AddScoped<ILostObjectRepository, ObjectRepository>();
         services.AddScoped<ILostObjectHandler, LostObjectHandler>();
+        services.AddScoped<IImageProcessor, WebpImageProcessor>();
         return services;
     }
 }

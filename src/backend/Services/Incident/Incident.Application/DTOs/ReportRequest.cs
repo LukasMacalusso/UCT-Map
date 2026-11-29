@@ -4,6 +4,11 @@ using Incident.Domain.Queries;
 
 namespace Incident.Application.DTOs;
 
+public record CreateComplaintRequest(
+    string Title,
+    string Description,
+    int Status);
+
 public record CreateReportRequest(
         Guid UserRefId,
         Guid StructureRefId,
@@ -11,7 +16,7 @@ public record CreateReportRequest(
         bool IsActive,
         DateTime ReportedAt,
         string? LostObjectId = null,
-        ComplaintDetails? Complaint = null);
+        CreateComplaintRequest? Complaint = null);
 
 public record TicketSearchRequest(
     Guid? UserRefId = null,

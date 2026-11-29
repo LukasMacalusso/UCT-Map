@@ -24,23 +24,17 @@ public class LostObjectsEndpointsTests : ApiTestBase
 
     private ObjectRepository CreateRepository() => new(Factory.CreateContext());
 
-    private static object NewLostObjectBody(
-        Guid? structureId = null,
-        string photoUrl = "https://campus.uct.cl/mochila.png",
-        int status = 0) => new
-        {
-            title = "Mochila negra",
-            description = "Dejada en la biblioteca",
-            status,
-            photoUrl,
-            structureId = structureId ?? Guid.NewGuid()
-        };
-
-    private async Task<string> CreateLostObjectAsync(
-        Guid? structureId = null,
-        string photoUrl = "https://campus.uct.cl/mochila.png")
+    private static object NewLostObjectBody(Guid? structureId = null, int status = 0) => new
     {
-        var response = await Http.PostAsync(Endpoint, JsonBody(NewLostObjectBody(structureId, photoUrl)));
+        title = "Mochila negra",
+        description = "Dejada en la biblioteca",
+        status,
+        structureId = structureId ?? Guid.NewGuid()
+    };
+
+    private async Task<string> CreateLostObjectAsync(Guid? structureId = null)
+    {
+        var response = await Http.PostAsync(Endpoint, JsonBody(NewLostObjectBody(structureId)));
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var created = await ReadJsonAsync<CreatedResponse>(response);
         return created!.Id;
@@ -67,13 +61,25 @@ public class LostObjectsEndpointsTests : ApiTestBase
     }
 
     [DockerFact]
-    public async Task Post_CuandoLaPhotoUrlNoEsValida_Retorna400()
+    public async Task Post_CuandoElBodyIncluyePhotoUrl_LaIgnoraYCreaElObjeto()
     {
-        var response = await Http.PostAsync(Endpoint, JsonBody(NewLostObjectBody(photoUrl: "no-es-una-url")));
+        // El DTO actual no tiene PhotoUrl: las fotos se suben por multipart/form-data.
+        var body = new
+        {
+            title = "Mochila negra",
+            description = "Dejada en la biblioteca",
+            status = 0,
+            photoUrl = "no-es-una-url",
+            structureId = Guid.NewGuid()
+        };
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var problem = await ReadJsonAsync<ProblemDetails>(response);
-        Assert.Equal("Invalid Photo URL format.", problem!.Title);
+        var response = await Http.PostAsync(Endpoint, JsonBody(body));
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var created = await ReadJsonAsync<CreatedResponse>(response);
+        var persisted = await CreateRepository().GetByIdAsync(created!.Id);
+        Assert.NotNull(persisted);
+        Assert.Null(persisted!.Photos);
     }
 
     [DockerFact]
@@ -102,7 +108,7 @@ public class LostObjectsEndpointsTests : ApiTestBase
         var response = await Http.GetAsync($"{Endpoint}/{id}");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var lostObject = await ReadJsonAsync<LostObjectResponse>(response);
+        var lostObject = await ReadJsonAsync<LostObjectDetailResponse>(response);
         Assert.NotNull(lostObject);
         Assert.Equal("Mochila negra", lostObject!.Title);
         Assert.Equal(id, lostObject.lostObjectId);
@@ -119,7 +125,6 @@ public class LostObjectsEndpointsTests : ApiTestBase
             Description = "Dejada en la biblioteca",
             Status = (Objectenum)status,
             ReportedAt = DateTime.UtcNow,
-            PhotoUrl = "https://campus.uct.cl/mochila.png",
             StructureRefId = structureId ?? Guid.NewGuid(),
             UserRefId = Guid.NewGuid()
         };

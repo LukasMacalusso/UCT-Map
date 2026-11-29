@@ -3,6 +3,7 @@ using Incident.Application.Handlers;
 using Incident.Domain.Entities;
 using Incident.Domain.Interfaces;
 using NSubstitute;
+using Incident.UnitTests.TestDoubles;
 
 namespace Incident.UnitTests.Application.Handlers;
 
@@ -19,7 +20,7 @@ public class LostObjectHandlerDeleteTests
 
     public LostObjectHandlerDeleteTests()
     {
-        _handler = new LostObjectHandler(_repository);
+        _handler = new LostObjectHandler(_repository, Substitute.For<ITicketRepository>(), StubImageProcessor.Instance);
     }
 
     private static LostObject NewLostObject(string id = ObjectId) => new()
@@ -29,7 +30,6 @@ public class LostObjectHandlerDeleteTests
         Description = "Dejada en la biblioteca",
         Status = Objectenum.Pending,
         ReportedAt = new DateTime(2026, 10, 5, 10, 30, 0, DateTimeKind.Utc),
-        PhotoUrl = "https://campus.uct.cl/mochila.png",
         StructureRefId = Guid.NewGuid(),
         UserRefId = Guid.NewGuid()
     };

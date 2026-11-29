@@ -56,6 +56,13 @@ public class TicketRepository : MongoRepository<Ticket>, ITicketRepository
         => await _collection
             .Find(t => t.LostObjectId == lostObjectId && t.IsActive)
             .FirstOrDefaultAsync();
+    public async Task<StoredPhoto?> GetPhotoByIdAsync(string id, Ticket ticket)
+    {
+        if (string.IsNullOrWhiteSpace(id) || ticket.ComplaintDetails?.Photos is null)
+            return null;
+
+        return ticket.ComplaintDetails.Photos.FirstOrDefault(p => p.Id == id);
+    }
     public async Task<bool> ArchiveUpdateAsync(string id, bool isActive)
     {
         var filter = Builders<Ticket>.Filter.Eq(x => x.Id, id);
