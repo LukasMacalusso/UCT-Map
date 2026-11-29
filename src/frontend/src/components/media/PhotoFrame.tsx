@@ -27,7 +27,7 @@ export const PhotoFrame = ({
   const sizeClass = size ? sizeMap[size] : (className.includes('w-') || className.includes('h-') ? '' : 'w-48 h-48');
 
   return (
-    <div className={`relative overflow-hidden rounded-2xl bg-page-gray-light flex items-center justify-center flex-shrink-0 ${sizeClass} ${className}`}>
+    <div className={`relative overflow-hidden rounded-xl bg-page-gray-light flex items-center justify-center flex-shrink-0 ${sizeClass} ${className}`}>
       {src && !hasError ? (
         <img
           src={src}

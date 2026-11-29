@@ -263,20 +263,6 @@ export const IncidentsView = () => {
           />
         </div>
 
-        <RoleGuard allowedRoles={ROLES}>
-          <div>
-            <Button
-              variant="solid"
-              color="blue"
-              size="md"
-              onClick={openCreate}
-              className="!w-auto px-6 h-[50px] flex items-center justify-center gap-2 whitespace-nowrap"
-            >
-              <PlusIcon className="w-5 h-5 stroke-[3]" /> PUBLICAR
-            </Button>
-          </div>
-        </RoleGuard>
-
         <Button
           type="button"
           variant="solid"
@@ -290,6 +276,20 @@ export const IncidentsView = () => {
         >
           <FilterIcon className="w-5 h-5" /> FILTRAR
         </Button>
+
+        <RoleGuard allowedRoles={ROLES}>
+          <div>
+            <Button
+              variant="solid"
+              color="blue"
+              size="md"
+              onClick={openCreate}
+              className="!w-auto px-6 h-[50px] flex items-center justify-center gap-2 whitespace-nowrap"
+            >
+              <PlusIcon className="w-5 h-5 stroke-[3]" /> PUBLICAR
+            </Button>
+          </div>
+        </RoleGuard>
       </div>
 
       {/* Main Content Area */}

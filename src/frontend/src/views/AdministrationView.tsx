@@ -254,18 +254,6 @@ export const AdministrationView = () => {
         </div>
 
         <Button
-          variant="solid"
-          color="blue"
-          size="md"
-          className="!w-auto px-6 h-[50px] flex items-center justify-center gap-2 whitespace-nowrap"
-          onClick={handleRefresh}
-          disabled={isRefreshing || isLoading}
-        >
-          <RefreshIcon className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`} />
-          ACTUALIZAR
-        </Button>
-
-        <Button
           type="button"
           variant="solid"
           color={isFiltersPanelOpen ? 'blue' : 'white'}
@@ -278,12 +266,24 @@ export const AdministrationView = () => {
         >
           <FilterIcon className="w-5 h-5" /> FILTRAR
         </Button>
+
+        <Button
+          variant="solid"
+          color="blue"
+          size="md"
+          className="!w-auto px-6 h-[50px] flex items-center justify-center gap-2 whitespace-nowrap"
+          onClick={handleRefresh}
+          disabled={isRefreshing || isLoading}
+        >
+          <RefreshIcon className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`} />
+          ACTUALIZAR
+        </Button>
       </div>
 
       {/* Results Area */}
       <div className="p-6 flex-1 flex flex-col gap-4 max-w-5xl w-full mx-auto relative">
         {error && (
-          <div className="text-red-50 text-sm font-medium bg-red-500/90 p-3 rounded-2xl">
+          <div className="text-red-50 text-sm font-medium bg-red-500/90 p-3 rounded-xl">
             {error}
           </div>
         )}

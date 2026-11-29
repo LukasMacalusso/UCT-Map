@@ -87,7 +87,7 @@ export const ChangeReportStatusModal: React.FC<ChangeReportStatusModalProps> = (
 
   return (
     <ModalOverlay isOpen={isOpen} onClose={onClose}>
-      <div className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+      <div className="w-full max-w-md bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-gray-100">
           <div className="flex flex-col min-w-0 pr-2">
@@ -124,7 +124,7 @@ export const ChangeReportStatusModal: React.FC<ChangeReportStatusModalProps> = (
                   key={opt.value}
                   type="button"
                   onClick={() => setSelectedStatus(opt.value)}
-                  className={`p-3 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer ${
+                  className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
                     isSelected
                       ? 'border-page-blue bg-blue-50/70 ring-2 ring-page-blue/20 shadow-xs'
                       : 'border-gray-200 bg-white hover:bg-gray-50'

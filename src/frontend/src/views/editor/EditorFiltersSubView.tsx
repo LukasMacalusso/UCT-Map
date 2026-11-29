@@ -332,7 +332,7 @@ export const EditorFiltersSubView = () => {
                       onDragOver={(e) => handleDragOver(e, cat.id)}
                       onDrop={(e) => handleDrop(e, cat.id)}
                       onDragEnd={handleDragEnd}
-                      className={`group/item flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-gray-200 bg-white transition-all cursor-move select-none ${
+                      className={`group/item flex items-center justify-between gap-3 p-3.5 rounded-xl border border-gray-200 bg-white transition-all cursor-move select-none ${
                         isItemDragged
                           ? 'opacity-30 bg-gray-100'
                           : 'hover:border-gray-300 hover:shadow-xs'
@@ -397,7 +397,7 @@ export const EditorFiltersSubView = () => {
         isOpen={isCategoryModalOpen}
         onClose={() => setIsCategoryModalOpen(false)}
       >
-        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               {editingCategory ? 'Editar filtro' : 'Nuevo filtro'}
@@ -416,11 +416,11 @@ export const EditorFiltersSubView = () => {
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-gray-700 uppercase">Ícono</label>
               <div className="flex items-center gap-2.5">
-                <div className="w-11 h-11 rounded-2xl bg-page-blue flex items-center justify-center text-white shrink-0 shadow-xs">
+                <div className="w-11 h-11 rounded-xl bg-page-blue flex items-center justify-center text-white shrink-0 shadow-xs">
                   <CategoryIcon icon={categoryIcon} className="w-5 h-5 text-white" />
                 </div>
                 <select
-                  className="flex-1 rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue cursor-pointer"
+                  className="flex-1 rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue cursor-pointer"
                   value={categoryIcon}
                   onChange={(e) => setCategoryIcon(e.target.value)}
                 >

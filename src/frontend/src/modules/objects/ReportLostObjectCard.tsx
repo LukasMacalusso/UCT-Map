@@ -89,7 +89,7 @@ export const ReportLostObjectCard = ({
   };
 
   return (
-    <Panel withUctBorder color="white" outerClassName="rounded-3xl max-w-2xl w-full" innerClassName="p-8 flex flex-col gap-5">
+    <Panel withUctBorder color="white" outerClassName="rounded-xl max-w-2xl w-full" innerClassName="p-8 flex flex-col gap-5">
       <div className="flex items-center justify-between w-full">
         <h2 className="text-3xl font-black text-gray-800 tracking-tight">REPORTAR OBJETO PERDIDO</h2>
         <CloseButton variant="ghost" size="lg" onClick={onDiscard} />

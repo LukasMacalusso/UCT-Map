@@ -267,7 +267,7 @@ export const EditorMapSubView = () => {
   const topBanner =
     activeTool !== 'none' ? (
       <div className="h-14 flex items-center pointer-events-auto">
-        <div className="bg-page-dark/95 text-white shadow-xl px-5 py-2.5 rounded-2xl flex items-center gap-4 border border-white/10 backdrop-blur-md">
+        <div className="bg-page-dark/95 text-white shadow-xl px-5 py-2.5 rounded-xl flex items-center gap-4 border border-white/10 backdrop-blur-md">
           <span className="text-xs font-bold tracking-wide">
             {activeTool === 'create' &&
               'Haz clic en el mapa para ubicar un nuevo marcador'}
@@ -320,7 +320,7 @@ export const EditorMapSubView = () => {
 
       {/* Modal: Create Building or Structure */}
       <ModalOverlay isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)}>
-        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Nuevo Marcador en el Mapa
@@ -378,7 +378,7 @@ export const EditorMapSubView = () => {
                 Campus asignado
               </label>
               <select
-                className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
+                className="w-full rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
                 value={createCampusId}
                 onChange={(e) => setCreateCampusId(e.target.value)}
               >
@@ -427,7 +427,7 @@ export const EditorMapSubView = () => {
                 Categoría / Filtro
               </label>
               <select
-                className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
+                className="w-full rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
                 value={newCategoryId}
                 onChange={(e) => setNewCategoryId(e.target.value)}
               >

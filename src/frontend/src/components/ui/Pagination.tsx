@@ -28,10 +28,10 @@ const getPageItems = (currentPage: number, totalPages: number): PageItem[] => {
 };
 
 const baseButton =
-  'flex items-center justify-center w-11 h-11 rounded-2xl font-bold text-sm transition-all duration-200 active:scale-95 select-none';
+  'flex items-center justify-center w-11 h-11 rounded-xl font-bold text-sm transition-all duration-200 active:scale-95 select-none';
 
 const navButtonBase =
-  'flex items-center justify-center w-11 h-8 rounded-2xl font-bold transition-all duration-200 active:scale-95 select-none';
+  'flex items-center justify-center w-11 h-8 rounded-xl font-bold transition-all duration-200 active:scale-95 select-none';
 
 export const Pagination = ({
   currentPage,

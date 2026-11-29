@@ -95,7 +95,7 @@ export const UserManagementCard = ({
 
   return (
     <>
-      <div className="flex flex-col md:flex-row items-center gap-6 bg-white p-4 rounded-3xl shadow-sm transition-all">
+      <div className="flex flex-col md:flex-row items-center gap-6 bg-white p-4 rounded-xl shadow-sm transition-all">
 
         {/* Avatar Custom Component */}
         <Avatar src={avatarSrc || null} alt={`Avatar de ${name}`} className={`w-16 h-16 ${suspendedDim}`} />

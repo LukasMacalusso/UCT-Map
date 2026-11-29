@@ -69,7 +69,7 @@ export const IncidentCard = ({
         </div>
 
         {/* Incident image */}
-        <PhotoFrame src={photoUrl} className={`w-full ${compact ? 'h-28 rounded-xl' : 'h-52 rounded-2xl'} object-cover mb-1 shadow-sm`} />
+        <PhotoFrame src={photoUrl} className={`w-full ${compact ? 'h-28 rounded-xl' : 'h-52 rounded-xl'} object-cover mb-1 shadow-sm`} />
 
         {/* Incident name */}
         <h2 className={`${compact ? 'text-base' : 'text-xl'} font-bold text-gray-800 uppercase tracking-wide leading-tight line-clamp-2`}>

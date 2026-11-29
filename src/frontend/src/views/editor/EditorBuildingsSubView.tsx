@@ -499,7 +499,7 @@ export const EditorBuildingsSubView = () => {
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectItem(item.id, item.type)}
-                    className={`flex w-full items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
+                    className={`flex w-full items-center gap-3.5 rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
                       isSelected
                         ? 'border-page-blue bg-blue-50/60 shadow-sm'
                         : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50/60'
@@ -591,7 +591,7 @@ export const EditorBuildingsSubView = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 rounded-2xl bg-gray-50 p-4 border border-gray-200">
+                <div className="grid grid-cols-2 gap-4 rounded-xl bg-gray-50 p-4 border border-gray-200">
                   <div className="flex flex-col gap-1">
                     <span className="text-xs font-bold text-gray-400 uppercase tracking-wide">Campus</span>
                     <span className="text-base font-bold text-gray-800">{campusName}</span>
@@ -616,7 +616,7 @@ export const EditorBuildingsSubView = () => {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs font-medium text-amber-900 flex items-start gap-2.5">
+                <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs font-medium text-amber-900 flex items-start gap-2.5">
                   <CubeIcon className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
                   <span>
                     Las estructuras no contienen salas.
@@ -667,7 +667,7 @@ export const EditorBuildingsSubView = () => {
                 </div>
 
                 {/* Building Quick Metadata */}
-                <div className="grid grid-cols-3 gap-4 rounded-2xl bg-gray-50 p-4 border border-gray-200">
+                <div className="grid grid-cols-3 gap-4 rounded-xl bg-gray-50 p-4 border border-gray-200">
                   {/* Total pisos */}
                   <div className="flex items-center gap-3.5">
                     <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-page-blue text-white shadow-xs flex-shrink-0">
@@ -790,7 +790,7 @@ export const EditorBuildingsSubView = () => {
                     )}
 
                     {!areRoomsLoading && displayedRooms.length === 0 && (
-                      <div className="flex flex-col items-center justify-center py-8 text-center border-2 border-dashed border-gray-200 rounded-2xl">
+                      <div className="flex flex-col items-center justify-center py-8 text-center border-2 border-dashed border-gray-200 rounded-xl">
                         <DoorIcon className="w-8 h-8 text-gray-300 mb-1" />
                         <span className="text-sm font-semibold text-gray-500">
                           {selectedFloor === 'all'
@@ -804,7 +804,7 @@ export const EditorBuildingsSubView = () => {
                       return (
                         <div
                           key={room.id}
-                          className="group flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-3.5 hover:border-gray-300 transition-colors"
+                          className="group flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-3.5 hover:border-gray-300 transition-colors"
                         >
                           <div className="flex items-center gap-3.5 min-w-0">
                             <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-page-blue text-white shadow-xs flex-shrink-0">
@@ -919,7 +919,7 @@ export const EditorBuildingsSubView = () => {
 
       {/* Modal: Add Room */}
       <ModalOverlay isOpen={isAddRoomOpen} onClose={() => setIsAddRoomOpen(false)}>
-        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Añadir nueva sala
@@ -937,7 +937,7 @@ export const EditorBuildingsSubView = () => {
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-gray-700 uppercase">Piso</label>
               <select
-                className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
+                className="w-full rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
                 value={newRoomFloor}
                 onChange={(e) => setNewRoomFloor(Number(e.target.value))}
               >
@@ -977,7 +977,7 @@ export const EditorBuildingsSubView = () => {
 
       {/* Modal: Edit Room */}
       <ModalOverlay isOpen={!!editingRoom} onClose={() => setEditingRoom(null)}>
-        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Editar sala
@@ -995,7 +995,7 @@ export const EditorBuildingsSubView = () => {
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-gray-700 uppercase">Piso</label>
               <select
-                className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
+                className="w-full rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
                 value={editRoomFloor}
                 onChange={(e) => setEditRoomFloor(Number(e.target.value))}
               >
@@ -1035,7 +1035,7 @@ export const EditorBuildingsSubView = () => {
 
       {/* Modal: Edit Building Properties */}
       <ModalOverlay isOpen={isEditBuildingOpen} onClose={() => setIsEditBuildingOpen(false)}>
-        <div className="w-[min(32rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(32rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Editar edificio
@@ -1069,7 +1069,7 @@ export const EditorBuildingsSubView = () => {
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-gray-700 uppercase">Categoría</label>
               <select
-                className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
+                className="w-full rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
                 value={editBuildingCategoryId}
                 onChange={(e) => setEditBuildingCategoryId(e.target.value)}
               >
@@ -1110,7 +1110,7 @@ export const EditorBuildingsSubView = () => {
 
       {/* Modal: Edit Structure Properties */}
       <ModalOverlay isOpen={isEditStructureOpen} onClose={() => setIsEditStructureOpen(false)}>
-        <div className="w-[min(32rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(32rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Editar estructura
@@ -1128,7 +1128,7 @@ export const EditorBuildingsSubView = () => {
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-gray-700 uppercase">Categoría</label>
               <select
-                className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
+                className="w-full rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
                 value={editStructureCategoryId}
                 onChange={(e) => setEditStructureCategoryId(e.target.value)}
               >

@@ -10,8 +10,8 @@ export const MobileDownloadView = () => {
     <div className="w-full min-h-screen bg-page-dark flex items-center justify-center p-5 font-sans relative overflow-hidden">
       <CampusBackgroundCarousel showLocationInfo={false} />
 
-      <div className="w-full max-w-md bg-gradient-to-b from-page-blue from-50% to-page-yellow to-50% p-1 rounded-[1.875rem] shadow-2xl relative z-10 flex flex-col">
-        <div className="w-full bg-white rounded-[1.625rem] p-6 sm:p-8 flex flex-col items-center text-center gap-5">
+      <div className="w-full max-w-md bg-gradient-to-b from-page-blue from-50% to-page-yellow to-50% p-1 rounded-xl shadow-2xl relative z-10 flex flex-col">
+        <div className="w-full bg-white rounded-[9px] p-6 sm:p-8 flex flex-col items-center text-center gap-5">
           {/* Header Logo */}
           <div className="flex items-center justify-center">
             <img
@@ -40,7 +40,7 @@ export const MobileDownloadView = () => {
           </div>
 
           {/* Features Highlights */}
-          <div className="w-full rounded-2xl bg-gray-50 border border-gray-100 p-4 flex flex-col gap-2.5 text-left">
+          <div className="w-full rounded-xl bg-gray-50 border border-gray-100 p-4 flex flex-col gap-2.5 text-left">
             <div className="flex items-center gap-2.5 text-xs font-bold text-gray-700">
               <span className="w-2 h-2 rounded-full bg-page-blue shrink-0" />
               <span>Rutas peatonales y geolocalización en el campus</span>

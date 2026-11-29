@@ -85,7 +85,7 @@ export const AppLayout = () => {
       >
         {/* LOGO CONTAINER */}
         <div
-          className={`flex items-center mb-4 bg-white rounded-2xl relative transition-all duration-300 ease-in-out shadow-md flex-shrink-0 z-50 w-max overflow-hidden ${
+          className={`flex items-center mb-4 bg-white rounded-xl relative transition-all duration-300 ease-in-out shadow-md flex-shrink-0 z-50 w-max overflow-hidden ${
             isExpanded ? 'h-24 min-w-72 pr-2' : 'h-14 min-w-0 pr-4'
           }`}
         >
@@ -215,7 +215,7 @@ export const AppLayout = () => {
             <button
               type="button"
               onClick={() => useUiState.getState().openPanel('userProfile')}
-              className={`flex items-center rounded-2xl relative transition-all duration-300 ease-in-out flex-shrink-0 z-50 overflow-hidden text-left cursor-pointer hover:brightness-95 active:scale-[0.98] ${
+              className={`flex items-center rounded-xl relative transition-all duration-300 ease-in-out flex-shrink-0 z-50 overflow-hidden text-left cursor-pointer hover:brightness-95 active:scale-[0.98] ${
                 isExpanded ? 'bg-white shadow-md h-24 w-72 p-2 pr-4' : 'bg-transparent h-14 w-14 p-0'
               }`}
               title="Información de cuenta"

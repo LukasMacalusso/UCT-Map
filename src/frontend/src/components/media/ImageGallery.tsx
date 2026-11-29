@@ -26,7 +26,7 @@ export const ImageGallery = ({
 
   if (!images || images.length === 0) {
     return (
-      <div className={`bg-gray-200 rounded-[2rem] flex items-center justify-center flex-shrink-0 ${width} ${height} ${className}`}>
+      <div className={`bg-gray-200 rounded-xl flex items-center justify-center flex-shrink-0 ${width} ${height} ${className}`}>
         <span className="text-gray-500 font-medium">No hay imágenes disponibles</span>
       </div>
     );
@@ -34,7 +34,7 @@ export const ImageGallery = ({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-[2rem] shadow-md group flex-shrink-0 ${width} ${height} ${className}`}
+      className={`relative overflow-hidden rounded-xl shadow-md group flex-shrink-0 ${width} ${height} ${className}`}
       onMouseEnter={pause}
       onMouseLeave={resume}
     >

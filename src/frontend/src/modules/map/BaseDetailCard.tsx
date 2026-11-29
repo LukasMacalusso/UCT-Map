@@ -41,7 +41,7 @@ export const BaseDetailCard = ({
     <Panel
       withUctBorder={withUctBorder}
       color="white"
-      outerClassName="rounded-3xl w-full max-w-full min-h-full max-h-full"
+      outerClassName="rounded-xl w-full max-w-full min-h-full max-h-full"
       innerClassName="p-5 flex flex-col justify-between h-full gap-4 overflow-y-auto"
     >
       <div className="flex flex-col gap-4 min-h-0 flex-1">
@@ -61,7 +61,7 @@ export const BaseDetailCard = ({
         </div>
 
         <ImageGallery
-          className="w-full h-44 rounded-2xl overflow-hidden shrink-0"
+          className="w-full h-44 rounded-xl overflow-hidden shrink-0"
           images={images}
         />
 

@@ -261,20 +261,6 @@ export const ObjectsView = () => {
           />
         </div>
 
-        <RoleGuard allowedRoles={[Role.ObjectsOfficer, Role.Admin]}>
-          <div>
-            <Button
-              variant="solid"
-              color="blue"
-              size="md"
-              onClick={openCreate}
-              className="!w-auto px-6 h-[50px] flex items-center justify-center gap-2 whitespace-nowrap"
-            >
-              <PlusIcon className="w-5 h-5 stroke-[3]" /> PUBLICAR
-            </Button>
-          </div>
-        </RoleGuard>
-
         <Button
           type="button"
           variant="solid"
@@ -288,6 +274,20 @@ export const ObjectsView = () => {
         >
           <FilterIcon className="w-5 h-5" /> FILTRAR
         </Button>
+
+        <RoleGuard allowedRoles={[Role.ObjectsOfficer, Role.Admin]}>
+          <div>
+            <Button
+              variant="solid"
+              color="blue"
+              size="md"
+              onClick={openCreate}
+              className="!w-auto px-6 h-[50px] flex items-center justify-center gap-2 whitespace-nowrap"
+            >
+              <PlusIcon className="w-5 h-5 stroke-[3]" /> PUBLICAR
+            </Button>
+          </div>
+        </RoleGuard>
       </div>
 
       {/* Main Content Area */}

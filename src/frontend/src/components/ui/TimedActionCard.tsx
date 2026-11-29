@@ -52,11 +52,11 @@ export const TimedActionCard = ({
   }, [initialDurationMs]);
 
   return (
-    <div className="bg-white rounded-[24px] p-6 shadow-md relative overflow-hidden max-w-lg w-full flex flex-col gap-6 group">
+    <div className="bg-white rounded-xl p-6 shadow-md relative overflow-hidden max-w-lg w-full flex flex-col gap-6 group">
       
       {/* Active UCT Border Mask */}
       <div
-        className={`absolute inset-0 rounded-[24px] pointer-events-none p-[4px] z-20 transition-[clip-path] duration-500 ease-out bg-[linear-gradient(to_right,var(--color-page-blue)_50%,var(--color-page-yellow)_50%)] [clip-path:inset(-10px_-10px_-10px_-10px)]`}
+        className={`absolute inset-0 rounded-xl pointer-events-none p-[4px] z-20 transition-[clip-path] duration-500 ease-out bg-[linear-gradient(to_right,var(--color-page-blue)_50%,var(--color-page-yellow)_50%)] [clip-path:inset(-10px_-10px_-10px_-10px)]`}
         style={{
           WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
           WebkitMaskComposite: 'xor',
@@ -65,7 +65,7 @@ export const TimedActionCard = ({
       />
       
       {/* Fallback standard border behind the gradient one */}
-      <div className="absolute inset-0 border border-gray-200 rounded-[24px] pointer-events-none z-10" />
+      <div className="absolute inset-0 border border-gray-200 rounded-xl pointer-events-none z-10" />
 
       <div className="flex flex-col gap-2 text-center relative z-30">
         <h3 className="text-xl font-bold text-gray-800">{title}</h3>
