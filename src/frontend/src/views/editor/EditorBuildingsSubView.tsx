@@ -435,8 +435,8 @@ export const EditorBuildingsSubView = () => {
 
   return (
     <div className="w-full h-full bg-transparent flex flex-col overflow-hidden relative">
-      {/* Full-width darker top header bar without borders */}
-      <div className="w-full bg-[#282828] px-6 py-4 flex flex-wrap items-end justify-end gap-4 flex-shrink-0">
+      {/* Top header bar */}
+      <div className="w-full bg-transparent px-6 pt-6 pb-2 flex flex-wrap items-end justify-end gap-4 flex-shrink-0">
         <div className="w-full sm:w-80">
           <SearchInput
             label="Búsqueda"
