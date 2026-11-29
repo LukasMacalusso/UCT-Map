@@ -54,11 +54,11 @@ We strictly enforce the following coding standards:
 ### Option 1: Run Everything via Docker Compose (Recommended)
 From the repository root, ensure your `.env` file is created (`cp .env.example .env`).
 
-- **Standard / Isolated Mode (`make up`)** — Exposes only the **API Gateway** (`http://localhost:5000`) and **Frontend** (`http://localhost:3000`); microservices and databases remain isolated inside `uct_network`:
+- **Production / Isolated Mode (`make up`)** — Pulls pre-built GHCR images (`ghcr.io/lukasmacalusso/uct-*:latest`) and exposes only the **API Gateway** (`http://localhost:5000`) and **Frontend** (`http://localhost:3000`); microservices and databases remain isolated inside the internal `uct_backend_net` network:
   ```bash
-  docker compose up -d --build
+  docker compose up -d
   ```
-- **Development / Swagger Mode (`make up-dev`)** — Merges `docker-compose.dev.yml` to enable `Swagger UI` (`/swagger`) and bind internal ports strictly to `127.0.0.1`:
+- **Development / Local Build & Swagger Mode (`make up-dev`)** — Merges `docker-compose.dev.yml` to build images from local source, enable `Swagger UI` (`/swagger`), and bind microservice debug ports strictly to `127.0.0.1`:
   ```bash
   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
   ```
