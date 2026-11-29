@@ -9,15 +9,15 @@ Before deploying this project to a production environment, ensure the following 
 
 ### Docker & Containers
 - [x] **Environment Variables**: `ASPNETCORE_ENVIRONMENT` defaults to `Production` in `docker-compose.yml` (and Kubero), with `docker-compose.dev.yml` (`make up-dev`) enabling `Development` for local Swagger debugging, plus `DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE=false` in all backend Dockerfiles.
-- [x] **Prebuilt Images**: Images are built via CI/CD (`.github/workflows/create-packages.yml`) and published to GitHub Container Registry (`ghcr.io`) for Kubero production deployments.
+- [x] **Prebuilt Images**: `docker-compose.yml` uses pre-built images from GitHub Container Registry (`ghcr.io/lukasmacalusso/uct-*:latest`) published via `.github/workflows/create-packages.yml` (with local `build:` contexts isolated in `docker-compose.dev.yml`).
 - [x] **Multi-stage Builds**: All API `Dockerfile`s use multi-stage layered builds to keep production image sizes small and secure.
 - [x] **Non-Root Execution**: All backend `Dockerfile`s run under `USER $APP_UID` (non-root) to prevent privilege escalation attacks.
 
 ### Networking & Ports
-- [x] **Port Redirection**: All .NET 10 APIs listen on internal port `8080` (`ASPNETCORE_HTTP_PORTS=8080`) and are mapped cleanly in `docker-compose.yml`.
-- [x] **Port Assignments**: `docker-compose.yml` isolates all microservices (`identity-api`, `campus-api`, `incident-api`, `schedule-api`) inside `uct_network` without host port bindings, exposing only the API Gateway (`5000`) and Frontend (`3000`). Local Swagger/debug ports (`127.0.0.1:5001`–`5004`) are opt-in via `docker-compose.dev.yml` (`make up-dev`).
-- [x] **Database Exposure**: Internal databases (`postgres` and `mongodb`) do not publish ports to the host in `docker-compose.yml`, remaining isolated inside `uct_network`.
-- [ ] **Network Architecture**: Review container networking topologies and Kubernetes NetworkPolicies in Kubero if stricter service-to-service isolation is required.
+- [x] **Port Redirection**: All .NET 10 APIs standardize on internal port `8080` (`ENV ASPNETCORE_HTTP_PORTS=8080`, `EXPOSE 8080`) and Frontend Nginx on `80`, mapped cleanly in `docker-compose.yml`.
+- [x] **Port Assignments**: `docker-compose.yml` isolates all microservices (`identity-api`, `campus-api`, `incident-api`, `schedule-api`) inside `uct_backend_net` without host port bindings, exposing only the API Gateway (`5000:8080`) and Frontend (`3000:80`). Local Swagger/debug ports (`127.0.0.1:5001`–`5004`) are opt-in via `docker-compose.dev.yml` (`make up-dev`).
+- [x] **Database Exposure**: Internal databases (`postgres` and `mongodb`) do not publish ports to the host and reside exclusively on the internal `uct_backend_net` network.
+- [x] **Network Architecture**: Segmented two-tier Docker network topology in `docker-compose.yml`: `uct_edge_net` (perimeter connecting only `frontend` and `api-gateway`) and `uct_backend_net` (`internal: true`, isolating microservices and databases from direct external/frontend reach), with configurable driver (`${UCT_NETWORK_DRIVER:-bridge}` for single-host or `overlay` for multi-node Swarm) and container healthchecks across all services.
 
 ### Databases & Migrations
 - [ ] **EF Core Auto-Migrations**: Remove `await context.Database.MigrateAsync()` from the `Program.cs` of microservices (`Identity`, `Campus`, `Schedule`). Implement a dedicated CI/CD migration step (such as an Init Container or EF Core migration bundle) to prevent multi-replica concurrency races and limit production DB privileges.
