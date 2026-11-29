@@ -26,8 +26,8 @@ Before deploying this project to a production environment, ensure the following 
 - [ ] **Kubero Identity Release Step**: Configure the Identity release job in Kubero and set `Database__ApplyMigrationsOnStartup=false` on the API (see the procedure below).
 
 ### API Gateway, Codebase & Architecture
-- [ ] **CORS Security**: Update `Program.cs` in API Gateway to remove `AllowAnyOrigin()` and restrict the CORS policy to the exact production frontend domain.
-- [ ] **Allowed Hosts**: Update `appsettings.json` / Kubero environment variables to lock down `AllowedHosts` to the production domain (remove `*`).
+- [x] **CORS Security**: Removed `AllowAnyOrigin()` in API Gateway `Program.cs` and restricted `Cors:AllowedOrigins` in `appsettings.Production.json` exclusively to `https://uctmap.inf.uct.cl` (`FrontendPolicy`).
+- [x] **Allowed Hosts**: Removed wildcard `*` in `ApiGateway.API/appsettings.Production.json`, locking `AllowedHosts` to `uctmap.inf.uct.cl;uctmap-api.inf.uct.cl;api-gateway-kuberoapp`.
 - [ ] **Code Cleanup**: Thoroughly clean up unused files, unreferenced routes, dead code, and caches before the final production build.
 - [ ] **MongoDB Domain Coupling**: Check remaining persistence coupling in the Incident microservice and ensure strict Clean Architecture boundaries via `BsonClassMap` in Infrastructure.
 

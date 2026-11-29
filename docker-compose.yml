@@ -136,6 +136,7 @@ services:
       <<: *jwt-env
       ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Production}"
       ASPNETCORE_HTTP_PORTS: "8080"
+      AllowedHosts: "localhost;127.0.0.1;api-gateway;uctmap.inf.uct.cl;uctmap-api.inf.uct.cl"
       ReverseProxy__Clusters__IdentityCluster__Destinations__identity-node-1__Address: "http://identity-api:8080"
       ReverseProxy__Clusters__CampusCluster__Destinations__campus-node-1__Address: "http://campus-api:8080"
       ReverseProxy__Clusters__IncidentCluster__Destinations__incident-node-1__Address: "http://incident-api:8080"
