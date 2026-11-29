@@ -157,7 +157,7 @@ describe('GlobalModals', () => {
     data.reportsPage = { items: [], totalPages: 1 };
     data.lostObjects = [];
     data.meetings = [];
-    useUiState.setState({ activePanel: 'none', editorToast: null });
+    useUiState.setState({ activePanel: 'none', editorToast: null, globalAlert: null });
   });
 
   it('renders the profile tabs with objects, incidents and meetings data', () => {
@@ -253,5 +253,23 @@ describe('GlobalModals', () => {
     renderModals('/edition/map');
 
     expect(screen.queryByText('Toast de edición')).not.toBeInTheDocument();
+  });
+
+  it('renders globalAlert TimedActionCard and closes when action is clicked', () => {
+    const onConfirm = vi.fn();
+    useUiState.getState().showAlert({
+      title: 'Título de Alerta Global',
+      description: 'Mensaje de alerta global',
+      onConfirm,
+    });
+
+    renderModals();
+
+    expect(screen.getByText('Título de Alerta Global')).toBeInTheDocument();
+    expect(screen.getByText('Mensaje de alerta global')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Entendido' }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(useUiState.getState().globalAlert).toBeNull();
   });
 });

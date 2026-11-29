@@ -1,12 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Button } from './Button';
-import type { PageColor } from '../../constants/colors';
+import type { ActionOption } from '../../interfaces/ui/ActionOption';
 
-export interface ActionOption {
-  label: string;
-  color?: PageColor;
-  onClick: () => void;
-}
+export type { ActionOption };
 
 export interface TimedActionCardProps {
   title?: string;
@@ -21,17 +17,21 @@ export const TimedActionCard = ({
   initialDurationMs,
   options
 }: TimedActionCardProps) => {
-  const [isActive, setIsActive] = useState(false);
-  const [progress, setProgress] = useState(100);
+  const [isActive, setIsActive] = useState(() => initialDurationMs <= 0);
+  const [progress, setProgress] = useState(() => (initialDurationMs <= 0 ? 0 : 100));
   const [prevDuration, setPrevDuration] = useState(initialDurationMs);
 
   if (initialDurationMs !== prevDuration) {
     setPrevDuration(initialDurationMs);
-    setIsActive(false);
-    setProgress(100);
+    setIsActive(initialDurationMs <= 0);
+    setProgress(initialDurationMs <= 0 ? 0 : 100);
   }
 
   useEffect(() => {
+    if (initialDurationMs <= 0) {
+      return;
+    }
+
     const startTime = Date.now();
     const endTime = startTime + initialDurationMs;
 
@@ -46,8 +46,7 @@ export const TimedActionCard = ({
         setIsActive(true);
         clearInterval(intervalId);
       }
-    }, 16); // ~60fps for smooth visual update without CSS transitions if needed, or we can use CSS.
-    // Actually, relying on CSS transition is smoother. We will set width to 0 immediately in a timeout.
+    }, 16);
 
     return () => clearInterval(intervalId);
   }, [initialDurationMs]);
@@ -74,16 +73,18 @@ export const TimedActionCard = ({
       </div>
 
       {/* Progress Bar Container */}
-      <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden relative z-30 flex justify-center">
-        {/* The shrinking bar from edges to center */}
-        <div 
-          className={`h-full transition-all ease-linear bg-[linear-gradient(to_right,var(--color-page-blue)_50%,var(--color-page-yellow)_50%)]`}
-          style={{ 
-            width: `${progress}%`,
-            transitionDuration: '16ms' 
-          }}
-        />
-      </div>
+      {initialDurationMs > 0 && (
+        <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden relative z-30 flex justify-center">
+          {/* The shrinking bar from edges to center */}
+          <div 
+            className={`h-full transition-all ease-linear bg-[linear-gradient(to_right,var(--color-page-blue)_50%,var(--color-page-yellow)_50%)]`}
+            style={{ 
+              width: `${progress}%`,
+              transitionDuration: '16ms' 
+            }}
+          />
+        </div>
+      )}
 
       {/* Action Buttons */}
       <div className="flex flex-wrap justify-center gap-4 relative z-30">
