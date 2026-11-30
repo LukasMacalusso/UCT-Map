@@ -32,11 +32,18 @@ export const useLostObjectsByIds = (ids: string[], enabled = true) => {
   });
 };
 
+export type CreateLostObjectMutationInput = CreateLostObjectRequestDto & {
+  files?: File[];
+};
+
 export const useCreateLostObject = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: CreateLostObjectRequestDto) => incidentService.createLostObject(payload),
+    mutationFn: ({ files, ...payload }: CreateLostObjectMutationInput) =>
+      files && files.length > 0
+        ? incidentService.createLostObject(payload, files)
+        : incidentService.createLostObject(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.lostObjects.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.reports.all });

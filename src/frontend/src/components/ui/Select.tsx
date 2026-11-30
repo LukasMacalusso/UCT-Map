@@ -43,7 +43,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
     const selectedLabel = options.find(o => o.value === selectedValue)?.label || 'Selecciona una opción';
 
     return (
-      <div className="flex flex-col gap-1 w-full relative" ref={containerRef}>
+      <div className="flex flex-col gap-1 w-full min-w-0 relative" ref={containerRef}>
         {label && (
           <label className={`text-sm font-semibold ${labelColor}`}>
             {label}
@@ -55,18 +55,19 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           <button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
-            className={`flex items-center justify-between w-full px-4 py-3 border-2 rounded-xl outline-none bg-white transition-colors duration-200 cursor-pointer z-10 relative
+            title={selectedLabel}
+            className={`flex items-center justify-between gap-2 w-full px-4 py-3 border-2 rounded-xl outline-none bg-white transition-colors duration-200 cursor-pointer z-10 relative overflow-hidden
               ${error ? 'border-red-300' : 'border-gray-400'}
               ${className}
             `}
           >
-            <span className={`font-medium flex items-center gap-2 whitespace-nowrap ${selectedValue ? 'text-gray-900' : 'text-gray-500'}`}>
+            <span className={`font-medium flex items-center gap-2 min-w-0 flex-1 overflow-hidden ${selectedValue ? 'text-gray-900' : 'text-gray-500'}`}>
               {icon && <span className="text-page-dark flex items-center flex-shrink-0">{icon}</span>}
-              <span className="whitespace-nowrap">{selectedLabel}</span>
+              <span className="truncate">{selectedLabel}</span>
             </span>
 
             <svg
-              className={`w-5 h-5 text-gray-400 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? 'rotate-180' : ''}`}
+              className={`w-5 h-5 flex-shrink-0 text-gray-400 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? 'rotate-180' : ''}`}
               fill="none" stroke="currentColor" viewBox="0 0 24 24"
             >
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
@@ -111,11 +112,12 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
                 >
                   <button
                     type="button"
+                    title={opt.label}
                     onClick={(e) => {
                       e.stopPropagation();
                       handleSelect(opt.value);
                     }}
-                    className={`w-full text-left px-4 py-2.5 rounded-xl transition-all duration-200 ease-out font-medium
+                    className={`w-full text-left px-4 py-2.5 rounded-xl transition-all duration-200 ease-out font-medium truncate
                       ${selectedValue === opt.value ? 'bg-blue-50 text-page-blue' : 'hover:bg-gray-100 text-gray-700 hover:translate-x-2'}
                     `}
                   >

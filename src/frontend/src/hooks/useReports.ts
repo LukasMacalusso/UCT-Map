@@ -25,11 +25,18 @@ export const useReport = (id?: string) => {
   });
 };
 
+export type CreateReportMutationInput = CreateReportRequestDto & {
+  files?: File[];
+};
+
 export const useCreateReport = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: CreateReportRequestDto) => incidentService.createReport(payload),
+    mutationFn: ({ files, ...payload }: CreateReportMutationInput) =>
+      files && files.length > 0
+        ? incidentService.createReport(payload, files)
+        : incidentService.createReport(payload),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.reports.all }),
   });
 };

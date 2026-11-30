@@ -68,11 +68,11 @@ describe('Incidents modules', () => {
   });
 
   describe('PublishReportCard', () => {
-    it('fills form and publishes incident report', () => {
+    it('fills form and publishes incident report once at least one image is attached', () => {
       const onPublish = vi.fn();
       const onDiscard = vi.fn();
 
-      renderWithQueryClient(
+      const { container } = renderWithQueryClient(
         <PublishReportCard onPublish={onPublish} onDiscard={onDiscard} />,
       );
 
@@ -85,13 +85,20 @@ describe('Incidents modules', () => {
       fireEvent.change(descInput, { target: { value: 'Sala 101 ventana trizada' } });
 
       const publishBtn = screen.getByRole('button', { name: /publicar/i });
+      expect(publishBtn).toBeDisabled();
+
+      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+      const sampleFile = new File(['img'], 'ventana.png', { type: 'image/png' });
+      fireEvent.change(fileInput, { target: { files: [sampleFile] } });
+
+      expect(publishBtn).not.toBeDisabled();
       fireEvent.click(publishBtn);
 
       expect(onPublish).toHaveBeenCalledWith({
         title: 'Ventana rota',
         description: 'Sala 101 ventana trizada',
         structureId: 's1',
-        files: [],
+        files: [sampleFile],
       });
     });
   });

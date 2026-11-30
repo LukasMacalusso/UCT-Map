@@ -77,7 +77,11 @@ export const PublishReportCard = ({
   }));
 
   const canPublish =
-    title.trim() !== '' && description.trim() !== '' && structureId !== '' && !isSubmitting;
+    title.trim() !== '' &&
+    description.trim() !== '' &&
+    structureId !== '' &&
+    files.length > 0 &&
+    !isSubmitting;
 
   const handlePublish = () => {
     if (!canPublish || !onPublish) return;
@@ -113,15 +117,22 @@ export const PublishReportCard = ({
         onChange={(e) => setDescription(e.target.value)}
       />
 
-      <FileUpload
-        maxFiles={3}
-        label="ARRASTRA MÁXIMO 3 IMÁGENES"
-        height="h-52"
-        onFilesChange={setFiles}
-      />
+      <div className="flex flex-col gap-1.5">
+        <FileUpload
+          maxFiles={3}
+          label="ARRASTRA IMÁGENES AQUÍ"
+          height="h-52"
+          onFilesChange={setFiles}
+        />
+        {files.length === 0 && (
+          <span className="text-xs font-medium text-gray-500">
+            * Debes adjuntar al menos 1 imagen para publicar el reporte.
+          </span>
+        )}
+      </div>
 
-      <div className="flex flex-wrap sm:flex-nowrap gap-4">
-        <div className="flex-1 min-w-[200px]">
+      <div className="flex flex-wrap sm:flex-nowrap gap-4 w-full">
+        <div className="w-full sm:w-1/2 sm:flex-1 min-w-0">
           <Select
             labelColor="text-gray-700"
             options={campusOptions}
@@ -131,7 +142,7 @@ export const PublishReportCard = ({
           />
         </div>
 
-        <div className="flex-1 min-w-[180px]">
+        <div className="w-full sm:w-1/2 sm:flex-1 min-w-0">
           <Select
             labelColor="text-gray-700"
             options={structureOptions}

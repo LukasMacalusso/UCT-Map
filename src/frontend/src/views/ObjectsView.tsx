@@ -237,6 +237,7 @@ export const ObjectsView = () => {
         description: lostObject.description ?? '',
         status: LostObjectStatus.Pending,
         structureId: lostObject.structureId,
+        files: lostObject.files,
       },
       {
         onSuccess: () => {
@@ -324,6 +325,7 @@ export const ObjectsView = () => {
                     status={LOST_OBJECT_STATUS_LABELS[lostObject.status]}
                     statusColor={LOST_OBJECT_STATUS_COLORS[lostObject.status]}
                     photoUrl={lostObject.photoUrl}
+                    photoUrls={lostObject.photoUrls}
                     campus={campusName}
                     building={buildingName}
                     onStatusChangeClick={

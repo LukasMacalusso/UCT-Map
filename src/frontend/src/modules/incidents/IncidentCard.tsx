@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Panel } from '../../components/layout/Panel';
 import { ModalOverlay } from '../../components/layout/ModalOverlay';
 import { PhotoFrame } from '../../components/media/PhotoFrame';
+import { ImageGallery } from '../../components/media/ImageGallery';
 import { UserActionInfo } from '../../components/ui/UserActionInfo';
 import { IconText } from '../../components/ui/IconText';
 import { Tag } from '../../components/ui/Tag';
@@ -20,6 +21,7 @@ export interface IncidentCardProps {
   status: string;
   statusColor?: 'blue' | 'green' | 'yellow' | 'red' | 'gray' | 'white';
   photoUrl?: string;
+  photoUrls?: string[];
   title: string;
   reporterName: string;
   reportTime: string;
@@ -40,6 +42,7 @@ export const IncidentCard = ({
   status,
   statusColor = 'red',
   photoUrl,
+  photoUrls,
   title,
   reporterName,
   reportTime,
@@ -56,6 +59,8 @@ export const IncidentCard = ({
   const [isActionsOpen, setIsActionsOpen] = useState(false);
 
   const hasActions = Boolean(onStatusChangeClick || onArchiveClick || onDeleteClick);
+  const images =
+    photoUrls && photoUrls.length > 0 ? photoUrls : photoUrl ? [photoUrl] : [];
 
   return (
     <Panel
@@ -88,10 +93,19 @@ export const IncidentCard = ({
         </div>
 
         {/* Incident image */}
-        <PhotoFrame
-          src={photoUrl}
-          className={`w-full ${compact ? 'h-28 rounded-xl' : 'h-52 rounded-xl'} object-cover mb-1 shadow-sm`}
-        />
+        {images.length > 1 ? (
+          <ImageGallery
+            images={images}
+            width="w-full"
+            height={compact ? 'h-28' : 'h-52'}
+            className="mb-1"
+          />
+        ) : (
+          <PhotoFrame
+            src={images[0] ?? photoUrl}
+            className={`w-full ${compact ? 'h-28 rounded-xl' : 'h-52 rounded-xl'} object-cover mb-1 shadow-sm`}
+          />
+        )}
 
         {/* Incident name */}
         <h2 className={`${compact ? 'text-base' : 'text-xl'} font-bold text-gray-800 uppercase tracking-wide leading-tight line-clamp-2`}>

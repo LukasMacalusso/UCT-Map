@@ -193,18 +193,25 @@ export const AdministrationView = () => {
     if (!profileUser || !reportsPage?.items) return [];
     return reportsPage.items
       .filter((report) => report.userRefId === profileUser.id && report.complaintDetails != null)
-      .map((report) => ({
-        location:
-          (report.structureRefId && structureNames.get(report.structureRefId)) ||
-          'Sin ubicación',
-        status: TICKET_STATUS_LABELS[report.ticketType] ?? 'SIN ESTADO',
-        statusColor: TICKET_STATUS_COLORS[report.ticketType] ?? 'gray',
-        title: report.complaintDetails?.title ?? 'Reporte sin título',
-        reporterName: profileUser.name,
-        reportTime: formatRelativeTime(report.reportedAt),
-        reporterAvatar: profileUser.avatar,
-        description: report.complaintDetails?.description ?? 'Sin descripción',
-      }));
+      .map((report) => {
+        const photoUrls = (report.complaintDetails?.photos ?? [])
+          .map((photo) => photo.url)
+          .filter(Boolean);
+        return {
+          location:
+            (report.structureRefId && structureNames.get(report.structureRefId)) ||
+            'Sin ubicación',
+          status: TICKET_STATUS_LABELS[report.ticketType] ?? 'SIN ESTADO',
+          statusColor: TICKET_STATUS_COLORS[report.ticketType] ?? 'gray',
+          photoUrl: photoUrls[0],
+          photoUrls,
+          title: report.complaintDetails?.title ?? 'Reporte sin título',
+          reporterName: profileUser.name,
+          reportTime: formatRelativeTime(report.reportedAt),
+          reporterAvatar: profileUser.avatar,
+          description: report.complaintDetails?.description ?? 'Sin descripción',
+        };
+      });
   }, [profileUser, reportsPage, structureNames]);
 
   const profileObjects = useMemo<ObjectReportCardProps[]>(() => {
@@ -214,6 +221,7 @@ export const AdministrationView = () => {
       status: LOST_OBJECT_STATUS_LABELS[lostObject.status],
       statusColor: LOST_OBJECT_STATUS_COLORS[lostObject.status],
       photoUrl: lostObject.photoUrl,
+      photoUrls: lostObject.photoUrls,
       building: structureNames.get(lostObject.structureId) ?? 'Sin ubicación',
       actions: [
         {

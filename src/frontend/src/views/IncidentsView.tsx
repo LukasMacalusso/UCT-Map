@@ -289,6 +289,7 @@ export const IncidentsView = () => {
           description: report.description,
           status: ComplaintStatus.Claim,
         },
+        files: report.files,
       },
       {
         onSuccess: () => {
@@ -369,6 +370,9 @@ export const IncidentsView = () => {
                 const campusName = location?.campusId
                   ? campusNames.get(location.campusId)
                   : undefined;
+                const photoUrls = (report.complaintDetails?.photos ?? [])
+                  .map((photo) => photo.url)
+                  .filter(Boolean);
 
                 return (
                   <IncidentCard
@@ -378,6 +382,8 @@ export const IncidentsView = () => {
                     location={buildingName}
                     status={TICKET_STATUS_LABELS[report.ticketType] ?? 'SIN ESTADO'}
                     statusColor={TICKET_STATUS_COLORS[report.ticketType] ?? 'gray'}
+                    photoUrl={photoUrls[0]}
+                    photoUrls={photoUrls}
                     title={report.complaintDetails?.title ?? 'Reporte sin título'}
                     reporterName={reporter?.name ?? 'Usuario'}
                     reporterAvatar={reporter?.avatar}

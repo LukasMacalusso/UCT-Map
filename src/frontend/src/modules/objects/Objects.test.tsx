@@ -74,9 +74,9 @@ describe('Objects modules', () => {
   });
 
   describe('ReportLostObjectCard', () => {
-    it('submits lost object report', () => {
+    it('submits lost object report once at least one image is attached', () => {
       const onPublish = vi.fn();
-      renderWithQueryClient(
+      const { container } = renderWithQueryClient(
         <ReportLostObjectCard onPublish={onPublish} onDiscard={vi.fn()} />,
       );
 
@@ -86,21 +86,28 @@ describe('Objects modules', () => {
       fireEvent.change(titleInput, { target: { value: 'Billetera' } });
 
       const publishBtn = screen.getByRole('button', { name: /reportar perdido/i });
+      expect(publishBtn).toBeDisabled();
+
+      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+      const sampleFile = new File(['img'], 'billetera.png', { type: 'image/png' });
+      fireEvent.change(fileInput, { target: { files: [sampleFile] } });
+
+      expect(publishBtn).not.toBeDisabled();
       fireEvent.click(publishBtn);
 
       expect(onPublish).toHaveBeenCalledWith({
         title: 'Billetera',
         description: '',
         structureId: 'b1',
-        files: [],
+        files: [sampleFile],
       });
     });
   });
 
   describe('PublishReportCard', () => {
-    it('submits object report', () => {
+    it('submits object report once at least one image is attached', () => {
       const onPublish = vi.fn();
-      renderWithQueryClient(
+      const { container } = renderWithQueryClient(
         <PublishReportCard onPublish={onPublish} onDiscard={vi.fn()} />,
       );
 
@@ -111,13 +118,20 @@ describe('Objects modules', () => {
       fireEvent.change(descInput, { target: { value: 'Funda negra' } });
 
       const publishBtn = screen.getByRole('button', { name: /publicar/i });
+      expect(publishBtn).toBeDisabled();
+
+      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+      const sampleFile = new File(['img'], 'celular.png', { type: 'image/png' });
+      fireEvent.change(fileInput, { target: { files: [sampleFile] } });
+
+      expect(publishBtn).not.toBeDisabled();
       fireEvent.click(publishBtn);
 
       expect(onPublish).toHaveBeenCalledWith({
         title: 'Celular',
         description: 'Funda negra',
         structureId: 's1',
-        files: [],
+        files: [sampleFile],
       });
     });
   });

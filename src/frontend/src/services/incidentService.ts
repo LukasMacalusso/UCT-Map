@@ -14,6 +14,20 @@ import type { CreateReportRequestDto } from "../dtos/incident/reports/CreateRepo
 import type { ReportDto } from "../dtos/incident/reports/ReportDto";
 import type { ReportPageDto } from "../dtos/incident/reports/ReportPageDto";
 import type { ReportSearchParams } from "../dtos/incident/reports/ReportSearchParams";
+import { compressImagesToWebp } from "../utils/imageCompressor";
+
+const buildMultipartFormData = async (
+  payload: unknown,
+  files: File[],
+): Promise<FormData> => {
+  const compressedFiles = await compressImagesToWebp(files);
+  const formData = new FormData();
+  formData.append('request', JSON.stringify(payload));
+  compressedFiles.forEach((file) => {
+    formData.append('files', file, file.name);
+  });
+  return formData;
+};
 
 export const incidentService = {
   // ---------- Reports ----------
@@ -35,8 +49,20 @@ export const incidentService = {
     }
   },
 
-  createReport: async (payload: CreateReportRequestDto): Promise<string> => {
+  createReport: async (
+    payload: CreateReportRequestDto,
+    files?: File[],
+  ): Promise<string> => {
     try {
+      if (files && files.length > 0) {
+        const formData = await buildMultipartFormData(payload, files);
+        const { data } = await httpClient.post<{ id: string }>(
+          '/api/incident/reports',
+          formData,
+        );
+        return data.id;
+      }
+
       const { data } = await httpClient.post<{ id: string }>('/api/incident/reports', payload);
       return data.id;
     } catch (error) {
@@ -98,11 +124,24 @@ export const incidentService = {
     }
   },
 
-  createLostObject: async (payload: CreateLostObjectRequestDto): Promise<string> => {
+  createLostObject: async (
+    payload: CreateLostObjectRequestDto,
+    files?: File[],
+  ): Promise<string> => {
     try {
+      const requestBody = { ...payload, photoUrl: payload.photoUrl ?? '' };
+      if (files && files.length > 0) {
+        const formData = await buildMultipartFormData(requestBody, files);
+        const { data } = await httpClient.post<{ id: string }>(
+          '/api/incident/lost-objects',
+          formData,
+        );
+        return data.id;
+      }
+
       const { data } = await httpClient.post<{ id: string }>(
         '/api/incident/lost-objects',
-        { ...payload, photoUrl: payload.photoUrl ?? '' },
+        requestBody,
       );
 
       return data.id;

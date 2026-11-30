@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Panel } from '../../components/layout/Panel';
 import { ModalOverlay } from '../../components/layout/ModalOverlay';
 import { PhotoFrame } from '../../components/media/PhotoFrame';
+import { ImageGallery } from '../../components/media/ImageGallery';
 import { UserActionInfo } from '../../components/ui/UserActionInfo';
 import { IconText } from '../../components/ui/IconText';
 import { Tag } from '../../components/ui/Tag';
@@ -22,6 +23,7 @@ export interface ObjectReportCardProps {
   status: string;
   statusColor?: 'blue' | 'green' | 'yellow' | 'red' | 'gray' | 'white';
   photoUrl?: string;
+  photoUrls?: string[];
   campus?: string;
   building: string;
   code?: string;
@@ -39,6 +41,7 @@ export const ObjectReportCard = ({
   status,
   statusColor = 'blue',
   photoUrl,
+  photoUrls,
   campus,
   building,
   code,
@@ -53,6 +56,8 @@ export const ObjectReportCard = ({
   const [isActionsOpen, setIsActionsOpen] = useState(false);
 
   const hasActions = Boolean(onStatusChangeClick || onArchiveClick || onDeleteClick);
+  const images =
+    photoUrls && photoUrls.length > 0 ? photoUrls : photoUrl ? [photoUrl] : [];
 
   return (
     <Panel
@@ -61,10 +66,19 @@ export const ObjectReportCard = ({
       innerClassName={`${compact ? 'p-4 gap-4' : 'p-5 gap-5'} flex flex-row items-stretch`}
     >
       {/* Object Image */}
-      <PhotoFrame
-        src={photoUrl}
-        className={`${compact ? 'w-24 h-24 rounded-xl' : 'w-44 h-full min-h-[11rem] rounded-xl'} flex-shrink-0 shadow-sm`}
-      />
+      {images.length > 1 ? (
+        <ImageGallery
+          images={images}
+          width={compact ? 'w-24' : 'w-44'}
+          height={compact ? 'h-24' : 'h-full min-h-[11rem]'}
+          className="flex-shrink-0"
+        />
+      ) : (
+        <PhotoFrame
+          src={images[0] ?? photoUrl}
+          className={`${compact ? 'w-24 h-24 rounded-xl' : 'w-44 h-full min-h-[11rem] rounded-xl'} flex-shrink-0 shadow-sm`}
+        />
+      )}
 
       {/* Right container */}
       <div className="flex flex-col flex-1 min-w-0 justify-between self-stretch">
