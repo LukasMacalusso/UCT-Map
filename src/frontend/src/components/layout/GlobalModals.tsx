@@ -42,6 +42,7 @@ import type { IncidentCardProps } from '../../modules/incidents/IncidentCard';
 
 export const GlobalModals = () => {
   const activePanel = useUiState((state) => state.activePanel);
+  const inspectedUserId = useUiState((state) => state.inspectedUserId);
   const closePanel = useUiState((state) => state.closePanel);
   const editorToast = useUiState((state) => state.editorToast);
   const globalAlert = useUiState((state) => state.globalAlert);
@@ -53,21 +54,34 @@ export const GlobalModals = () => {
   const updateMeetingStatus = useUpdateMeetingStatus();
   const cancelMeeting = useCancelMeeting();
 
-  const isProfileOpen = activePanel === 'userProfile' && !!user;
+  const isProfileModalOpen = activePanel === 'userProfile';
   const isAdmin = user?.role === Role.Admin;
 
-  const { data: structures = [] } = useStructures(undefined, isProfileOpen);
-  const { data: users = [] } = useUsers(isProfileOpen);
+  const { data: structures = [] } = useStructures(undefined, isProfileModalOpen);
+  const { data: users = [] } = useUsers(isProfileModalOpen);
+
+  const usersById = useMemo(
+    () => new Map(users.map((item) => [item.id, item])),
+    [users],
+  );
+
+  const targetUser = useMemo(() => {
+    if (!inspectedUserId || inspectedUserId === user?.id) return user;
+    return usersById.get(inspectedUserId) ?? null;
+  }, [inspectedUserId, user, usersById]);
+
+  const isOwnProfile = !inspectedUserId || inspectedUserId === user?.id;
+  const isProfileOpen = isProfileModalOpen && !!targetUser;
 
   const reportParams = useMemo(
     () => ({
-      userRefId: user?.id,
+      userRefId: targetUser?.id,
       sortBy: 'ReportedAt' as const,
       descending: true,
       page: 1,
       pageSize: 10,
     }),
-    [user?.id],
+    [targetUser?.id],
   );
 
   const { data: reportsPage } = useReports(reportParams, isProfileOpen);
@@ -75,9 +89,9 @@ export const GlobalModals = () => {
   const userLostObjectIds = useMemo(
     () =>
       (reportsPage?.items ?? [])
-        .filter((report) => report.userRefId === user?.id && Boolean(report.lostObjectId))
+        .filter((report) => report.userRefId === targetUser?.id && Boolean(report.lostObjectId))
         .map((report) => report.lostObjectId!),
-    [reportsPage?.items, user?.id],
+    [reportsPage?.items, targetUser?.id],
   );
 
   const { data: userLostObjects = [] } = useLostObjectsByIds(userLostObjectIds, isProfileOpen);
@@ -90,69 +104,75 @@ export const GlobalModals = () => {
     };
   }, []);
 
-  const { data: allMeetings = [] } = useAllMeetings(isProfileOpen && isAdmin);
+  const { data: allMeetings = [] } = useAllMeetings(
+    isProfileOpen && (isAdmin || !isOwnProfile),
+  );
   const { data: studentMeetingsData } =
     useStudentMeetings?.(
-      user?.id,
+      targetUser?.id,
       studentMeetingsRange.from,
       studentMeetingsRange.to,
-      isProfileOpen && !isAdmin,
+      isProfileOpen && isOwnProfile && !isAdmin,
     ) ?? { data: undefined };
 
-  const meetingsSource = isAdmin
-    ? allMeetings
-    : (studentMeetingsData?.meetings ?? allMeetings);
+  const meetingsSource =
+    isAdmin || !isOwnProfile
+      ? allMeetings
+      : (studentMeetingsData?.meetings ?? allMeetings);
 
   const structureNames = useMemo(
     () => new Map(structures.map((structure) => [structure.id, structure.name])),
     [structures],
   );
 
-  const usersById = useMemo(
-    () => new Map(users.map((item) => [item.id, item])),
-    [users],
-  );
-
   const incidentReports = useMemo<IncidentCardProps[]>(() => {
-    if (!user || !reportsPage?.items) return [];
+    if (!targetUser || !reportsPage?.items) return [];
     return reportsPage.items
-      .filter((report) => report.userRefId === user.id && report.complaintDetails != null)
-      .map((report) => ({
-        location:
-          (report.structureRefId && structureNames.get(report.structureRefId)) ||
-          'Sin ubicación',
-        status: TICKET_STATUS_LABELS[report.ticketType] ?? 'SIN ESTADO',
-        statusColor: TICKET_STATUS_COLORS[report.ticketType] ?? 'gray',
-        title: report.complaintDetails?.title ?? 'Reporte sin título',
-        reporterName: user.name,
-        reportTime: formatRelativeTime(report.reportedAt),
-        reporterAvatar: user.avatar,
-        description: report.complaintDetails?.description ?? 'Sin descripción',
-      }));
-  }, [user, reportsPage, structureNames]);
+      .filter((report) => report.userRefId === targetUser.id && report.complaintDetails != null)
+      .map((report) => {
+        const photoUrls = (report.complaintDetails?.photos ?? [])
+          .map((photo) => photo.url)
+          .filter(Boolean);
+        return {
+          location:
+            (report.structureRefId && structureNames.get(report.structureRefId)) ||
+            'Sin ubicación',
+          status: TICKET_STATUS_LABELS[report.ticketType] ?? 'SIN ESTADO',
+          statusColor: TICKET_STATUS_COLORS[report.ticketType] ?? 'gray',
+          photoUrl: photoUrls[0],
+          photoUrls,
+          title: report.complaintDetails?.title ?? 'Reporte sin título',
+          reporterName: targetUser.name,
+          reportTime: formatRelativeTime(report.reportedAt),
+          reporterAvatar: targetUser.avatar,
+          description: report.complaintDetails?.description ?? 'Sin descripción',
+        };
+      });
+  }, [targetUser, reportsPage, structureNames]);
 
   const objectReports = useMemo<ObjectReportCardProps[]>(() => {
-    if (!user) return [];
+    if (!targetUser) return [];
     return userLostObjects.map((lostObject) => ({
       title: lostObject.title,
       status: LOST_OBJECT_STATUS_LABELS[lostObject.status],
       statusColor: LOST_OBJECT_STATUS_COLORS[lostObject.status],
       photoUrl: lostObject.photoUrl,
+      photoUrls: lostObject.photoUrls,
       building: structureNames.get(lostObject.structureId) ?? 'Sin ubicación',
       actions: [
         {
-          title: `Reportado por ${user.name}`,
+          title: `Reportado por ${targetUser.name}`,
           subtitle: formatRelativeTime(lostObject.reportedAt),
-          avatarSrc: user.avatar,
+          avatarSrc: targetUser.avatar,
         },
       ],
     }));
-  }, [user, userLostObjects, structureNames]);
+  }, [targetUser, userLostObjects, structureNames]);
 
   const requestedMeetings = useMemo<UserProfileMeetingItem[]>(() => {
-    if (!user) return [];
+    if (!targetUser) return [];
     return meetingsSource
-      .filter((meeting) => meeting.studentRefId === user.id)
+      .filter((meeting) => meeting.studentRefId === targetUser.id)
       .sort(
         (a, b) =>
           parseScheduleDate(b.scheduledAt).getTime() -
@@ -176,16 +196,18 @@ export const GlobalModals = () => {
           statusLabel:
             MEETING_STATUS_LABELS[meeting.status] ?? meeting.status.toUpperCase(),
           statusColor: MEETING_STATUS_COLORS[meeting.status] ?? 'blue',
-          canCancel: meeting.status === 'Pending' || meeting.status === 'Confirmed',
+          canCancel:
+            isOwnProfile &&
+            (meeting.status === 'Pending' || meeting.status === 'Confirmed'),
         };
       });
-  }, [user, meetingsSource, usersById, structureNames]);
+  }, [targetUser, meetingsSource, usersById, structureNames, isOwnProfile]);
 
   const admissionYear = useMemo(() => {
-    if (!user?.registeredAt) return undefined;
-    const year = new Date(user.registeredAt).getFullYear();
+    if (!targetUser?.registeredAt) return undefined;
+    const year = new Date(targetUser.registeredAt).getFullYear();
     return Number.isNaN(year) ? undefined : String(year);
-  }, [user]);
+  }, [targetUser]);
 
   const handleLogout = () => {
     logout();
@@ -193,30 +215,45 @@ export const GlobalModals = () => {
     navigate('/login');
   };
 
+  const handleManageInAdmin = () => {
+    if (!targetUser) return;
+    const searchTarget = targetUser.email || targetUser.name;
+    useUiState.getState().setAdminSearchQuery(searchTarget);
+    closePanel();
+    navigate('/administration');
+  };
+
   return (
     <>
       <ModalOverlay
-        isOpen={activePanel === 'userProfile'}
+        isOpen={activePanel === 'userProfile' && !!targetUser}
         onClose={closePanel}
       >
-        {user && (
+        {targetUser && (
           <UserProfilePanel
-            name={user.name}
-            role={user.role}
+            name={targetUser.name}
+            role={targetUser.role}
             admissionYear={admissionYear}
-            email={user.email}
-            photoUrl={user.avatar}
+            email={targetUser.email}
+            photoUrl={targetUser.avatar}
+            isOwnProfile={isOwnProfile}
+            showAllTabs={!isOwnProfile && isAdmin}
             onClose={closePanel}
-            onLogout={handleLogout}
+            onLogout={isOwnProfile ? handleLogout : undefined}
+            onManageInAdmin={!isOwnProfile && isAdmin ? handleManageInAdmin : undefined}
             objectReports={objectReports}
             incidentReports={incidentReports}
             requestedMeetings={requestedMeetings}
-            onCancelMeeting={(meetingId) => {
-              if (cancelMeeting?.mutate) {
-                cancelMeeting.mutate(meetingId);
-              }
-              updateMeetingStatus.mutate({ id: meetingId, status: 'Cancelled' });
-            }}
+            onCancelMeeting={
+              isOwnProfile
+                ? (meetingId) => {
+                    if (cancelMeeting?.mutate) {
+                      cancelMeeting.mutate(meetingId);
+                    }
+                    updateMeetingStatus.mutate({ id: meetingId, status: 'Cancelled' });
+                  }
+                : undefined
+            }
             isCancellingMeeting={
               updateMeetingStatus.isPending || Boolean(cancelMeeting?.isPending)
             }

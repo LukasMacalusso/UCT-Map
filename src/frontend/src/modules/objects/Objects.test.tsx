@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { ObjectReportCard } from './ObjectReportCard';
 import { ReportLostObjectCard } from './ReportLostObjectCard';
 import { PublishReportCard } from './PublishReportCard';
@@ -60,6 +60,13 @@ describe('Objects modules', () => {
       expect(screen.getByText('Notebook Dell')).toBeInTheDocument();
       expect(screen.getByText('Biblioteca')).toBeInTheDocument();
 
+      const settingsBtn = screen.getByRole('button', { name: /ajustes del objeto/i });
+      fireEvent.click(settingsBtn);
+
+      const dialog = screen.getByRole('dialog');
+      expect(dialog.parentElement).toHaveClass('fixed');
+      expect(dialog.parentElement?.parentElement).toBe(document.body);
+
       const changeBtn = screen.getByRole('button', { name: /cambiar estado/i });
       fireEvent.click(changeBtn);
       expect(onStatusChangeClick).toHaveBeenCalled();
@@ -67,9 +74,9 @@ describe('Objects modules', () => {
   });
 
   describe('ReportLostObjectCard', () => {
-    it('submits lost object report', () => {
+    it('submits lost object report once at least one image is attached', () => {
       const onPublish = vi.fn();
-      renderWithQueryClient(
+      const { container } = renderWithQueryClient(
         <ReportLostObjectCard onPublish={onPublish} onDiscard={vi.fn()} />,
       );
 
@@ -79,21 +86,28 @@ describe('Objects modules', () => {
       fireEvent.change(titleInput, { target: { value: 'Billetera' } });
 
       const publishBtn = screen.getByRole('button', { name: /reportar perdido/i });
+      expect(publishBtn).toBeDisabled();
+
+      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+      const sampleFile = new File(['img'], 'billetera.png', { type: 'image/png' });
+      fireEvent.change(fileInput, { target: { files: [sampleFile] } });
+
+      expect(publishBtn).not.toBeDisabled();
       fireEvent.click(publishBtn);
 
       expect(onPublish).toHaveBeenCalledWith({
         title: 'Billetera',
         description: '',
         structureId: 'b1',
-        files: [],
+        files: [sampleFile],
       });
     });
   });
 
   describe('PublishReportCard', () => {
-    it('submits object report', () => {
+    it('submits object report once at least one image is attached', () => {
       const onPublish = vi.fn();
-      renderWithQueryClient(
+      const { container } = renderWithQueryClient(
         <PublishReportCard onPublish={onPublish} onDiscard={vi.fn()} />,
       );
 
@@ -104,13 +118,20 @@ describe('Objects modules', () => {
       fireEvent.change(descInput, { target: { value: 'Funda negra' } });
 
       const publishBtn = screen.getByRole('button', { name: /publicar/i });
+      expect(publishBtn).toBeDisabled();
+
+      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+      const sampleFile = new File(['img'], 'celular.png', { type: 'image/png' });
+      fireEvent.change(fileInput, { target: { files: [sampleFile] } });
+
+      expect(publishBtn).not.toBeDisabled();
       fireEvent.click(publishBtn);
 
       expect(onPublish).toHaveBeenCalledWith({
         title: 'Celular',
         description: 'Funda negra',
         structureId: 's1',
-        files: [],
+        files: [sampleFile],
       });
     });
   });
@@ -143,6 +164,85 @@ describe('Objects modules', () => {
         { id: 'lo1', status: LostObjectStatus.Resolved },
         expect.any(Object),
       );
+    });
+
+    it('renders nothing without an object and syncs when the object changes', () => {
+      const onClose = vi.fn();
+      const first: LostObjectDto = {
+        id: 'lo1',
+        lostObjectId: 'lo1',
+        title: 'Billetera',
+        description: 'Billetera negra',
+        reportedAt: '2026-11-03',
+        status: LostObjectStatus.Pending,
+        structureId: 's1',
+      };
+      const { rerender } = render(
+        <ChangeObjectStatusModal isOpen={true} onClose={onClose} lostObject={null} />,
+      );
+
+      expect(screen.queryByText(/cambiar estado del objeto/i)).not.toBeInTheDocument();
+
+      rerender(
+        <ChangeObjectStatusModal isOpen={true} onClose={onClose} lostObject={first} />,
+      );
+      expect(screen.getByText('Billetera')).toBeInTheDocument();
+
+      const second: LostObjectDto = {
+        ...first,
+        id: 'lo2',
+        lostObjectId: 'lo2',
+        title: 'Mochila',
+        status: LostObjectStatus.Resolved,
+      };
+      rerender(
+        <ChangeObjectStatusModal isOpen={true} onClose={onClose} lostObject={second} />,
+      );
+      expect(screen.getByText('Mochila')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /guardar estado/i })).toBeDisabled();
+
+      rerender(
+        <ChangeObjectStatusModal isOpen={true} onClose={onClose} lostObject={null} />,
+      );
+      expect(screen.queryByText(/cambiar estado del objeto/i)).not.toBeInTheDocument();
+    });
+
+    it('uses lostObjectId as fallback and ignores saves without any id', () => {
+      const onClose = vi.fn();
+      const fallback: LostObjectDto = {
+        lostObjectId: 'fallback-id',
+        title: 'Paraguas',
+        description: 'Paraguas azul',
+        reportedAt: '2026-11-03',
+        status: LostObjectStatus.Pending,
+        structureId: 's1',
+      };
+      const { rerender } = render(
+        <ChangeObjectStatusModal isOpen={true} onClose={onClose} lostObject={fallback} />,
+      );
+
+      fireEvent.click(screen.getByText('RESUELTO'));
+      fireEvent.click(screen.getByRole('button', { name: /guardar estado/i }));
+
+      expect(mockUpdateLostObjectStatus).toHaveBeenCalledWith(
+        { id: 'fallback-id', status: LostObjectStatus.Resolved },
+        expect.anything(),
+      );
+
+      mockUpdateLostObjectStatus.mockClear();
+
+      rerender(
+        <ChangeObjectStatusModal
+          isOpen={true}
+          onClose={onClose}
+          lostObject={{ ...fallback, lostObjectId: undefined }}
+        />,
+      );
+
+      fireEvent.click(screen.getByText('RESUELTO'));
+      fireEvent.click(screen.getByRole('button', { name: /guardar estado/i }));
+
+      expect(mockUpdateLostObjectStatus).not.toHaveBeenCalled();
     });
   });
 });

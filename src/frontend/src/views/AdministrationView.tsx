@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Select } from '../components/ui/Select';
 import { SearchInput } from '../components/ui/SearchInput';
 import { Button } from '../components/ui/Button';
@@ -19,6 +19,7 @@ import { useLostObjectsByIds } from '../hooks/useLostObjects';
 import { useAllMeetings } from '../hooks/useSchedule';
 import { useStructures } from '../hooks/useCampus';
 import { useAuthState } from '../states/authState';
+import { useUiState } from '../states/uiState';
 import { Role } from '../constants/role';
 import {
   LOST_OBJECT_STATUS_COLORS,
@@ -52,17 +53,34 @@ const labelOf = (user: UserIdentity) => `${user.name} (${user.email})`;
 
 export const AdministrationView = () => {
   const currentUserId = useAuthState((state) => state.user?.id);
+  const adminSearchQuery = useUiState((state) => state.adminSearchQuery);
+  const setAdminSearchQuery = useUiState((state) => state.setAdminSearchQuery);
 
   const { data: users = [], isLoading, isFetching, error: usersError, refetch } = useUsers();
   const updateUserRole = useUpdateUserRole();
   const toggleUserSuspension = useToggleUserSuspension();
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() => adminSearchQuery);
+  const [prevAdminSearchQuery, setPrevAdminSearchQuery] = useState(adminSearchQuery);
   const [selectedRole, setSelectedRole] = useState('todos');
   const [isFiltersPanelOpen, setIsFiltersPanelOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [profileUser, setProfileUser] = useState<UserIdentity | null>(null);
+
+  if (adminSearchQuery !== prevAdminSearchQuery) {
+    setPrevAdminSearchQuery(adminSearchQuery);
+    if (adminSearchQuery) {
+      setSearchQuery(adminSearchQuery);
+      setCurrentPage(1);
+    }
+  }
+
+  useEffect(() => {
+    if (adminSearchQuery) {
+      setAdminSearchQuery('');
+    }
+  }, [adminSearchQuery, setAdminSearchQuery]);
 
   const roleOptions = [
     { value: 'todos', label: 'Todos los roles' },
@@ -175,18 +193,25 @@ export const AdministrationView = () => {
     if (!profileUser || !reportsPage?.items) return [];
     return reportsPage.items
       .filter((report) => report.userRefId === profileUser.id && report.complaintDetails != null)
-      .map((report) => ({
-        location:
-          (report.structureRefId && structureNames.get(report.structureRefId)) ||
-          'Sin ubicación',
-        status: TICKET_STATUS_LABELS[report.ticketType] ?? 'SIN ESTADO',
-        statusColor: TICKET_STATUS_COLORS[report.ticketType] ?? 'gray',
-        title: report.complaintDetails?.title ?? 'Reporte sin título',
-        reporterName: profileUser.name,
-        reportTime: formatRelativeTime(report.reportedAt),
-        reporterAvatar: profileUser.avatar,
-        description: report.complaintDetails?.description ?? 'Sin descripción',
-      }));
+      .map((report) => {
+        const photoUrls = (report.complaintDetails?.photos ?? [])
+          .map((photo) => photo.url)
+          .filter(Boolean);
+        return {
+          location:
+            (report.structureRefId && structureNames.get(report.structureRefId)) ||
+            'Sin ubicación',
+          status: TICKET_STATUS_LABELS[report.ticketType] ?? 'SIN ESTADO',
+          statusColor: TICKET_STATUS_COLORS[report.ticketType] ?? 'gray',
+          photoUrl: photoUrls[0],
+          photoUrls,
+          title: report.complaintDetails?.title ?? 'Reporte sin título',
+          reporterName: profileUser.name,
+          reportTime: formatRelativeTime(report.reportedAt),
+          reporterAvatar: profileUser.avatar,
+          description: report.complaintDetails?.description ?? 'Sin descripción',
+        };
+      });
   }, [profileUser, reportsPage, structureNames]);
 
   const profileObjects = useMemo<ObjectReportCardProps[]>(() => {
@@ -196,6 +221,7 @@ export const AdministrationView = () => {
       status: LOST_OBJECT_STATUS_LABELS[lostObject.status],
       statusColor: LOST_OBJECT_STATUS_COLORS[lostObject.status],
       photoUrl: lostObject.photoUrl,
+      photoUrls: lostObject.photoUrls,
       building: structureNames.get(lostObject.structureId) ?? 'Sin ubicación',
       actions: [
         {

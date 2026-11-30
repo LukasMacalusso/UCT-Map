@@ -10,7 +10,11 @@ type Panel = 'none' | 'userProfile';
 
 interface UiState {
   activePanel: Panel;
+  inspectedUserId: string | null;
+  adminSearchQuery: string;
+  setAdminSearchQuery: (query: string) => void;
   openPanel: (panel: Panel) => void;
+  openUserProfile: (userId?: string | null) => void;
   closePanel: () => void;
   editorToast: EditorToast | null;
   setEditorToast: (toast: EditorToast | null) => void;
@@ -26,8 +30,13 @@ let alertCounter = 0;
 
 export const useUiState = create<UiState>((set) => ({
   activePanel: 'none',
-  openPanel: (panel) => set({ activePanel: panel }),
-  closePanel: () => set({ activePanel: 'none' }),
+  inspectedUserId: null,
+  adminSearchQuery: '',
+  setAdminSearchQuery: (query) => set({ adminSearchQuery: query }),
+  openPanel: (panel) => set({ activePanel: panel, inspectedUserId: null }),
+  openUserProfile: (userId = null) =>
+    set({ activePanel: 'userProfile', inspectedUserId: userId ?? null }),
+  closePanel: () => set({ activePanel: 'none', inspectedUserId: null }),
   editorToast: null,
   setEditorToast: (toast) => set({ editorToast: toast }),
   notifyEditor: (message, type = 'success') => {

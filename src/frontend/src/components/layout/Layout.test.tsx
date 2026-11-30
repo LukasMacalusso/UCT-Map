@@ -17,6 +17,7 @@ vi.mock('../../hooks/useCampus', () => ({
 vi.mock('../../hooks/useReports', () => ({
   useReports: () => ({ data: { items: [], totalPages: 1 }, isLoading: false }),
   useUpdateReportStatus: () => ({ mutate: vi.fn(), isPending: false }),
+  useArchiveReport: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 vi.mock('../../hooks/useLostObjects', () => ({

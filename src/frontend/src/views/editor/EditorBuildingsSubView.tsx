@@ -6,7 +6,15 @@ import { Select } from '../../components/ui/Select';
 import { Button } from '../../components/ui/Button';
 import { SquareButton } from '../../components/ui/SquareButton';
 import { Input } from '../../components/ui/Input';
+import { FileUpload } from '../../components/ui/FileUpload';
+import { ImageGallery } from '../../components/media/ImageGallery';
 import { ModalOverlay } from '../../components/layout/ModalOverlay';
+import {
+  compressImagesToWebpDataUrls,
+  parseBuildingPhotos,
+  serializeBuildingPhotos,
+  urlsToPreloadedFiles,
+} from '../../utils/imageCompressor';
 import {
   useBuildingLocations,
   useCampuses,
@@ -66,6 +74,9 @@ export const EditorBuildingsSubView = () => {
   const [editBuildingFloorsCount, setEditBuildingFloorsCount] = useState(1);
   const [editBuildingSchedule, setEditBuildingSchedule] = useState('');
   const [editBuildingCategoryId, setEditBuildingCategoryId] = useState('');
+  const [editBuildingFiles, setEditBuildingFiles] = useState<File[]>([]);
+  const [editBuildingModalKey, setEditBuildingModalKey] = useState(0);
+  const [isCompressingPhotos, setIsCompressingPhotos] = useState(false);
 
   // Structure edit modal state
   const [isEditStructureOpen, setIsEditStructureOpen] = useState(false);
@@ -358,13 +369,28 @@ export const EditorBuildingsSubView = () => {
         categories?.[0]?.id ??
         '',
     );
+    const existingUrls = parseBuildingPhotos(selectedBuilding.metadata?.photoUrl);
+    setEditBuildingFiles(urlsToPreloadedFiles(existingUrls));
+    setEditBuildingModalKey((prev) => prev + 1);
     setIsEditBuildingOpen(true);
   };
 
-  const handleSaveEditBuilding = () => {
+  const handleSaveEditBuilding = async () => {
     if (!selectedBuilding) return;
 
     const bName = editBuildingName.trim();
+    let nextPhotoUrl: string | null = null;
+
+    if (editBuildingFiles.length > 0) {
+      setIsCompressingPhotos(true);
+      try {
+        const compressedUrls = await compressImagesToWebpDataUrls(editBuildingFiles);
+        nextPhotoUrl = serializeBuildingPhotos(compressedUrls);
+      } finally {
+        setIsCompressingPhotos(false);
+      }
+    }
+
     updateBuilding.mutate(
       {
         id: selectedBuilding.id,
@@ -375,6 +401,7 @@ export const EditorBuildingsSubView = () => {
           floorsCount: Math.max(1, editBuildingFloorsCount),
           latitude: selectedBuilding.location.latitude,
           longitude: selectedBuilding.location.longitude,
+          photoUrl: nextPhotoUrl,
         },
       },
       {
@@ -667,6 +694,14 @@ export const EditorBuildingsSubView = () => {
                 </div>
 
                 {/* Building Quick Metadata */}
+                {parseBuildingPhotos(selectedBuilding.metadata?.photoUrl).length > 0 && (
+                  <ImageGallery
+                    images={parseBuildingPhotos(selectedBuilding.metadata?.photoUrl)}
+                    height="h-44"
+                    className="w-full shrink-0"
+                  />
+                )}
+
                 <div className="grid grid-cols-3 gap-4 rounded-xl bg-gray-50 p-4 border border-gray-200">
                   {/* Total pisos */}
                   <div className="flex items-center gap-3.5">
@@ -1082,6 +1117,20 @@ export const EditorBuildingsSubView = () => {
               </select>
             </div>
 
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-gray-700 uppercase">
+                Imágenes del edificio (opcional, máx. 3)
+              </label>
+              <FileUpload
+                key={`edit-building-photos-${selectedBuilding?.id ?? 'none'}-${editBuildingModalKey}`}
+                maxFiles={3}
+                initialFiles={editBuildingFiles}
+                label="ARRASTRA IMÁGENES AQUÍ"
+                height="h-44"
+                onFilesChange={setEditBuildingFiles}
+              />
+            </div>
+
             {updateBuilding.isError && (
               <span className="text-xs text-page-red">{updateBuilding.error.message}</span>
             )}
@@ -1100,9 +1149,9 @@ export const EditorBuildingsSubView = () => {
               color="blue"
               className="!w-auto px-5"
               onClick={handleSaveEditBuilding}
-              disabled={!editBuildingName.trim() || updateBuilding.isPending}
+              disabled={!editBuildingName.trim() || updateBuilding.isPending || isCompressingPhotos}
             >
-              {updateBuilding.isPending ? 'Guardando...' : 'Guardar edificio'}
+              {isCompressingPhotos || updateBuilding.isPending ? 'Guardando...' : 'Guardar edificio'}
             </Button>
           </div>
         </div>

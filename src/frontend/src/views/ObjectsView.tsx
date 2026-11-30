@@ -65,6 +65,7 @@ export const ObjectsView = () => {
   const deleteLostObject = useDeleteLostObject();
   const currentUser = useAuthState((state) => state.user);
   const showAlert = useUiState((state) => state.showAlert);
+  const openUserProfile = useUiState((state) => state.openUserProfile);
   const canManageStatus =
     currentUser?.role === Role.Admin || currentUser?.role === Role.ObjectsOfficer;
   const canDeleteObject = canManageStatus;
@@ -236,6 +237,7 @@ export const ObjectsView = () => {
         description: lostObject.description ?? '',
         status: LostObjectStatus.Pending,
         structureId: lostObject.structureId,
+        files: lostObject.files,
       },
       {
         onSuccess: () => {
@@ -323,6 +325,7 @@ export const ObjectsView = () => {
                     status={LOST_OBJECT_STATUS_LABELS[lostObject.status]}
                     statusColor={LOST_OBJECT_STATUS_COLORS[lostObject.status]}
                     photoUrl={lostObject.photoUrl}
+                    photoUrls={lostObject.photoUrls}
                     campus={campusName}
                     building={buildingName}
                     onStatusChangeClick={
@@ -336,6 +339,9 @@ export const ObjectsView = () => {
                         title: reporter ? `Reportado por ${reporter.name}` : 'Reportado por Usuario',
                         subtitle: formatRelativeTime(lostObject.reportedAt),
                         avatarSrc: reporter?.avatar,
+                        onClick: lostObject.userRefId
+                          ? () => openUserProfile(lostObject.userRefId)
+                          : undefined,
                       },
                     ]}
                   />

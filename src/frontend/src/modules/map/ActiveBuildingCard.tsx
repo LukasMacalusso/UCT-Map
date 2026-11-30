@@ -2,6 +2,7 @@ import type { BuildingLocationDto } from '../../dtos/campus/BuildingLocationDto'
 import { useBuildingRooms } from '../../hooks/useCampus';
 import { BuildingDetailCard } from './BuildingDetailCard';
 import type { RoomData } from '../../interfaces/RoomData';
+import { parseBuildingPhotos } from '../../utils/imageCompressor';
 
 interface ActiveBuildingCardProps {
   building: BuildingLocationDto | null;
@@ -35,12 +36,14 @@ export const ActiveBuildingCard = ({
   const floors = building.metadata?.floorsCount
     ? `${building.metadata.floorsCount} ${building.metadata.floorsCount === 1 ? 'piso' : 'pisos'}`
     : '';
+  const images = parseBuildingPhotos(building.metadata?.photoUrl);
 
   return (
     <div className="w-full h-full">
       <BuildingDetailCard
         title={building.name}
         subtitle="UCT Campus"
+        images={images}
         floors={floors}
         withUctBorder={false}
         schedule={schedule}

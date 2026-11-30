@@ -41,7 +41,6 @@ public record CreateBuildingDto(
 
     Guid? CategoryId = null,
 
-    [MaxLength(500, ErrorMessage = "PhotoUrl cannot exceed 500 characters.")]
     string? PhotoUrl = null
 );
 
@@ -67,7 +66,6 @@ public record UpdateBuildingDto(
 
     Guid? CategoryId = null,
 
-    [MaxLength(500, ErrorMessage = "PhotoUrl cannot exceed 500 characters.")]
     string? PhotoUrl = null
 );
 

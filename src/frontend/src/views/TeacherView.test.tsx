@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { ScheduleView as TeacherView } from './TeacherView';
 import { renderWithQueryClient } from '../test/renderWithQueryClient';
 import { useAuthState } from '../states/authState';
+import { useUiState } from '../states/uiState';
 import { Role } from '../constants/role';
 
 const state = vi.hoisted(() => ({
@@ -123,6 +124,7 @@ describe('TeacherView', () => {
     state.error = null;
     state.createOfficeHour.isPending = false;
     state.createOfficeHour.error = null;
+    useUiState.setState({ globalAlert: null });
     useAuthState.getState().mockLoginAs(Role.Teacher);
   });
 
@@ -256,5 +258,55 @@ describe('TeacherView', () => {
     expect(
       screen.getByText('No se pudo cargar la información de tu horario.'),
     ).toBeInTheDocument();
+  });
+
+  it('requests office-hour deletion and skips blocks without an id', () => {
+    state.workload = {
+      teacherId: 't1',
+      weeklyOfficeHourMinutes: 0,
+      officeHours: [
+        officeHour('oh1', 'Monday', '09:00:00', '10:00:00', 'st1'),
+        officeHour('', 'Tuesday', '10:00:00', '11:00:00', null),
+      ],
+      meetings: [],
+    };
+
+    renderView();
+
+    const deleteButtons = screen.getAllByTitle('Eliminar bloque');
+    fireEvent.click(deleteButtons[0]);
+    let alert = useUiState.getState().globalAlert;
+    expect(alert?.title).toBe('Eliminar bloque de atención');
+    alert?.options[1].onClick();
+    expect(state.deleteOfficeHour.mutate).toHaveBeenCalledWith('oh1');
+
+    fireEvent.click(deleteButtons[1]);
+    alert = useUiState.getState().globalAlert;
+    alert?.options[1].onClick();
+    expect(state.deleteOfficeHour.mutate).toHaveBeenCalledTimes(1);
+  });
+
+  it('requests meeting cancellation and skips meetings without an id', () => {
+    state.workload = {
+      ...fullWorkload(),
+      meetings: [
+        meeting('m1', 's1', '2026-11-03T10:00:00Z', 30, 'Confirmed', 'st1'),
+        meeting('', 's1', '2026-11-04T10:00:00Z', 30, 'Pending', null),
+      ],
+    };
+
+    renderView();
+
+    const cancelButtons = screen.getAllByTitle('Cancelar reunión');
+    fireEvent.click(cancelButtons[0]);
+    let alert = useUiState.getState().globalAlert;
+    expect(alert?.title).toBe('Cancelar reunión');
+    alert?.options[1].onClick();
+    expect(state.cancelMeeting.mutate).toHaveBeenCalledWith('m1');
+
+    fireEvent.click(cancelButtons[1]);
+    alert = useUiState.getState().globalAlert;
+    alert?.options[1].onClick();
+    expect(state.cancelMeeting.mutate).toHaveBeenCalledTimes(1);
   });
 });

@@ -325,10 +325,8 @@ public class BuildingControllerTests
     {
         var campusId = Guid.NewGuid();
         var buildingId = Guid.NewGuid();
-        var longPhoto = new string('u', 501);
 
         Assert.IsType<BadRequestObjectResult>(await _controller.Create(new CreateBuildingDto(campusId, "B", 1, 0, 0, null, null, Guid.Empty), CancellationToken.None));
-        Assert.IsType<BadRequestObjectResult>(await _controller.Create(new CreateBuildingDto(campusId, "B", 1, 0, 0, null, null, null, longPhoto), CancellationToken.None));
         Assert.IsType<BadRequestObjectResult>(await _controller.Create(new CreateBuildingDto(campusId, "B", 1, double.NaN, 0), CancellationToken.None));
 
         Assert.IsType<BadRequestObjectResult>(await _controller.Update(buildingId, new UpdateBuildingDto(Guid.Empty, "B", 1, 0, 0), CancellationToken.None));
@@ -337,7 +335,6 @@ public class BuildingControllerTests
         Assert.IsType<BadRequestObjectResult>(await _controller.Update(buildingId, new UpdateBuildingDto(campusId, "B", 0, 0, 0), CancellationToken.None));
         Assert.IsType<BadRequestObjectResult>(await _controller.Update(buildingId, new UpdateBuildingDto(campusId, "B", 1, -95.0, 0), CancellationToken.None));
         Assert.IsType<BadRequestObjectResult>(await _controller.Update(buildingId, new UpdateBuildingDto(campusId, "B", 1, 0, 0, new TimeOnly(18, 0), new TimeOnly(8, 0)), CancellationToken.None));
-        Assert.IsType<BadRequestObjectResult>(await _controller.Update(buildingId, new UpdateBuildingDto(campusId, "B", 1, 0, 0, null, null, null, longPhoto), CancellationToken.None));
     }
 
     [Fact]

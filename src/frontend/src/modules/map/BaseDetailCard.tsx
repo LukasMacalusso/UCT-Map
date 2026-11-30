@@ -2,11 +2,8 @@ import type React from 'react';
 import { Panel } from '../../components/layout/Panel';
 import { CloseButton } from '../../components/ui/ExitButton';
 import { ImageGallery } from '../../components/media/ImageGallery';
-import { Button } from '../../components/ui/Button';
 import { RoleGuard } from '../../router/RoleGuard';
 import { Role } from '../../constants/role';
-import NavigationIcon from '../../assets/svg/icons/icon_navigation.svg?react';
-import Rotate360Icon from '../../assets/svg/icons/icon_repeat.svg?react';
 import WarningIcon from '../../assets/svg/icons/icon_warning.svg?react';
 import ObjectsIcon from '../../assets/svg/icons/icon_section_objects.svg?react';
 
@@ -32,16 +29,15 @@ export const BaseDetailCard = ({
   withUctBorder = false,
   children,
   onClose,
-  onNavigate,
-  onView360,
   onReportProblem,
   onReportLostObject,
 }: BaseDetailCardProps) => {
   return (
     <Panel
       withUctBorder={withUctBorder}
+      size="lg"
       color="white"
-      outerClassName="rounded-xl w-full max-w-full min-h-full max-h-full"
+      outerClassName="rounded-xl !w-full max-w-full min-h-full max-h-full"
       innerClassName="p-5 flex flex-col justify-between h-full gap-4 overflow-y-auto"
     >
       <div className="flex flex-col gap-4 min-h-0 flex-1">
@@ -69,6 +65,7 @@ export const BaseDetailCard = ({
       </div>
 
       <div className="flex flex-col gap-1.5 shrink-0 mt-auto pt-2">
+        {/*
         <div className="flex items-center gap-2.5">
           <Button
             color="blue"
@@ -90,6 +87,8 @@ export const BaseDetailCard = ({
             <span>360°</span>
           </Button>
         </div>
+        */}
+
 
         {onReportProblem && (
           <RoleGuard allowedRoles={[Role.ComplaintsOfficer, Role.Admin]}>

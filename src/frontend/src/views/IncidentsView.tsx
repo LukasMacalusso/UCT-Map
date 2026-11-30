@@ -12,7 +12,12 @@ import { ModalOverlay } from '../components/layout/ModalOverlay';
 import { IncidentCard } from '../modules/incidents/IncidentCard';
 import { ChangeReportStatusModal } from '../modules/incidents/ChangeReportStatusModal';
 import { PublishReportCard, type PublishIncidentReportData } from '../modules/incidents/PublishReportCard';
-import { useReports, useCreateReport, useDeleteReport } from '../hooks/useReports';
+import {
+  useReports,
+  useCreateReport,
+  useArchiveReport,
+  useDeleteReport,
+} from '../hooks/useReports';
 import { useAuthState } from '../states/authState';
 import { useUiState } from '../states/uiState';
 import { RoleGuard } from '../router/RoleGuard';
@@ -42,6 +47,7 @@ type ReportPrefill = { campusId?: string; structureName?: string };
 export const IncidentsView = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState('reciente');
+  const [archiveFilter, setArchiveFilter] = useState<'activos' | 'archivados'>('activos');
   const [campusId, setCampusId] = useState('');
   const [structureId, setStructureId] = useState('');
   const [isFiltersPanelOpen, setIsFiltersPanelOpen] = useState(false);
@@ -58,13 +64,42 @@ export const IncidentsView = () => {
   const { data: buildings = [] } = useBuildingLocations();
   const { data: users = [] } = useUsers();
   const createReport = useCreateReport();
+  const archiveReport = useArchiveReport();
   const deleteReport = useDeleteReport();
   const currentUser = useAuthState((state) => state.user);
   const showAlert = useUiState((state) => state.showAlert);
+  const openUserProfile = useUiState((state) => state.openUserProfile);
   const canManageStatus =
     currentUser?.role === Role.Admin || currentUser?.role === Role.ComplaintsOfficer;
+  const canArchiveReport = canManageStatus;
   const canDeleteReport = canManageStatus;
   const [selectedStatusReport, setSelectedStatusReport] = useState<ReportDto | null>(null);
+
+  const handleRequestArchiveReport = (report: ReportDto) => {
+    const nextIsActive = !report.isActive;
+    showAlert({
+      title: nextIsActive ? 'Desarchivar reporte' : 'Archivar reporte',
+      description: nextIsActive
+        ? `¿Deseas volver a activar el reporte "${report.complaintDetails?.title || 'Reporte'}"?`
+        : `¿Deseas archivar el reporte "${report.complaintDetails?.title || 'Reporte'}"? Podrás consultarlo filtrando por reportes archivados.`,
+      initialDurationMs: 0,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => {},
+        },
+        {
+          label: nextIsActive ? 'Sí, desarchivar' : 'Sí, archivar',
+          color: 'blue',
+          onClick: () => {
+            if (!report.id) return;
+            archiveReport.mutate({ id: report.id, isActive: nextIsActive });
+          },
+        },
+      ],
+    });
+  };
 
   const handleRequestDeleteReport = (report: ReportDto) => {
     showAlert({
@@ -94,12 +129,13 @@ export const IncidentsView = () => {
   const params = useMemo<ReportSearchParams>(
     () => ({
       structureRefId: structureId || undefined,
+      isActive: archiveFilter === 'activos',
       sortBy: 'ReportedAt',
       descending: sortOrder === 'reciente',
       page,
       pageSize: PAGE_SIZE,
     }),
-    [structureId, sortOrder, page],
+    [structureId, archiveFilter, sortOrder, page],
   );
 
   const { data, isLoading, isError, error } = useReports(params);
@@ -158,6 +194,11 @@ export const IncidentsView = () => {
     { value: 'antiguo', label: 'Antiguo' },
   ];
 
+  const archiveOptions = [
+    { value: 'activos', label: 'Activos' },
+    { value: 'archivados', label: 'Archivados' },
+  ];
+
   const campusOptions = [
     { value: '', label: 'Todos los campus' },
     ...campuses.map((campus) => ({ value: campus.id, label: campus.name })),
@@ -194,14 +235,24 @@ export const IncidentsView = () => {
     setPage(1);
   };
 
+  const handleArchiveFilterChange = (value: string) => {
+    setArchiveFilter(value as 'activos' | 'archivados');
+    setPage(1);
+  };
+
   const handleClearFilters = () => {
     setSortOrder('reciente');
+    setArchiveFilter('activos');
     setCampusId('');
     setStructureId('');
     setPage(1);
   };
 
-  const hasActiveFilters = sortOrder !== 'reciente' || Boolean(campusId) || Boolean(structureId);
+  const hasActiveFilters =
+    sortOrder !== 'reciente' ||
+    archiveFilter !== 'activos' ||
+    Boolean(campusId) ||
+    Boolean(structureId);
 
   const isAuthenticated = useAuthState((state) => state.isAuthenticated);
 
@@ -238,6 +289,7 @@ export const IncidentsView = () => {
           description: report.description,
           status: ComplaintStatus.Claim,
         },
+        files: report.files,
       },
       {
         onSuccess: () => {
@@ -318,6 +370,9 @@ export const IncidentsView = () => {
                 const campusName = location?.campusId
                   ? campusNames.get(location.campusId)
                   : undefined;
+                const photoUrls = (report.complaintDetails?.photos ?? [])
+                  .map((photo) => photo.url)
+                  .filter(Boolean);
 
                 return (
                   <IncidentCard
@@ -327,13 +382,22 @@ export const IncidentsView = () => {
                     location={buildingName}
                     status={TICKET_STATUS_LABELS[report.ticketType] ?? 'SIN ESTADO'}
                     statusColor={TICKET_STATUS_COLORS[report.ticketType] ?? 'gray'}
+                    photoUrl={photoUrls[0]}
+                    photoUrls={photoUrls}
                     title={report.complaintDetails?.title ?? 'Reporte sin título'}
                     reporterName={reporter?.name ?? 'Usuario'}
                     reporterAvatar={reporter?.avatar}
                     reportTime={formatRelativeTime(report.reportedAt)}
                     description={report.complaintDetails?.description ?? 'Sin descripción'}
+                    onReporterClick={
+                      report.userRefId ? () => openUserProfile(report.userRefId) : undefined
+                    }
                     onStatusChangeClick={
                       canManageStatus ? () => setSelectedStatusReport(report) : undefined
+                    }
+                    isArchived={!report.isActive}
+                    onArchiveClick={
+                      canArchiveReport ? () => handleRequestArchiveReport(report) : undefined
                     }
                     onDeleteClick={
                       canDeleteReport ? () => handleRequestDeleteReport(report) : undefined
@@ -400,6 +464,15 @@ export const IncidentsView = () => {
                 value={sortOrder}
                 onChange={handleSortChange}
                 icon={<SortIcon className="w-5 h-5 text-gray-700" />}
+              />
+
+              <Select
+                label="Visibilidad"
+                labelColor="text-gray-700"
+                options={archiveOptions}
+                value={archiveFilter}
+                onChange={handleArchiveFilterChange}
+                icon={<FilterIcon className="w-5 h-5 text-gray-700" />}
               />
 
               <Select

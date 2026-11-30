@@ -99,7 +99,8 @@ public class LostObjectHandler : ILostObjectHandler
             Status: Enum.GetName(typeof(Objectenum), lostObject.Status)!,
             lostObjectId: lostObject.Id!,
             StructureId: lostObject.StructureRefId,
-            Photos: lostObject.Photos?.Select(p => ToPhotoDetail(lostObject.Id!, p)).ToList()
+            Photos: lostObject.Photos?.Select(p => ToPhotoDetail(lostObject.Id!, p)).ToList(),
+            UserRefId: lostObject.UserRefId
         );
     }
 
@@ -126,7 +127,8 @@ public class LostObjectHandler : ILostObjectHandler
                 Status: lo.Status.ToString(),
                 lostObjectId: lo.Id!,
                 StructureId: lo.StructureRefId,
-                Photos: lo.Photos?.Select(p => ToPhotoMetadata(lo.Id!, p)).ToList()))
+                Photos: lo.Photos?.Select(p => ToPhotoMetadata(lo.Id!, p)).ToList(),
+                UserRefId: lo.UserRefId))
             .ToList();
 
         return new LostObjectPageResponse(items, result.TotalCount, criteria.Page, criteria.PageSize);

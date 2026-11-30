@@ -120,10 +120,6 @@ describe('Map Views', () => {
 
     expect(screen.getAllByText('Edificio Central').length).toBeGreaterThan(0);
 
-    // Navigate and view 360 actions inside ActiveEntityCard
-    fireEvent.click(screen.getByRole('button', { name: /llegar/i }));
-    fireEvent.click(screen.getByRole('button', { name: /360/i }));
-
     // Click Report Problem inside ActiveEntityCard
     const reportBtn = screen.getByRole('button', { name: /reportar un problema/i });
     fireEvent.click(reportBtn);
