@@ -81,12 +81,12 @@ export const FileUpload = ({
         </div>
       ) : (
         <div className="relative w-full h-full overflow-hidden group">
-          <div
-            className="absolute inset-0 flex transition-transform duration-500 ease-out"
-            style={{ transform: `translateX(-${currentIndex * 100}%)` }}
-          >
+          <div className="absolute inset-0 w-full h-full">
             {files.map((file, idx) => (
-              <div key={`${file.name}-${idx}`} className="min-w-full h-full flex-shrink-0">
+              <div
+                key={`${file.name}-${idx}`}
+                className={idx === currentIndex ? 'w-full h-full' : 'hidden'}
+              >
                 <img
                   src={URL.createObjectURL(file)}
                   alt={`Preview ${idx + 1}`}

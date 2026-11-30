@@ -18,7 +18,7 @@ export const ImageGallery = ({
   autoPlayInterval = 2500,
 }: ImageGalleryProps) => {
 
-  const { currentIndex, isManualTransition, next, prev, goTo, pause, resume } =
+  const { currentIndex, next, prev, goTo, pause, resume } =
     useImageControls({
       totalItems: images.length,
       autoPlayInterval,
@@ -38,17 +38,12 @@ export const ImageGallery = ({
       onMouseEnter={pause}
       onMouseLeave={resume}
     >
-      <div
-        className="absolute inset-0 flex transition-transform duration-500 ease-out"
-        style={{
-          transform: `translateX(-${currentIndex * 100}%)`,
-          transition: isManualTransition
-            ? 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)'
-            : 'transform 0.8s cubic-bezier(0.87, 0, 0.13, 1)',
-        }}
-      >
+      <div className="absolute inset-0 w-full h-full">
         {images.map((src, index) => (
-          <div key={index} className="min-w-full h-full flex-shrink-0">
+          <div
+            key={index}
+            className={index === currentIndex ? 'w-full h-full' : 'hidden'}
+          >
             <img
               src={src}
               alt={`Imagen ${index + 1}`}
