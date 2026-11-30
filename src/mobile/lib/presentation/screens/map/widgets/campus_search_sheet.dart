@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../../../data/datasources/campus_remote_ds.dart';
+import '../../../../application/campus/search_normalization.dart';
 import '../../../../domain/entities/campus_search_filter.dart';
 
 import 'package:flutter/material.dart';
@@ -301,7 +302,8 @@ class _CampusSearchSheetState extends State<CampusSearchSheet> {
     final matches = widget.buildings
         .where(
           (building) =>
-              building.name.toLowerCase().contains(term.toLowerCase()),
+              normalizeCampusSearch(building.name)
+                  .contains(normalizeCampusSearch(term)),
         )
         .map((building) => CampusSearchResult(building: building))
         .toList();
@@ -310,8 +312,10 @@ class _CampusSearchSheetState extends State<CampusSearchSheet> {
       widget.structures
           .where(
             (s) =>
-                s.name.toLowerCase().contains(term.toLowerCase()) ||
-                s.categoryName.toLowerCase().contains(term.toLowerCase()),
+                normalizeCampusSearch(s.name)
+                    .contains(normalizeCampusSearch(term)) ||
+                normalizeCampusSearch(s.categoryName)
+                    .contains(normalizeCampusSearch(term)),
           )
           .map((s) => CampusSearchResult(structure: s)),
     );
@@ -339,8 +343,10 @@ class _CampusSearchSheetState extends State<CampusSearchSheet> {
         if (building == null) continue; // Ignora salas de otros campus.
         final roomCode = (room['name'] ?? room['Name'] ?? '').toString();
         final roomNumber = (room['number'] ?? room['Number'] ?? '').toString();
-        if (!roomCode.toLowerCase().contains(term.toLowerCase()) &&
-            !roomNumber.toLowerCase().contains(term.toLowerCase()))
+        if (!normalizeCampusSearch(roomCode)
+                .contains(normalizeCampusSearch(term)) &&
+            !normalizeCampusSearch(roomNumber)
+                .contains(normalizeCampusSearch(term)))
           continue;
         if (seen.add('$buildingId:$roomCode')) {
           matches.add(

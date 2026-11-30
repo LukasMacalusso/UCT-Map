@@ -10,6 +10,7 @@ void showBuildingDetailSheet(
   int? number,
   Building building, {
   VoidCallback? onDirections,
+  ValueChanged<Map<String, dynamic>>? onRoomDirections,
   void Function(Map<String, dynamic>? room)? onShowMap,
 }) {
   Future<List<dynamic>> loadRooms() => ApiClientProvider.apiClient
@@ -352,7 +353,9 @@ void showBuildingDetailSheet(
                                             sheetContext,
                                             building,
                                             room,
-                                            onDirections,
+                                            onRoomDirections == null
+                                                ? onDirections
+                                                : () => onRoomDirections(room),
                                             closeBuildingSheet: true,
                                             onShowMap: onShowMap == null
                                                 ? null
@@ -503,7 +506,7 @@ void showRoomDetail(
             ),
             const SizedBox(height: 12),
             const Text(
-              'La ubicación de esta sala corresponde a su edificio.',
+              'Se muestra la ubicación del edificio. La navegación interior hasta la sala no está disponible.',
               style: TextStyle(color: Colors.black54),
             ),
             const SizedBox(height: 20),

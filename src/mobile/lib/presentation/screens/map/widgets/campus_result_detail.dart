@@ -8,7 +8,11 @@ import '../../../../domain/entities/campus_map_target.dart';
 import 'building_detail_sheet.dart';
 import 'campus_search_sheet.dart';
 
-void showCampusResultDetail(BuildContext context, CampusSearchResult result) {
+void showCampusResultDetail(
+  BuildContext context,
+  CampusSearchResult result, {
+  ValueChanged<CampusSearchResult>? onDirections,
+}) {
   void openMap(CampusMapTarget target) =>
       Navigator.pushNamed(context, AppRoutes.mapLocation, arguments: target);
   final building = result.building;
@@ -22,7 +26,7 @@ void showCampusResultDetail(BuildContext context, CampusSearchResult result) {
           'name': result.roomCode,
           if (result.roomFloor != null) 'floor': result.roomFloor,
         },
-        null,
+        onDirections == null ? null : () => onDirections(result),
         onShowMap: () => openMap(
           CampusMapTarget.building(building.id, roomId: result.roomId),
         ),
@@ -32,6 +36,17 @@ void showCampusResultDetail(BuildContext context, CampusSearchResult result) {
         context,
         null,
         building,
+        onDirections: onDirections == null ? null : () => onDirections(result),
+        onRoomDirections: onDirections == null
+            ? null
+            : (room) => onDirections(
+                CampusSearchResult(
+                  building: building,
+                  roomId: room['id']?.toString(),
+                  roomCode: room['name']?.toString(),
+                  roomFloor: (room['floor'] as num?)?.toInt(),
+                ),
+              ),
         onShowMap: (room) => openMap(
           CampusMapTarget.building(
             building.id,

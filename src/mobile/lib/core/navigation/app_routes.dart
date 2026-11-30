@@ -1,3 +1,4 @@
+import '../../presentation/screens/admin/navigation_graph_editor_screen.dart';
 import '../../presentation/screens/roles/admin_user_detail_screen.dart';
 import '../../presentation/screens/lost_objects/lost_object_detail_screen.dart';
 import '../../domain/entities/campus_map_target.dart';
@@ -40,6 +41,7 @@ class AppRoutes {
   static const String teacherSchedule = '/teacher-schedule';
   static const String manageUsers = '/manage-users';
   static const String manageUserDetail = '/manage-users/detail';
+  static const String navigationGraphEditor = '/navigation-graph-editor';
   static const String manageCampus = '/manage-campus';
   static const String objectHeatmap = '/heatmaps/objects';
   static const String reportHeatmap = '/heatmaps/reports';
@@ -83,7 +85,7 @@ class AppRoutes {
       teacherSchedule => AppPermission.teacherSchedule,
       myMeetings => AppPermission.bookConsultation,
       manageUsers || manageUserDetail => AppPermission.manageUsers,
-      manageCampus => AppPermission.manageUsers,
+      navigationGraphEditor || manageCampus => AppPermission.manageUsers,
       objectHeatmap => AppPermission.viewObjectHeatmap,
       reportHeatmap => AppPermission.viewReportHeatmap,
       manageObjects => AppPermission.manageObjects,
@@ -161,6 +163,11 @@ class AppRoutes {
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => const AdminCampusScreen(heatmapOnly: true),
+        );
+      case navigationGraphEditor:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const NavigationGraphEditorScreen(),
         );
       case manageCampus:
         return MaterialPageRoute(

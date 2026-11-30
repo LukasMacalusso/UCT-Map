@@ -1,0 +1,687 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "osm-way-362657027",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "grass",
+        "source": "https://www.openstreetmap.org/way/362657027",
+        "sourceVersion": 4,
+        "reviewedAt": "2026-11-30T00:09:49.160348+00:00",
+        "geometryVerified": true
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.5504215,
+              -38.7038697
+            ],
+            [
+              -72.5504069,
+              -38.7038286
+            ],
+            [
+              -72.5503747,
+              -38.703791
+            ],
+            [
+              -72.5503484,
+              -38.7037693
+            ],
+            [
+              -72.5503294,
+              -38.7037556
+            ],
+            [
+              -72.5502754,
+              -38.7037283
+            ],
+            [
+              -72.5501965,
+              -38.7037055
+            ],
+            [
+              -72.550122,
+              -38.7037009
+            ],
+            [
+              -72.5500416,
+              -38.7037112
+            ],
+            [
+              -72.5499847,
+              -38.7037363
+            ],
+            [
+              -72.5499233,
+              -38.7037762
+            ],
+            [
+              -72.5498839,
+              -38.7038252
+            ],
+            [
+              -72.5498546,
+              -38.7038788
+            ],
+            [
+              -72.5498459,
+              -38.7039221
+            ],
+            [
+              -72.5498459,
+              -38.7039734
+            ],
+            [
+              -72.5498765,
+              -38.704043
+            ],
+            [
+              -72.5499525,
+              -38.7040977
+            ],
+            [
+              -72.5500022,
+              -38.7041262
+            ],
+            [
+              -72.5500986,
+              -38.7041513
+            ],
+            [
+              -72.5501717,
+              -38.7041547
+            ],
+            [
+              -72.5502622,
+              -38.7041307
+            ],
+            [
+              -72.5503163,
+              -38.7041022
+            ],
+            [
+              -72.5503835,
+              -38.704043
+            ],
+            [
+              -72.5504186,
+              -38.7039928
+            ],
+            [
+              -72.550425,
+              -38.703954
+            ],
+            [
+              -72.5504273,
+              -38.7039403
+            ],
+            [
+              -72.5504288,
+              -38.703897
+            ],
+            [
+              -72.5504215,
+              -38.7038697
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "user-reference-building-4",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "buildingReference",
+        "number": 4,
+        "name": "Edificio 4 · referencia del plano",
+        "source": "uct_jp2_coordenadas_actualizado/edificios_pendientes.csv; coordenadas aportadas por el usuario",
+        "reviewedAt": "2026-11-30T00:09:49.161868+00:00",
+        "geometryVerified": true,
+        "referenceOnly": true,
+        "illustrative": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -72.5489697631166,
+          -38.70351125683998
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "user-reference-building-5",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "buildingReference",
+        "number": 5,
+        "name": "Cafetería · edificio 5",
+        "source": "uct_jp2_coordenadas_actualizado/edificios_pendientes.csv; coordenadas aportadas por el usuario",
+        "reviewedAt": "2026-11-30T00:09:49.161898+00:00",
+        "geometryVerified": true,
+        "referenceOnly": true,
+        "illustrative": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -72.54826212251005,
+          -38.70356658941413
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "user-reference-building-6",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "buildingReference",
+        "number": 6,
+        "name": "Capilla Campus San Juan Pablo II",
+        "source": "uct_jp2_coordenadas_actualizado/edificios_pendientes.csv; coordenadas aportadas por el usuario",
+        "reviewedAt": "2026-11-30T00:09:49.161909+00:00",
+        "geometryVerified": true,
+        "referenceOnly": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -72.54978899371268,
+          -38.70345590018973
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-building-4-body",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 4,
+        "part": "body",
+        "source": "Volumen ilustrativo solicitado por el usuario; centro aportado en CSV. Forma, orientación, dimensiones y altura aproximadas, no levantadas.",
+        "reviewedAt": "2026-11-30T01:10:10.836540+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.5489697631166,
+          -38.70351125683998
+        ],
+        "baseMeters": 0,
+        "heightMeters": 9.2,
+        "visualOffsetMeters": {
+          "east": 16,
+          "north": 10
+        },
+        "modelCenterCoordinates": [
+          -72.5487855865966,
+          -38.70342142572248
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54914581084145,
+              -38.70356079327229
+            ],
+            [
+              -72.54867226530124,
+              -38.703120379650656
+            ],
+            [
+              -72.54842536235175,
+              -38.703282058172675
+            ],
+            [
+              -72.54889890789197,
+              -38.70372247179431
+            ],
+            [
+              -72.54914581084145,
+              -38.70356079327229
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-building-4-roof-1",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 4,
+        "part": "roof-1",
+        "source": "Volumen ilustrativo solicitado por el usuario; centro aportado en CSV. Forma, orientación, dimensiones y altura aproximadas, no levantadas.",
+        "reviewedAt": "2026-11-30T01:10:10.836579+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.5489697631166,
+          -38.70351125683998
+        ],
+        "baseMeters": 9.2,
+        "heightMeters": 10.2,
+        "visualOffsetMeters": {
+          "east": 16,
+          "north": 10
+        },
+        "modelCenterCoordinates": [
+          -72.5487855865966,
+          -38.70342142572248
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54905362656012,
+              -38.70354493492849
+            ],
+            [
+              -72.54897223592039,
+              -38.70346923883727
+            ],
+            [
+              -72.54881351259573,
+              -38.703573175029995
+            ],
+            [
+              -72.54889490323545,
+              -38.70364887112121
+            ],
+            [
+              -72.54905362656012,
+              -38.70354493492849
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-building-4-roof-2",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 4,
+        "part": "roof-2",
+        "source": "Volumen ilustrativo solicitado por el usuario; centro aportado en CSV. Forma, orientación, dimensiones y altura aproximadas, no levantadas.",
+        "reviewedAt": "2026-11-30T01:10:10.836591+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.5489697631166,
+          -38.70351125683998
+        ],
+        "baseMeters": 9.2,
+        "heightMeters": 10.2,
+        "visualOffsetMeters": {
+          "east": 16,
+          "north": 10
+        },
+        "modelCenterCoordinates": [
+          -72.5487855865966,
+          -38.70342142572248
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54890564357879,
+              -38.703407305671725
+            ],
+            [
+              -72.54882425293907,
+              -38.70333160958051
+            ],
+            [
+              -72.54866552961441,
+              -38.70343554577324
+            ],
+            [
+              -72.54874692025413,
+              -38.703511241864454
+            ],
+            [
+              -72.54890564357879,
+              -38.703407305671725
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-building-4-roof-3",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 4,
+        "part": "roof-3",
+        "source": "Volumen ilustrativo solicitado por el usuario; centro aportado en CSV. Forma, orientación, dimensiones y altura aproximadas, no levantadas.",
+        "reviewedAt": "2026-11-30T01:10:10.836599+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.5489697631166,
+          -38.70351125683998
+        ],
+        "baseMeters": 9.2,
+        "heightMeters": 10.2,
+        "visualOffsetMeters": {
+          "east": 16,
+          "north": 10
+        },
+        "modelCenterCoordinates": [
+          -72.5487855865966,
+          -38.70342142572248
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54875766059747,
+              -38.70326967641497
+            ],
+            [
+              -72.54867626995775,
+              -38.70319398032375
+            ],
+            [
+              -72.5485175466331,
+              -38.703297916516476
+            ],
+            [
+              -72.54859893727281,
+              -38.7033736126077
+            ],
+            [
+              -72.54875766059747,
+              -38.70326967641497
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "user-reference-building-15",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "buildingReference",
+        "number": 15,
+        "name": "Edificio 15 · conexión entre edificios",
+        "source": "uct_jp2_coordenadas_actualizado/edificios_pendientes.csv; coordenadas aportadas por el usuario",
+        "reviewedAt": "2026-11-30T00:45:08.930943+00:00",
+        "geometryVerified": true,
+        "referenceOnly": true,
+        "illustrative": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -72.5483076939775,
+          -38.70333176948504
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-building-5-body",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 5,
+        "part": "body",
+        "source": "Modelo visual aproximado solicitado por el usuario a partir de su referencia ilustrada; anclaje del CSV. No es un levantamiento.",
+        "reviewedAt": "2026-11-30T00:45:08.930943+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54826212251005,
+          -38.70356658941413
+        ],
+        "baseMeters": 0,
+        "heightMeters": 8.5
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54848348681806,
+              -38.70363271341592
+            ],
+            [
+              -72.54821711745168,
+              -38.70338498075375
+            ],
+            [
+              -72.54804075820205,
+              -38.70350046541234
+            ],
+            [
+              -72.54830712756842,
+              -38.70374819807451
+            ],
+            [
+              -72.54848348681806,
+              -38.70363271341592
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-building-5-roof-1",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 5,
+        "part": "roof-1",
+        "source": "Modelo visual aproximado solicitado por el usuario a partir de su referencia ilustrada; anclaje del CSV. No es un levantamiento.",
+        "reviewedAt": "2026-11-30T00:45:08.930943+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54826212251005,
+          -38.70356658941413
+        ],
+        "baseMeters": 8.5,
+        "heightMeters": 8.9
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54846289123347,
+              -38.703641509296645
+            ],
+            [
+              -72.54820244118635,
+              -38.70339928180475
+            ],
+            [
+              -72.54806135378664,
+              -38.703491669531616
+            ],
+            [
+              -72.54832180383376,
+              -38.70373389702351
+            ],
+            [
+              -72.54846289123347,
+              -38.703641509296645
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-building-5-roof-2",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 5,
+        "part": "roof-2",
+        "source": "Modelo visual aproximado solicitado por el usuario a partir de su referencia ilustrada; anclaje del CSV. No es un levantamiento.",
+        "reviewedAt": "2026-11-30T00:45:08.930943+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54826212251005,
+          -38.70356658941413
+        ],
+        "baseMeters": 8.9,
+        "heightMeters": 9.3
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54843643734603,
+              -38.70365883199543
+            ],
+            [
+              -72.5481759872989,
+              -38.70341660450354
+            ],
+            [
+              -72.54808780767408,
+              -38.70347434683283
+            ],
+            [
+              -72.5483482577212,
+              -38.70371657432472
+            ],
+            [
+              -72.54843643734603,
+              -38.70365883199543
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-building-5-roof-3",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 5,
+        "part": "roof-3",
+        "source": "Modelo visual aproximado solicitado por el usuario a partir de su referencia ilustrada; anclaje del CSV. No es un levantamiento.",
+        "reviewedAt": "2026-11-30T00:45:08.930943+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54826212251005,
+          -38.70356658941413
+        ],
+        "baseMeters": 9.3,
+        "heightMeters": 9.6
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54840998345858,
+              -38.70367615469422
+            ],
+            [
+              -72.54814953341146,
+              -38.703433927202326
+            ],
+            [
+              -72.54811426156152,
+              -38.70345702413404
+            ],
+            [
+              -72.54837471160864,
+              -38.703699251625935
+            ],
+            [
+              -72.54840998345858,
+              -38.70367615469422
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-building-15-body",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 15,
+        "part": "body",
+        "source": "Conexión visual recta solicitada por el usuario entre los modelos 4 y 5; no es una ruta ni geometría verificada.",
+        "reviewedAt": "2026-11-30T01:06:51.062317+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.5483076939775,
+          -38.70333176948504
+        ],
+        "baseMeters": 5.2,
+        "heightMeters": 7.5
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54852652541351,
+              -38.70317947147414
+            ],
+            [
+              -72.54820080937434,
+              -38.70338277047483
+            ],
+            [
+              -72.54824538620032,
+              -38.70342626534989
+            ],
+            [
+              -72.54857110223949,
+              -38.703222966349195
+            ],
+            [
+              -72.54852652541351,
+              -38.70317947147414
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

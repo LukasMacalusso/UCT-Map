@@ -1,0 +1,142 @@
+{
+  "buildings": [
+    {
+      "id": "1519ce41-b8c9-4772-bd6a-7b4d6bcd5019",
+      "name": "Adalberto Salas",
+      "floors": 4,
+      "latitude": -38.70238907106198,
+      "longitude": -72.54821132359,
+      "category_id": null,
+      "category_name": null,
+      "open_time": null,
+      "close_time": null,
+      "has_photo": false,
+      "rooms": 38,
+      "number_in_user_csv": 8
+    },
+    {
+      "id": "380dd6fc-d784-4c76-a197-c1bf7abc89d9",
+      "name": "Agustina Hidalgo",
+      "floors": 3,
+      "latitude": -38.70387809540409,
+      "longitude": -72.54874104840168,
+      "category_id": null,
+      "category_name": null,
+      "open_time": null,
+      "close_time": null,
+      "has_photo": false,
+      "rooms": 8,
+      "number_in_user_csv": 3
+    },
+    {
+      "id": "9381ca5c-6e48-4c86-9487-a7d659a22c8a",
+      "name": "Complejo Deportivo",
+      "floors": 2,
+      "latitude": -38.701308741128464,
+      "longitude": -72.54642730645514,
+      "category_id": null,
+      "category_name": null,
+      "open_time": null,
+      "close_time": null,
+      "has_photo": false,
+      "rooms": 18,
+      "number_in_user_csv": 12
+    },
+    {
+      "id": "acea4735-b9df-4ef4-b048-e640eb586982",
+      "name": "Diseño",
+      "floors": 2,
+      "latitude": -38.70381721809167,
+      "longitude": -72.54934703011469,
+      "category_id": null,
+      "category_name": null,
+      "open_time": null,
+      "close_time": null,
+      "has_photo": false,
+      "rooms": 12,
+      "number_in_user_csv": 2
+    },
+    {
+      "id": "67d4db5b-5369-4d81-bd66-c8c79f07718c",
+      "name": "FAAD",
+      "floors": 5,
+      "latitude": -38.70420284285198,
+      "longitude": -72.54970950229118,
+      "category_id": null,
+      "category_name": null,
+      "open_time": null,
+      "close_time": null,
+      "has_photo": false,
+      "rooms": 15,
+      "number_in_user_csv": 1
+    },
+    {
+      "id": "39aea6f6-6cbf-4e6e-b437-7c4e4f6f0067",
+      "name": "Ricardo Ferrando",
+      "floors": 5,
+      "latitude": -38.703081071947835,
+      "longitude": -72.54920466606366,
+      "category_id": null,
+      "category_name": null,
+      "open_time": null,
+      "close_time": null,
+      "has_photo": false,
+      "rooms": 35,
+      "number_in_user_csv": 7
+    },
+    {
+      "id": "70744be3-c795-4a40-813f-07b5121efb39",
+      "name": "WaldoMerchant",
+      "floors": 4,
+      "latitude": -38.701950859757154,
+      "longitude": -72.54752910719351,
+      "category_id": null,
+      "category_name": null,
+      "open_time": null,
+      "close_time": null,
+      "has_photo": false,
+      "rooms": 25,
+      "number_in_user_csv": 10
+    }
+  ],
+  "structures": [],
+  "categories": [
+    {
+      "id": "c810b2ee-27f4-4367-ac0b-5df7011e83c8",
+      "name": "Aula"
+    },
+    {
+      "id": "a71d0000-0000-4000-8000-000000000002",
+      "name": "Sala de prueba"
+    },
+    {
+      "id": "a71d0000-0000-4000-8000-000000000003",
+      "name": "Servicio de prueba"
+    }
+  ],
+  "reviewed_at": "2026-11-30T17:22:56.628199+00:00",
+  "campus_id": "855f802e-311d-418e-b1a3-80cc2c360625",
+  "transaction": "BEGIN READ ONLY / COMMIT",
+  "room_comparison": {
+    "csv_rows": 151,
+    "db_rows": 151,
+    "csv_missing_in_db": [],
+    "db_extra_not_in_csv": [],
+    "floor_mismatches": [],
+    "building_mismatches": [],
+    "duplicate_db_names": 0,
+    "floor_above_recorded_count": []
+  },
+  "pending_csv_numbers": [
+    4,
+    5,
+    6,
+    9,
+    11,
+    13,
+    14,
+    15,
+    16,
+    17
+  ]
+}

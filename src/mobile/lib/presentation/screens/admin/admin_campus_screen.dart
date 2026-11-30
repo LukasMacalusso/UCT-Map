@@ -15,7 +15,7 @@ import '../../../data/repositories/lost_objects_repository_impl.dart';
 import '../../../domain/entities/app_permission.dart';
 import '../../../domain/entities/campus.dart';
 import '../login/session_required_view.dart';
-import '../map/campuses/campus_area_registry.dart';
+import '../map/campuses/campus_camera_policy.dart';
 import 'admin_buildings_screen.dart';
 import 'admin_structures_screen.dart';
 import 'admin_categories_screen.dart';
@@ -77,7 +77,13 @@ class _AdminCampusState extends State<_AdminCampus> {
   int _revision = 0;
   MapboxMap? _map;
   bool _styleReady = false;
-  final Set<MapboxMap> _drawnMaps = {};
+  bool _heatLayerReady = false;
+  final ViewportController _viewport = ViewportController();
+  GeoJsonSource? _heatSource;
+  String? _mapCampusId, _readyCampusId;
+  int _styleRevision = 0;
+  int _cameraRevision = 0;
+  Future<void> _sourceUpdates = Future<void>.value();
 
   bool get _authorized =>
       mounted &&
@@ -107,6 +113,8 @@ class _AdminCampusState extends State<_AdminCampus> {
   @override
   void dispose() {
     _revision++;
+    _cameraRevision++;
+    _viewport.dispose();
     super.dispose();
   }
 
@@ -119,12 +127,25 @@ class _AdminCampusState extends State<_AdminCampus> {
     try {
       final campuses = await _campus.getCampuses();
       if (!_authorized || revision != _revision) return;
-      final previousId = _selected?.id;
+      final previous = _selected;
+      final previousId = previous?.id;
       setState(() {
         _campuses = campuses;
         _selected = preferredAdminCampus(campuses, previousId: previousId);
         _loading = false;
       });
+      final selected = _selected, map = _map;
+      if (selected != null &&
+          map != null &&
+          _mapCampusId == selected.id &&
+          previous?.id == selected.id &&
+          (previous?.latitude != selected.latitude ||
+              previous?.longitude != selected.longitude ||
+              previous?.zoom != selected.zoom ||
+              previous?.pitch != selected.pitch ||
+              previous?.bearing != selected.bearing)) {
+        _frameHeatmap(map, selected);
+      }
       if (_selected != null) await _loadHeatmap();
     } catch (_) {
       if (_authorized && revision == _revision)
@@ -144,10 +165,8 @@ class _AdminCampusState extends State<_AdminCampus> {
       _loading = true;
       _error = null;
       _points = [];
-      _map = null;
-      _drawnMaps.clear();
-      _styleReady = false;
     });
+    _draw();
     try {
       final buildings = await _campus.getBuildingLocations(campusId: campus.id);
       final structures = await _campus.getStructureLocations(
@@ -186,6 +205,7 @@ class _AdminCampusState extends State<_AdminCampus> {
         _points = points;
         _loading = false;
       });
+      await _draw();
     } catch (_) {
       if (_authorized && revision == _revision)
         setState(() {
@@ -195,76 +215,175 @@ class _AdminCampusState extends State<_AdminCampus> {
     }
   }
 
-  Future<void> _draw() async {
-    final map = _map;
-    if (map == null || !_styleReady || !_authorized || !_drawnMaps.add(map))
-      return;
-    final data = jsonEncode({
-      'type': 'FeatureCollection',
-      'features': _points
-          .map(
-            (p) => {
-              'type': 'Feature',
-              'properties': {'name': p['name'], 'count': p['count']},
-              'geometry': {
-                'type': 'Point',
-                'coordinates': [p['lon'], p['lat']],
-              },
-            },
-          )
-          .toList(),
-    });
+  Future<void> _frameHeatmap(MapboxMap map, Campus campus) async {
+    final revision = ++_cameraRevision;
+    bool current() =>
+        _authorized &&
+        revision == _cameraRevision &&
+        _map == map &&
+        _selected?.id == campus.id;
     try {
-      // El mismo estilo Mapbox Standard utilizado por el mapa principal.
-      try {
-        await map.setStyleImportConfigProperties('basemap', {
-          'lightPreset': 'day',
-          'theme': 'default',
-          'show3dBuildings': true,
-          'showPointOfInterestLabels': false,
-          'colorBuildings': '#C6D2DE',
-          'colorLand': '#F4F6F8',
-          'colorEducation': '#E5EDF7',
-          'colorGreenspace': '#DCEAD8',
-          'colorWater': '#B6DDE9',
-          'colorRoads': '#FFFFFF',
-        });
-      } catch (_) {
-        // El mapa sigue disponible si la versión del estilo omite una opción.
-      }
-      await map.addSource(GeoJsonSource(id: 'admin-heat', data: data));
-      await map.addLayer(
-        CircleLayer(
-          id: 'admin-heat-circles',
-          sourceId: 'admin-heat',
-          circleColorExpression: [
-            'step',
-            ['get', 'count'],
-            '#facc15',
-            3,
-            '#f97316',
-            6,
-            '#dc2626',
-          ],
-          circleRadiusExpression: [
-            'interpolate',
-            ['linear'],
-            ['get', 'count'],
-            1,
-            12,
-            10,
-            30,
-          ],
-          circleOpacity: 0.72,
-          circleStrokeColor: 0xffffffff,
-          circleStrokeWidth: 1,
+      final policy = await loadCampusCameraPolicy(campus);
+      if (!current()) return;
+      final camera = await map.cameraForCoordinates(
+        policy.corners
+            .map((p) => Point(coordinates: Position(p[0], p[1])))
+            .toList(),
+        MbxEdgeInsets(top: 24, left: 24, bottom: 24, right: 24),
+        campus.bearing ?? policy.area.bearing,
+        campus.pitch ?? policy.area.pitch,
+      );
+      if (!current()) return;
+      final raw = camera.zoom;
+      final zoom = raw != null && raw.isFinite && raw > 0
+          ? raw.clamp(1.0, policy.maxZoom).toDouble()
+          : policy.initialZoom(campus);
+      await map.setBounds(
+        CameraBoundsOptions(
+          bounds: CoordinateBounds(
+            southwest: Point(coordinates: Position(policy.west, policy.south)),
+            northeast: Point(coordinates: Position(policy.east, policy.north)),
+            infiniteBounds: false,
+          ),
+          minZoom: policy.fitMinimum(zoom),
+          maxZoom: policy.maxZoom,
+          minPitch: 0,
+          maxPitch: 85,
+        ),
+      );
+      if (!current()) return;
+      _viewport.moveTo(
+        CameraViewportState(
+          center:
+              (raw != null && raw.isFinite && raw > 0 ? camera.center : null) ??
+              Point(coordinates: Position(policy.longitude, policy.latitude)),
+          zoom: zoom,
+          pitch: campus.pitch ?? policy.area.pitch,
+          bearing: campus.bearing ?? policy.area.bearing,
+        ),
+        transition: EasingViewportTransition(
+          duration: const Duration(milliseconds: 500),
         ),
       );
     } catch (_) {
-      _drawnMaps.remove(map);
-      if (_authorized && map == _map)
-        setState(() => _error = 'No se pudo dibujar el mapa de calor.');
+      if (current())
+        setState(
+          () => _error = 'No se pudo encuadrar el mapa de calor. Reintenta.',
+        );
     }
+  }
+
+  void _heatMapCreated(MapboxMap map, Campus campus) {
+    if (!_authorized || _selected?.id != campus.id) return;
+    _map = map;
+    _mapCampusId = campus.id;
+    _styleReady = _readyCampusId == campus.id;
+    _styleRevision++;
+    _sourceUpdates = Future<void>.value();
+    _heatSource = null;
+    _heatLayerReady = false;
+    _frameHeatmap(map, campus);
+    _draw();
+  }
+
+  String _heatData() => jsonEncode({
+    'type': 'FeatureCollection',
+    'features': _points
+        .map(
+          (p) => {
+            'type': 'Feature',
+            'properties': {'name': p['name'], 'count': p['count']},
+            'geometry': {
+              'type': 'Point',
+              'coordinates': [p['lon'], p['lat']],
+            },
+          },
+        )
+        .toList(),
+  });
+
+  Future<void> _draw() {
+    final map = _map;
+    if (map == null ||
+        !_styleReady ||
+        !_authorized ||
+        _mapCampusId != _selected?.id)
+      return Future<void>.value();
+    final revision = _styleRevision;
+    bool current() =>
+        _authorized &&
+        map == _map &&
+        _mapCampusId == _selected?.id &&
+        revision == _styleRevision;
+    _sourceUpdates = _sourceUpdates
+        .then((_) async {
+          if (!current()) return;
+          if (_heatSource == null) {
+            // El mismo estilo Mapbox Standard utilizado por el mapa principal.
+            try {
+              await map.setStyleImportConfigProperties('basemap', {
+                'lightPreset': 'day',
+                'theme': 'default',
+                'show3dBuildings': true,
+                'showPointOfInterestLabels': false,
+                'colorBuildings': '#C6D2DE',
+                'colorLand': '#F4F6F8',
+                'colorEducation': '#E5EDF7',
+                'colorGreenspace': '#DCEAD8',
+                'colorWater': '#B6DDE9',
+                'colorRoads': '#FFFFFF',
+              });
+            } catch (_) {
+              // El mapa sigue disponible si la versión del estilo omite una opción.
+            }
+
+            if (!current()) return;
+            final source = GeoJsonSource(id: 'admin-heat', data: _heatData());
+            await map.addSource(source);
+            if (!current()) return;
+            _heatSource = source;
+          }
+          if (!_heatLayerReady) {
+            await map.addLayer(
+              CircleLayer(
+                id: 'admin-heat-circles',
+                sourceId: 'admin-heat',
+                circleColorExpression: [
+                  'step',
+                  ['get', 'count'],
+                  '#facc15',
+                  3,
+                  '#f97316',
+                  6,
+                  '#dc2626',
+                ],
+                circleRadiusExpression: [
+                  'interpolate',
+                  ['linear'],
+                  ['get', 'count'],
+                  1,
+                  12,
+                  10,
+                  30,
+                ],
+                circleOpacity: 0.72,
+                circleStrokeColor: 0xffffffff,
+                circleStrokeWidth: 1,
+              ),
+            );
+
+            if (!current()) return;
+            _heatLayerReady = true;
+          }
+          if (current()) await _heatSource!.updateGeoJSON(_heatData());
+        })
+        .catchError((Object error) {
+          if (current())
+            setState(
+              () => _error = 'No se pudo dibujar o actualizar el mapa de calor. Reintenta.',
+            );
+        });
+    return _sourceUpdates;
   }
 
   Future<void> _edit() async {
@@ -491,71 +610,111 @@ class _AdminCampusState extends State<_AdminCampus> {
           padding: EdgeInsets.all(8),
           child: Text('Conteo por ubicación · amarillo: menor · rojo: mayor'),
         ),
-        if (!_loading && _error == null && _selected != null && _points.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(12),
-            child: Text('No hay registros con ubicación en este campus.'),
-          ),
-        if (_loading)
-          const Expanded(child: Center(child: CircularProgressIndicator()))
-        else if (_error != null)
+        if (_selected == null)
           Expanded(
             child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(_error!),
-                  TextButton(
-                    onPressed: _loadCampuses,
-                    child: const Text('Reintentar'),
-                  ),
-                ],
-              ),
+              child: _loading
+                  ? const CircularProgressIndicator()
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(_error ?? 'No hay campus disponibles.'),
+                        if (_error != null)
+                          TextButton(
+                            onPressed: _loadCampuses,
+                            child: const Text('Reintentar'),
+                          ),
+                      ],
+                    ),
             ),
-          )
-        else if (_selected == null)
-          const Expanded(
-            child: Center(child: Text('No hay campus disponibles.')),
           )
         else
           Expanded(
             child: Column(
               children: [
                 Expanded(
-                  child: MapWidget(
-                    key: ValueKey('${_selected!.id}-$_objectsMode-$_revision'),
-                    styleUri: MapboxStyles.STANDARD,
-                    viewport: CameraViewportState(
-                      center: Point(
-                        coordinates: Position(
-                          _selected!.longitude,
-                          _selected!.latitude,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Builder(
+                          builder: (_) {
+                            final campus = _selected!;
+                            final policy = CampusCameraPolicy.forCampus(campus);
+                            return MapWidget(
+                              key: ValueKey(campus.id),
+                              styleUri: MapboxStyles.STANDARD,
+                              viewportController: _viewport,
+                              viewport: CameraViewportState(
+                                center: Point(
+                                  coordinates: Position(
+                                    policy.longitude,
+                                    policy.latitude,
+                                  ),
+                                ),
+                                zoom: policy.initialZoom(campus),
+                                pitch: campus.pitch ?? policy.area.pitch,
+                                bearing: campus.bearing ?? policy.area.bearing,
+                              ),
+                              onMapCreated: (map) =>
+                                  _heatMapCreated(map, campus),
+                              onStyleLoadedListener: (_) {
+                                if (!_authorized || _selected?.id != campus.id)
+                                  return;
+                                _readyCampusId = campus.id;
+                                _styleReady = _mapCampusId == campus.id;
+                                _styleRevision++;
+                                _sourceUpdates = Future<void>.value();
+                                _heatSource = null;
+                                _heatLayerReady = false;
+                                _draw();
+                              },
+                            );
+                          },
                         ),
                       ),
-                      zoom:
-                          _selected!.zoom ??
-                          areaForCampus(_selected!).initialZoom,
-                      pitch:
-                          _selected!.pitch ?? areaForCampus(_selected!).pitch,
-                      bearing:
-                          _selected!.bearing ??
-                          areaForCampus(_selected!).bearing,
-                    ),
-                    onMapCreated: (map) {
-                      _map = map;
-                      _draw();
-                    },
-                    onStyleLoadedListener: (_) {
-                      _styleReady = true;
-                      _draw();
-                    },
+                      if (_loading)
+                        const Positioned(
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          child: LinearProgressIndicator(),
+                        ),
+                      if (_error != null)
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: Row(
+                                children: [
+                                  Expanded(child: Text(_error!)),
+                                  TextButton(
+                                    onPressed: () {
+                                      final map = _map, campus = _selected;
+                                      if (map != null && campus != null)
+                                        _frameHeatmap(map, campus);
+                                      _loadHeatmap();
+                                    },
+                                    child: const Text('Reintentar'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-                if (_points.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Text(
-                      'No hay registros con ubicación para este campus.',
+                if (!_loading && _points.isEmpty)
+                  const SizedBox(
+                    height: 110,
+                    child: Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Text(
+                          'No hay registros con ubicación para este campus.',
+                        ),
+                      ),
                     ),
                   )
                 else
