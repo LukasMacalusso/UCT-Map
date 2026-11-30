@@ -1,66 +1,73 @@
-# Pruebas de Integracion de la Aplicacion Movil (UCT-Map)
+# Pruebas de Integracion y Regresion de la Aplicacion Movil (UCT-Map)
 
-Este documento describe la arquitectura, diseno y ejecucion de las pruebas de integracion end-to-end (E2E) para la aplicacion movil UCT-Map, implementadas bajo el paquete oficial `integration_test` de Flutter.
+Este documento describe la arquitectura, diseno y ejecucion de las pruebas de integracion end-to-end (E2E) y de la suite de regresion funcional para la aplicacion movil UCT-Map.
 
 ---
 
 ## 1. Objetivos
 
-1. Validar el ciclo de vida completo de la aplicacion movil en un entorno de ejecucion real.
-2. Comprobar la navegacion interactiva y el cambio entre las pantallas principales del sistema.
-3. Verificar la integracion del menu lateral institucional (CustomDrawer) y la interaccion del usuario.
-4. Asegurar el funcionamiento correcto de las barreras de autenticacion y el desbloqueo de vistas protegidas mediante sesion activa.
+1. Validar el ciclo de vida completo de la aplicacion movil en un entorno de ejecucion real y en servidores CI headless.
+2. Comprobar la navegacion interactiva y el cambio entre las pantallas principales del sistema segun el rol autenticado.
+3. Verificar la integracion del menu lateral institucional (`CustomDrawer`) y las guardas de permisos (`SessionRequiredView` y `AppPermission`).
+4. Asegurar la ausencia de regresiones en flujos criticos: autenticacion JWT/OAuth PKCE, directorio y reservas de citas docentes, busqueda y filtros de campus, publicacion/eliminacion de objetos perdidos e incidencias, y paneles administrativos.
 
 ---
 
-## 2. Estructura de Archivos
+## 2. Estructura de Suites de Prueba
 
-- `uct_map/integration_test/app_integration_test.dart`: Suite principal de pruebas de integracion que interactua con los widgets de la aplicacion mediante `WidgetTester` y simula eventos de usuario.
-- `uct_map/test_driver/integration_test.dart`: Script host de Flutter Driver (`integrationDriver()`) necesario para ejecuciones automatizadas y plataformas de pruebas (Firebase Test Lab).
-- `uct_map/pubspec.yaml`: Dependencia de desarrollo `integration_test` provista directamente por el SDK de Flutter.
+- `uct_map/integration_test/app_integration_test.dart`: Suite principal de pruebas de integracion E2E bajo el paquete `integration_test` de Flutter.
+- `uct_map/test_driver/integration_test.dart`: Script host de Flutter Driver (`integrationDriver()`) para ejecuciones automatizadas en dispositivos.
+- `uct_map/test/regression/`: Suite modular de regresion del sprint que valida contratos de sesion, OAuth PKCE, control de acceso por rol, disponibilidad y reserva de citas, agendas de estudiante y docente, dashboards diarios y administrativos, publicacion de objetos y herramientas de reportes.
+- `uct_map/test/`: Pruebas unitarias y de widgets por servicio y capa arquitectonica (`api_network_test.dart`, `campus_service_test.dart`, `schedule_service_test.dart`, `incident_service_test.dart`, `lost_objects_test.dart`, `tickets_test.dart`, `navigation_test.dart`, `profile_screen_test.dart`, `admin_buildings_test.dart`, `admin_campus_permissions_test.dart`, `walking_directions_test.dart`).
 
 ---
 
-## 3. Escenarios Cubiertos
+## 3. Escenarios E2E Cubiertos (`integration_test/`)
 
 ### Flujo 1: Inicio de app y navegacion completa entre tabs
-- Carga de `UctMapApp` y verificacion del AppBar institucional.
-- Comprobacion de presencia de los 5 destinos de navegacion en la barra inferior: Mapa, Buscar, Objetos, Reportes y Perfil.
-- Transicion secuencial entre las pantallas:
-  - Tab Buscar: Verificacion del titulo y vista de busqueda.
-  - Tab Objetos: Verificacion de la vista protegida de objetos perdidos.
-  - Tab Reportes: Verificacion de la vista protegida de reportes e incidencias.
-  - Tab Perfil: Verificacion de la pantalla de perfil del estudiante.
-  - Retorno al Tab Mapa: Verificacion de la pantalla del mapa interactivo.
+- Carga de `UctMapApp` con `SessionController` aislado y verificacion del AppBar institucional.
+- Comprobacion de presencia de los destinos de navegacion (`Mapa`, `Buscar`, `Objetos`, `Reportes`, `Inicio`) y acceso a `Ver perfil`.
+- Transicion secuencial entre las pantallas y verificacion de vistas publicas frente a vistas protegidas por sesion.
 
 ### Flujo 2: Menu lateral CustomDrawer e interaccion institucional
-- Despliegue del Drawer lateral a traves del boton de logotipo de la UCT.
-- Verificacion de los encabezados institucionales: 'UCT Map' y 'Universidad Catolica de Temuco'.
-- Comprobacion de elementos del menu institucional ('Inicio y Accesos Rapidos').
-- Cierre exitoso del menu lateral retornando al flujo principal.
+- Despliegue del Drawer lateral a traves del logotipo institucional (`UctLogo`).
+- Verificacion de los encabezados institucionales (`UCT Map` y `Universidad Catolica de Temuco`) y accesos rapidos.
+- Cierre del menu lateral y retorno al flujo principal.
 
 ### Flujo 3: Proteccion de sesion, navegacion a Login y autenticacion
-- Intento de acceso a secciones protegidas (Reportes / Objetos) sin sesion activa.
-- Validacion de la presencia de `SessionRequiredView` y el boton de 'Iniciar Sesion'.
-- Transicion a `LoginPage` comprobando los campos de acceso institucional.
-- Retorno y posterior autenticacion exitosa mediante `signInReal` con token JWT valido.
-- Verificacion de que las vistas protegidas se desbloquean al contar con sesion autenticada.
-- Cierre de sesion (`signOut`) y restauracion del estado inicial.
+- Intento de acceso a secciones protegidas (`Reportes` / `Objetos`) sin sesion activa.
+- Validacion de `SessionRequiredView` y transicion hacia `LoginPage`.
+- Autenticacion mediante `signInReal` con JWT valido, desbloqueo automatico de la vista protegida y cierre limpio de sesion (`signOut`).
 
 ---
 
 ## 4. Ejecucion Local
 
-Para ejecutar las pruebas de integracion de forma local en el proyecto:
+### Pruebas unitarias, de widgets y de regresion con cobertura
+
+Se debe definir `TZ=America/Santiago` para evaluar de manera determinista las reglas de horario civil y saltos de hora en la agenda docente:
 
 ```bash
 cd uct_map
-flutter test integration_test/app_integration_test.dart -d linux
+TZ=America/Santiago flutter test --coverage
+dart run tool/generate_jacoco_report.dart
 ```
 
-(En caso de contar con multiples dispositivos o emuladores conectados, puedes especificar el dispositivo objetivo mediante `-d <device_id>`, por ejemplo `-d linux`, `-d chrome` o el ID del emulador Android).
+### Pruebas de integracion E2E en Linux Desktop
 
-O utilizando Flutter Driver:
+```bash
+cd uct_map
+TZ=America/Santiago flutter test integration_test/app_integration_test.dart -d linux
+```
+
+Ejecucion headless (sin servidor X11 fisico):
+
+```bash
+cd uct_map
+TZ=America/Santiago xvfb-run -a flutter test integration_test/app_integration_test.dart -d linux
+```
+
+Ejecucion mediante Flutter Driver:
 
 ```bash
 cd uct_map
@@ -73,4 +80,6 @@ flutter drive \
 
 ## 5. Integracion Continua (CI Pipeline)
 
-En el pipeline de GitHub Actions (`.github/workflows/flutter-ci.yml`), el job `integration-tests` ejecuta automaticamente las pruebas de integracion en un servidor virtual headless mediante `xvfb-run`, garantizando que ningun cambio introduzca regresiones en la navegacion ni en la logica central de la aplicacion movil.
+En `.github/workflows/flutter-ci.yml`:
+- El job `unit-tests` ejecuta la totalidad de `test/` y `test/regression/` con `TZ=America/Santiago`, genera `coverage/lcov.info` y `coverage/jacoco.xml`, publica el resumen de cobertura en `$GITHUB_STEP_SUMMARY` y sube el artefacto `jacoco-coverage-report`.
+- El job `integration-tests` instala las dependencias nativas de Linux (`clang`, `cmake`, `ninja-build`, `libgtk-3-dev`, `libsecret-1-dev`, `libjsoncpp-dev`, `xvfb`) y ejecuta `xvfb-run -a flutter test integration_test/app_integration_test.dart -d linux`, publicando el resultado en el resumen del workflow.
