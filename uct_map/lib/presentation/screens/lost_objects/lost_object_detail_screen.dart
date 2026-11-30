@@ -67,7 +67,9 @@ class _DetailState extends State<_Detail> {
       actions: [
         IconButton(
           tooltip: 'Actualizar objeto',
-          onPressed: () => setState(() => _data = _load()),
+          onPressed: () => setState(() {
+            _data = _load();
+          }),
           icon: const Icon(Icons.refresh),
         ),
       ],
@@ -91,7 +93,9 @@ class _DetailState extends State<_Detail> {
                         : 'No se pudo cargar el objeto.',
                   ),
                   TextButton(
-                    onPressed: () => setState(() => _data = _load()),
+                    onPressed: () => setState(() {
+                      _data = _load();
+                    }),
                     child: const Text('Reintentar'),
                   ),
                 ],

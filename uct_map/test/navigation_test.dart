@@ -250,7 +250,10 @@ void main() {
       (tester) async {
         final session = SessionController(storage: _MemoryStorage());
         await _signInStudent(session);
-        ApiClientProvider.initialize(session);
+        ApiClientProvider.initialize(
+          session,
+          innerClient: MockClient((_) async => http.Response('[]', 200)),
+        );
         int targetTab = -1;
         await tester.pumpWidget(
           MaterialApp(

@@ -48,8 +48,11 @@ class _BuildingsState extends State<_Buildings> {
       _session.isAuthenticated &&
       AppPermission.manageUsers.allows(_session.currentUser?.role);
   void _reload() {
-    if (_authorized)
-      setState(() => _buildings = _repository.getBuildings(widget.campus.id));
+    if (_authorized) {
+      setState(() {
+        _buildings = _repository.getBuildings(widget.campus.id);
+      });
+    }
   }
 
   Future<void> _open(Building building) async {

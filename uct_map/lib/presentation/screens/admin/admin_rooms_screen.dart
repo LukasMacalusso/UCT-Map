@@ -63,7 +63,11 @@ class _RoomsState extends State<_Rooms> {
       );
 
   void _reload() {
-    if (_authorized) setState(() => _rooms = _data.getRooms(widget.buildingId));
+    if (_authorized) {
+      setState(() {
+        _rooms = _data.getRooms(widget.buildingId);
+      });
+    }
   }
 
   Future<void> _close() async {
