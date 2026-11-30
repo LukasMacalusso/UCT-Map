@@ -10,7 +10,8 @@ public static class CampusDbContextSeed
 {
     public static async Task SeedAsync(CampusDbContext context)
     {
-        if (await context.Buildings.AnyAsync(b => b.Name == "Clotario Blest")) return;
+        if (await context.Buildings.AnyAsync(b => b.Name == "Clotario Blest") &&
+            await context.Buildings.AnyAsync(b => b.Name == "Casona Malmus")) return;
 
         if (await context.Campuses.AnyAsync())
         {
@@ -452,6 +453,39 @@ public static class CampusDbContextSeed
             horarioGeneralCierre
         );
 
+        // =====================================================================
+        // OTROS CAMPUS (Edificios base para integridad de endpoints y E2E)
+        // =====================================================================
+        var lrModuloAcademico = new Building(
+            "Módulo Académico",
+            3,
+            new Coordinate(-38.69799592114325, -72.54593098119483),
+            campusLuisRivas,
+            catAula,
+            horarioGeneralApertura,
+            horarioGeneralCierre
+        );
+
+        var mlCasonaMalmus = new Building(
+            "Casona Malmus",
+            2,
+            new Coordinate(-38.73587754126472, -72.60743510927254),
+            campusMenchacaLira,
+            catAdministracion,
+            horarioGeneralApertura,
+            horarioGeneralCierre
+        );
+
+        var cnSalas = new Building(
+            "Edificio 3: Salas",
+            1,
+            new Coordinate(-38.7358880430736, -72.60435793831945),
+            campusContrerasNavia,
+            catAula,
+            horarioGeneralApertura,
+            horarioGeneralCierre
+        );
+
         await context.Buildings.AddRangeAsync(
             // Campus San Juan Pablo II
             faad,
@@ -489,7 +523,11 @@ public static class CampusDbContextSeed
             csfEdificio15,
             clotarioBlest,
             csfEdificio17,
-            csfEdificio21
+            csfEdificio21,
+            // Otros Campus
+            lrModuloAcademico,
+            mlCasonaMalmus,
+            cnSalas
         );
 
         var rooms = new List<Room>();
@@ -611,6 +649,17 @@ public static class CampusDbContextSeed
             ("CSF16_240", 2), ("CSF16_285", 2), ("CSF16_310", 3), ("CSF16_360", 3),
             ("CSF16_375", 3), ("CSF16_385", 3), ("CSF16_460", 4), ("CSF16_470", 4),
             ("CSF16_480", 4), ("CSF16_561", 5)
+        );
+
+        // Salas Otros Campus
+        AddRooms(lrModuloAcademico,
+            ("CRC03_101", 1), ("CRC03_120", 1), ("CRC03_130", 1), ("CRC03_202", 2),
+            ("CRC03_225", 2), ("CRC03_220", 2), ("CRC03_230", 2), ("CRC03_301", 3),
+            ("CRC03_302", 3), ("CRC03_320", 3), ("CRC03_325", 3), ("CRC03_330", 3)
+        );
+
+        AddRooms(cnSalas,
+            ("CSC03_106", 1), ("CSC03_116", 1), ("CSC03_118", 1), ("CSC03_135", 1)
         );
 
         await context.Rooms.AddRangeAsync(rooms);
