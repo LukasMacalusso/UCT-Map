@@ -18,6 +18,7 @@ import '../../../domain/repositories/schedule_repository.dart';
 import '../../widgets/office_hour_card.dart';
 import '../login/access_denied_view.dart';
 import '../login/session_required_view.dart';
+import 'office_hour_dialog.dart';
 
 class TeacherScheduleScreen extends StatelessWidget {
   const TeacherScheduleScreen({
@@ -25,11 +26,15 @@ class TeacherScheduleScreen extends StatelessWidget {
     this.repository,
     this.campusRepository,
     this.identityRepository,
+    this.focusOfficeHours = false,
+    this.reviewIds = const {},
   });
 
   final ScheduleRepository? repository;
   final CampusRepository? campusRepository;
   final IdentityRepository? identityRepository;
+  final bool focusOfficeHours;
+  final Set<String> reviewIds;
 
   @override
   Widget build(BuildContext context) => SessionRequiredView(
@@ -39,6 +44,8 @@ class TeacherScheduleScreen extends StatelessWidget {
       repository: repository,
       campusRepository: campusRepository,
       identityRepository: identityRepository,
+      focusOfficeHours: focusOfficeHours,
+      reviewIds: reviewIds,
     ),
   );
 }
@@ -60,10 +67,14 @@ class _TeacherAgenda extends StatefulWidget {
     this.repository,
     this.campusRepository,
     this.identityRepository,
+    this.focusOfficeHours = false,
+    required this.reviewIds,
   });
   final ScheduleRepository? repository;
   final CampusRepository? campusRepository;
   final IdentityRepository? identityRepository;
+  final bool focusOfficeHours;
+  final Set<String> reviewIds;
 
   @override
   State<_TeacherAgenda> createState() => _TeacherAgendaState();
@@ -72,6 +83,7 @@ class _TeacherAgenda extends StatefulWidget {
 class _TeacherAgendaState extends State<_TeacherAgenda> {
   late final _session = ApiClientProvider.session;
   late final _token = _session.token;
+  late final _revision = _session.revision;
   late final _repository = widget.repository ?? ScheduleRemoteDataSource();
   late final _campus = widget.campusRepository ?? CampusRemoteDataSource();
   late final _identity = widget.identityRepository ?? IdentityRepositoryImpl();
@@ -81,8 +93,14 @@ class _TeacherAgendaState extends State<_TeacherAgenda> {
 
   late Future<_Agenda> _data = _load();
 
+  bool get _active =>
+      mounted &&
+      _session.isAuthenticated &&
+      _session.revision == _revision &&
+      _session.token == _token;
+
   void _checkSession() {
-    if (!mounted || !_session.isAuthenticated || _session.token != _token) {
+    if (!_active) {
       throw StateError('La sesión cambió');
     }
   }
@@ -151,9 +169,50 @@ class _TeacherAgendaState extends State<_TeacherAgenda> {
   }
 
   void _reload() {
+    if (!mounted) return;
     setState(() {
       _data = _load();
     });
+  }
+
+  Future<void> _manageOfficeHour(
+    TeacherScheduleRepository repository, {
+    OfficeHour? hour,
+    String? location,
+    bool deleting = false,
+  }) async {
+    if (!_active) return;
+    final saved = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => OfficeHourDialog(
+        campus: _campus,
+        hour: hour,
+        locationName: location,
+        deleting: deleting,
+        refreshAgenda: () {
+          if (_active) _reload();
+        },
+        save: (draft) async {
+          _checkSession();
+          if (deleting) {
+            await repository.deleteOfficeHour(hour!);
+          } else if (hour != null) {
+            await repository.updateOfficeHour(hour, draft);
+          } else {
+            await repository.createOfficeHour(draft);
+          }
+          _checkSession();
+        },
+      ),
+    );
+    if (!mounted || !_active || saved != true) return;
+    _reload();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(deleting ? 'Horario eliminado.' : 'Horario guardado.'),
+      ),
+    );
   }
 
   @override
@@ -203,12 +262,81 @@ class _TeacherAgendaState extends State<_TeacherAgenda> {
           final date = meeting.scheduledAt.toLocal();
           (days[DateUtils.dateOnly(date)] ??= []).add(meeting);
         }
+        final officeHours = ExpansionTile(
+          key: const PageStorageKey('teacher-office-hours'),
+          initiallyExpanded: widget.focusOfficeHours || data.meetings.isEmpty,
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: const EdgeInsets.only(top: 12),
+          leading: const Icon(Icons.schedule, color: AppColors.uctBlue),
+          title: Text(
+            'Horario de atención',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppColors.uctBlue,
+            ),
+          ),
+          subtitle: const Text('Bloques semanales de atención'),
+          children: [
+            if (_repository case final TeacherScheduleRepository editor)
+              Container(
+                alignment: Alignment.centerLeft,
+                padding: const EdgeInsets.only(bottom: 12),
+                child: OutlinedButton.icon(
+                  onPressed: () => _manageOfficeHour(editor),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Agregar horario'),
+                ),
+              ),
+            if (data.hours.isEmpty)
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: 16),
+                  child: Text('Sin horarios registrados.'),
+                ),
+              ),
+            for (final hour in data.hours)
+              OfficeHourCard(
+                hour: hour,
+                actions: switch (_repository) {
+                  final TeacherScheduleRepository editor => PopupMenuButton<bool>(
+                    tooltip:
+                        'Opciones del horario del ${hour.dayName} a las ${hour.startLabel}',
+                    onSelected: (deleting) => _manageOfficeHour(
+                      editor,
+                      hour: hour,
+                      location: data.locations[hour.structureRefId],
+                      deleting: deleting,
+                    ),
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: false,
+                        child: Text('Editar horario'),
+                      ),
+                      PopupMenuItem(
+                        value: true,
+                        child: Text('Eliminar horario'),
+                      ),
+                    ],
+                  ),
+                  _ => null,
+                },
+                location:
+                    data.locations[hour.structureRefId] ??
+                    (hour.structureRefId == null || hour.structureRefId!.isEmpty
+                        ? 'Ubicación no informada'
+                        : 'Ubicación no disponible'),
+              ),
+          ],
+        );
         return Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
             child: ListView(
+              key: const PageStorageKey('teacher-agenda'),
               padding: const EdgeInsets.all(20),
               children: [
+                if (widget.focusOfficeHours) officeHours,
                 AgendaFilters(
                   from: _from,
                   to: _to,
@@ -286,38 +414,7 @@ class _TeacherAgendaState extends State<_TeacherAgenda> {
                   const SizedBox(height: 8),
                 ],
                 const SizedBox(height: 16),
-                ExpansionTile(
-                  key: const PageStorageKey('teacher-office-hours'),
-                  initiallyExpanded: data.meetings.isEmpty,
-                  tilePadding: EdgeInsets.zero,
-                  childrenPadding: const EdgeInsets.only(top: 12),
-                  leading: const Icon(Icons.schedule, color: AppColors.uctBlue),
-                  title: Text(
-                    'Horario de atención',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.uctBlue,
-                    ),
-                  ),
-                  subtitle: const Text('Bloques semanales de atención'),
-                  children: [
-                    if (data.hours.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Text('Sin horarios registrados.'),
-                      ),
-                    for (final hour in data.hours)
-                      OfficeHourCard(
-                        hour: hour,
-                        location:
-                            data.locations[hour.structureRefId] ??
-                            (hour.structureRefId == null ||
-                                    hour.structureRefId!.isEmpty
-                                ? 'Ubicación no informada'
-                                : 'Ubicación no disponible'),
-                      ),
-                  ],
-                ),
+                if (!widget.focusOfficeHours) officeHours,
               ],
             ),
           ),
@@ -443,10 +540,21 @@ class _TeacherAgendaState extends State<_TeacherAgenda> {
           side: BorderSide.none,
           visualDensity: VisualDensity.compact,
         ),
+        if (widget.reviewIds.contains(meeting.id) &&
+            meeting.canReschedule(DateTime.now()))
+          Text(
+            'Por revisar',
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: AppColors.uctBlue,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         MeetingActions(
           meeting: meeting,
           repository: _repository,
           onChanged: _reload,
+          contactName: data.names[meeting.studentRefId],
+          locationName: data.locations[meeting.structureRefId],
         ),
       ],
     );

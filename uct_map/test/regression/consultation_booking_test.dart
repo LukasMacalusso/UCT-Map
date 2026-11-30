@@ -7,10 +7,13 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:uct_map/application/session/session_controller.dart';
 import 'package:uct_map/core/network/api_client_provider.dart';
+import 'package:uct_map/core/network/api_endpoints.dart';
 import 'package:uct_map/data/datasources/schedule_remote_ds.dart';
 import 'package:uct_map/domain/entities/office_hour.dart';
 import 'package:uct_map/domain/entities/professor.dart';
+import 'package:uct_map/domain/entities/schedule_meeting.dart';
 import 'package:uct_map/presentation/screens/professors/consultation_booking_screen.dart';
+import 'package:uct_map/presentation/widgets/meeting_actions.dart';
 
 import 'session_fixture.dart' show MemoryStorage, account;
 
@@ -24,6 +27,144 @@ void main() {
     if (created) session.dispose();
     ApiClientProvider.reset();
   });
+
+  testWidgets(
+    'reprograma desde la cita, conserva el borrador ante 409 y verifica por id',
+    (tester) async {
+      session = SessionController(storage: MemoryStorage());
+      created = true;
+      await account(session, 'student', 'Student');
+      final now = DateTime.now();
+      final date = DateTime(now.year, now.month, now.day + 1, 9);
+      final original = ScheduleMeeting(
+        id: 'meeting',
+        teacherRefId: 'teacher',
+        studentRefId: 'student',
+        structureRefId: 'place',
+        scheduledAt: date,
+        status: MeetingStatus.confirmed,
+      );
+      final destination = date.add(const Duration(hours: 1));
+      final current = {
+        ...original.toJson(),
+        'scheduledAt': date.toUtc().toIso8601String(),
+      };
+      var attempts = 0;
+      var reloads = 0;
+      final layout = ValueNotifier(0);
+      addTearDown(layout.dispose);
+      http.Response json(Object value) => http.Response(jsonEncode(value), 200);
+      final repository = ScheduleRemoteDataSource(
+        client: MockClient((request) async {
+          if (request.url.path == ApiEndpoints.officeHours) {
+            return json([
+              OfficeHour(
+                id: 'hour',
+                teacherRefId: 'teacher',
+                dayOfWeek: date.weekday,
+                startTime: '09:00',
+                endTime: '10:30',
+              ).toJson(),
+            ]);
+          }
+          if (request.method == 'PUT') {
+            expect(request.url.path, ApiEndpoints.meeting(original.id));
+            attempts++;
+            if (attempts == 1) return http.Response('', 409);
+            expect(
+              DateTime.parse(jsonDecode(request.body)['scheduledAt'])
+                  .isAtSameMomentAs(destination),
+              isTrue,
+            );
+            throw http.ClientException('Respuesta perdida');
+          }
+          if (request.url.path == ApiEndpoints.meeting(original.id)) {
+            return json(current);
+          }
+          if (request.url.path == ApiEndpoints.scheduleMeetings) {
+            return json([current]);
+          }
+          return json({
+            'studentRefId': 'student',
+            'meetings': [
+              {
+                ...current,
+                if (attempts == 2)
+                  'scheduledAt': destination.toUtc().toIso8601String(),
+              },
+            ],
+          });
+        }),
+      );
+      ApiClientProvider.initialize(session);
+      await tester.binding.setSurfaceSize(const Size(360, 760));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: ValueListenableBuilder(
+              valueListenable: layout,
+              builder: (_, value, _) => MeetingActions(
+                key: ValueKey(value),
+                meeting: original,
+                repository: repository,
+                onChanged: () => reloads++,
+              ),
+            ),
+          ),
+        ),
+      );
+      Future<void> tapVisible(Finder finder) async {
+        await tester.scrollUntilVisible(
+          finder,
+          180,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(finder);
+        await tester.pumpAndSettle();
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(find.text('Acciones'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reprogramar cita'));
+      await tester.pumpAndSettle();
+      final save = find.widgetWithText(FilledButton, 'Guardar nuevo horario');
+      await tester.scrollUntilVisible(
+        save,
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.widget<FilledButton>(save).onPressed, isNull);
+      await tester.drag(find.byType(ListView), const Offset(0, 480));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ChoiceChip, '09:00'), findsNothing);
+      await tapVisible(find.widgetWithText(ChoiceChip, '09:30'));
+      await tapVisible(save);
+      expect(attempts, 1);
+      layout.value++;
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey(0), skipOffstage: false), findsNothing);
+      await tester.drag(find.byType(ListView), const Offset(0, 480));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ChoiceChip, '09:30'), findsNothing);
+      await tapVisible(find.widgetWithText(ChoiceChip, '10:00'));
+      await tapVisible(save);
+      expect(attempts, 2);
+      expect(reloads, 1);
+      expect(find.text('Cita reprogramada.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      session.dispose();
+      created = false;
+    },
+  );
 
   Future<void> showBooking(
     WidgetTester tester,

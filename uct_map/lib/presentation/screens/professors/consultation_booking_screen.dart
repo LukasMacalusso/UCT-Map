@@ -5,22 +5,38 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../domain/entities/app_permission.dart';
 import '../../../domain/entities/booking_interval.dart';
+import '../../../domain/entities/office_hour.dart';
 import '../../../domain/entities/professor.dart';
 import '../../../domain/entities/schedule_meeting.dart';
+import '../../../domain/entities/user_role.dart';
 import '../../../domain/repositories/schedule_repository.dart';
 import '../login/session_required_view.dart';
 
 class ConsultationBookingScreen extends StatefulWidget {
   const ConsultationBookingScreen({
     super.key,
-    required this.professor,
+    required Professor this.professor,
     required this.repository,
     required this.locations,
-  });
+  }) : meeting = null,
+       contactName = null,
+       locationName = null;
 
-  final Professor professor;
+  const ConsultationBookingScreen.reschedule({
+    super.key,
+    required ScheduleMeeting this.meeting,
+    required MeetingRescheduleRepository this.repository,
+    this.contactName,
+    this.locationName,
+  }) : professor = null,
+       locations = const {};
+
+  final Professor? professor;
   final ScheduleRepository repository;
   final Map<String, String> locations;
+  final ScheduleMeeting? meeting;
+  final String? contactName;
+  final String? locationName;
 
   @override
   State<ConsultationBookingScreen> createState() =>
@@ -30,17 +46,49 @@ class ConsultationBookingScreen extends StatefulWidget {
 class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
   final _session = ApiClientProvider.session;
   late final String? _token = _session.token;
+  late final int _revision = _session.revision;
+  late final bool _teacher = _session.currentUser?.role == UserRole.profesor;
+  bool get _sameSession =>
+      _session.isAuthenticated &&
+      _session.token == _token &&
+      _session.revision == _revision;
+  bool get _canOpen {
+    final user = _session.currentUser;
+    final meeting = widget.meeting;
+    if (!_sameSession || user == null) return false;
+    if (meeting == null) {
+      return AppPermission.bookConsultation.allows(user.role);
+    }
+    return _teacher
+        ? user.role == UserRole.profesor && user.id == meeting.teacherRefId
+        : user.role == UserRole.estudiante && user.id == meeting.studentRefId;
+  }
+
   late final DateTime _firstDate = DateUtils.dateOnly(DateTime.now());
-  late final DateTime _lastDate = DateTime(
+  late final DateTime _defaultLastDate = DateTime(
     _firstDate.year,
     _firstDate.month,
     _firstDate.day + 60,
   );
+  DateTime get _lastDate {
+    final meeting = widget.meeting;
+    final existing = meeting == null
+        ? null
+        : DateUtils.dateOnly(meeting.scheduledAt.toLocal());
+    return existing != null && existing.isAfter(_defaultLastDate)
+        ? existing
+        : _defaultLastDate;
+  }
+
   DateTime? _date;
   DateTime? _start;
   bool _sending = false;
   ({DateTime start, int duration, String? location})? _uncertainBooking;
-  int _durationMinutes = 30;
+  late int _durationMinutes = widget.meeting?.durationMinutes ?? 30;
+  late List<OfficeHour> _hours = widget.professor?.officeHours ?? const [];
+  bool _loadingHours = false;
+  bool _hoursFailed = false;
+  bool _stale = false;
   String? _error;
   String? _availabilityError;
   bool _loadingAvailability = true;
@@ -51,11 +99,16 @@ class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
   List<DateTime> _attentionSlots(DateTime date) {
     final now = DateTime.now();
     final slots =
-        widget.professor.officeHours
+        _hours
             .expand(
               (hour) => hour.slotsOn(date, durationMinutes: _durationMinutes),
             )
-            .where((start) => start.isAfter(now))
+            .where(
+              (start) =>
+                  start.isAfter(now) &&
+                  !(widget.meeting?.scheduledAt.isAtSameMomentAs(start) ??
+                      false),
+            )
             .toSet()
             .toList()
           ..sort();
@@ -77,6 +130,7 @@ class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
   }
 
   Future<void> _refreshAvailability(DateTime date, {String? notice}) async {
+    if (!_canOpen) return;
     final request = ++_availabilityRequest;
     final previous = _start;
     setState(() {
@@ -88,30 +142,37 @@ class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
       _error = notice;
     });
     try {
-      final busy = await widget.repository.getBusyIntervals(
-        teacherId: widget.professor.id,
-        date: date,
-      );
-      if (!mounted ||
-          request != _availabilityRequest ||
-          _session.token != _token) {
+      final meeting = widget.meeting;
+      final busy = meeting == null
+          ? await widget.repository.getBusyIntervals(
+              teacherId: widget.professor!.id,
+              date: date,
+            )
+          : await (widget.repository as MeetingRescheduleRepository)
+                .getRescheduleIntervals(meeting, date);
+      if (!mounted || request != _availabilityRequest || !_sameSession) {
         return;
       }
       setState(() {
         _busy = busy;
         _loadingAvailability = false;
         final slots = _slots(date);
-        _start = slots.contains(previous) ? previous : slots.firstOrNull;
+        _start = slots.contains(previous)
+            ? previous
+            : meeting == null
+            ? slots.firstOrNull
+            : null;
       });
-    } catch (_) {
-      if (!mounted ||
-          request != _availabilityRequest ||
-          _session.token != _token) {
+    } catch (error) {
+      if (!mounted || request != _availabilityRequest || !_sameSession) {
         return;
       }
       setState(() {
         _loadingAvailability = false;
-        _availabilityError = 'No se pudo comprobar qué horas están libres. Reintenta antes de reservar.';
+        _stale = error is StaleMeetingException;
+        _availabilityError = widget.meeting == null
+            ? 'No se pudo comprobar qué horas están libres. Reintenta antes de reservar.'
+            : 'No se pudo comprobar qué horas están libres. Reintenta antes de continuar.';
       });
     }
   }
@@ -125,6 +186,53 @@ class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
   @override
   void initState() {
     super.initState();
+    if (!_canOpen) return;
+    if (widget.meeting != null) {
+      _loadHours();
+    } else {
+      _selectInitialDate();
+    }
+  }
+
+  Future<void> _loadHours() async {
+    if (!_canOpen || _loadingHours) return;
+    final meeting = widget.meeting!;
+    setState(() {
+      _loadingHours = true;
+      _hoursFailed = false;
+    });
+    try {
+      final hours = await widget.repository.getOfficeHours(
+        meeting.teacherRefId,
+      );
+      if (!mounted || !_sameSession) return;
+      if (hours.any((hour) => hour.teacherRefId != meeting.teacherRefId)) {
+        throw const ForbiddenException();
+      }
+      setState(() {
+        _hours = hours;
+        _loadingHours = false;
+      });
+      _selectInitialDate();
+    } catch (_) {
+      if (!mounted || !_sameSession) return;
+      setState(() {
+        _loadingHours = false;
+        _hoursFailed = true;
+      });
+    }
+  }
+
+  void _selectInitialDate() {
+    final meeting = widget.meeting;
+    if (meeting != null) {
+      final existing = DateUtils.dateOnly(meeting.scheduledAt.toLocal());
+      if (!existing.isBefore(_firstDate) &&
+          _attentionSlots(existing).isNotEmpty) {
+        _refreshAvailability(existing);
+        return;
+      }
+    }
     for (var offset = 0; offset <= 60; offset++) {
       final date = DateTime(
         _firstDate.year,
@@ -210,7 +318,8 @@ class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
 
   Future<void> _checkBooking() async {
     final booking = _uncertainBooking;
-    if (booking == null || _session.token != _token) return;
+    if (booking == null || !_canOpen || _sending) return;
+    final original = widget.meeting;
     setState(() => _sending = true);
     final day = DateUtils.dateOnly(booking.start);
     try {
@@ -218,11 +327,15 @@ class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
         from: day,
         to: DateTime(day.year, day.month, day.day + 1),
       );
-      if (!mounted || _session.token != _token) return;
+      if (!mounted || !_sameSession) return;
       final found = meetings.any(
         (meeting) =>
             meeting.status != MeetingStatus.cancelled &&
-            meeting.teacherRefId == widget.professor.id &&
+            meeting.teacherRefId ==
+                (original?.teacherRefId ?? widget.professor!.id) &&
+            (original == null ||
+                (meeting.id == original.id &&
+                    meeting.studentRefId == original.studentRefId)) &&
             meeting.structureRefId == booking.location &&
             meeting.durationMinutes == booking.duration &&
             meeting.scheduledAt.isAtSameMomentAs(booking.start),
@@ -234,15 +347,19 @@ class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
       setState(() => _uncertainBooking = null);
       await _refreshAvailability(
         day,
-        notice: 'La cita aún no aparece en tu agenda. Verifica la hora disponible antes de volver a solicitarla.',
+        notice: original == null
+            ? 'La cita aún no aparece en tu agenda. Verifica la hora disponible antes de volver a solicitarla.'
+            : 'El cambio aún no aparece en tu agenda. Verifica la disponibilidad antes de volver a guardar.',
       );
     } catch (_) {
-      if (!mounted || _session.token != _token) return;
+      if (!mounted || !_sameSession) return;
       setState(() {
-        _error = 'No se pudo comprobar si se registró la cita. Consulta el estado antes de volver a enviarla.';
+        _error = original == null
+            ? 'No se pudo comprobar si se registró la cita. Consulta el estado antes de volver a enviarla.'
+            : 'No se pudo comprobar si cambió la cita. Consulta el estado antes de volver a guardar.';
       });
     } finally {
-      if (mounted && _session.token == _token) {
+      if (mounted && _sameSession) {
         setState(() => _sending = false);
       }
     }
@@ -251,15 +368,15 @@ class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
   Future<void> _submit() async {
     if (_sending ||
         _uncertainBooking != null ||
+        _stale ||
         _loadingAvailability ||
         _availabilityError != null ||
-        _session.token != _token ||
-        !_session.isAuthenticated ||
-        !AppPermission.bookConsultation.allows(_session.currentUser?.role)) {
+        !_canOpen) {
       return;
     }
     final start = _start;
-    final hours = widget.professor.officeHours
+    final meeting = widget.meeting;
+    final hours = _hours
         .where(
           (h) =>
               start != null &&
@@ -277,26 +394,41 @@ class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
       _sending = true;
       _error = null;
     });
+    final location = meeting == null
+        ? hours.first.structureRefId
+        : meeting.structureRefId;
     try {
-      await widget.repository.createMeeting(
-        teacherRefId: widget.professor.id,
-        structureRefId: hours.first.structureRefId ?? '',
-        scheduledAt: start,
-        durationMinutes: _durationMinutes,
-      );
-      if (!mounted || _session.token != _token) return;
+      if (meeting == null) {
+        await widget.repository.createMeeting(
+          teacherRefId: widget.professor!.id,
+          structureRefId: location ?? '',
+          scheduledAt: start,
+          durationMinutes: _durationMinutes,
+        );
+      } else {
+        await (widget.repository as MeetingRescheduleRepository)
+            .rescheduleMeeting(meeting, start);
+      }
+      if (!mounted || !_sameSession) return;
       setState(() => _sending = false);
       Navigator.pop(context, true);
     } catch (error) {
-      if (!mounted || _session.token != _token) return;
+      if (!mounted || !_sameSession) return;
       setState(() => _sending = false);
-      if (error is NetworkException) {
+      if (error is NetworkException ||
+          (meeting != null &&
+              (error is ServerException || error is FormatException))) {
         _uncertainBooking = (
           start: start,
           duration: _durationMinutes,
-          location: hours.first.structureRefId,
+          location: location,
         );
         await _checkBooking();
+      } else if (meeting != null &&
+          (error is StaleMeetingException ||
+              error is NotFoundException ||
+              error is ForbiddenException)) {
+        setState(() => _stale = true);
       } else if (error is ApiException && error.statusCode == 409) {
         _rejected.add(
           BookingInterval(
@@ -316,9 +448,11 @@ class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
 
   @override
   Widget build(BuildContext context) => SessionRequiredView(
-    permission: AppPermission.bookConsultation,
+    permission: widget.meeting != null && _teacher
+        ? AppPermission.teacherSchedule
+        : AppPermission.bookConsultation,
     builder: (context) {
-      if (_session.token != _token) {
+      if (!_canOpen) {
         return Scaffold(
           appBar: AppBar(title: const Text('Sesión cambiada')),
           body: const Center(
@@ -329,23 +463,71 @@ class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
       final theme = Theme.of(context);
       final date = _date;
       final start = _start;
-      final hours = widget.professor.officeHours.where(
+      final meeting = widget.meeting;
+      final hours = _hours.where(
         (h) =>
             start != null &&
             h.contains(start, durationMinutes: _durationMinutes),
       );
-      final locationId = hours.isEmpty ? null : hours.first.structureRefId;
-      final location = widget.locations[locationId] ?? 'Ubicación no informada';
+      final locationId = meeting == null
+          ? (hours.isEmpty ? null : hours.first.structureRefId)
+          : meeting.structureRefId;
+      final location = meeting == null
+          ? widget.locations[locationId] ?? 'Ubicación no informada'
+          : widget.locationName ??
+                (locationId == null
+                    ? 'Ubicación no informada'
+                    : 'Ubicación no disponible');
+      final name = widget.professor?.name ?? widget.contactName;
       final localizations = MaterialLocalizations.of(context);
+      final stateContent = _stale
+          ? <Widget>[
+              const Text(
+                'La cita cambió o ya no está disponible. Vuelve a la agenda para actualizarla.',
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Volver a la agenda'),
+              ),
+            ]
+          : _loadingHours
+          ? <Widget>[
+              const LinearProgressIndicator(
+                semanticsLabel: 'Cargando horario de atención',
+              ),
+            ]
+          : _hoursFailed
+          ? <Widget>[
+              const Text('No se pudo cargar el horario de atención.'),
+              TextButton.icon(
+                onPressed: _loadHours,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Reintentar'),
+              ),
+            ]
+          : null;
+
+      final appBar = AppBar(
+        title: Text(meeting == null ? 'Agendar consulta' : 'Reprogramar cita'),
+        backgroundColor: AppColors.uctBlue,
+        foregroundColor: Colors.white,
+      );
+      if (stateContent != null) {
+        return Scaffold(
+          backgroundColor: const Color(0xFFF3F5F8),
+          appBar: appBar,
+          body: ListView(
+            padding: const EdgeInsets.all(20),
+            children: stateContent,
+          ),
+        );
+      }
       return PopScope(
         canPop: !_sending,
         child: Scaffold(
           backgroundColor: const Color(0xFFF3F5F8),
-          appBar: AppBar(
-            title: const Text('Agendar consulta'),
-            backgroundColor: AppColors.uctBlue,
-            foregroundColor: Colors.white,
-          ),
+          appBar: appBar,
           body: Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
@@ -373,7 +555,9 @@ class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                'Elige cuándo consultar',
+                                meeting == null
+                                    ? 'Elige cuándo consultar'
+                                    : 'Elige otra fecha u hora',
                                 style: theme.textTheme.titleLarge?.copyWith(
                                   fontWeight: FontWeight.w700,
                                   color: Colors.white,
@@ -383,9 +567,11 @@ class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        const Text(
-                          'Selecciona la duración de tu consulta. La reserva se confirma con el servicio al enviar la solicitud.',
-                          style: TextStyle(
+                        Text(
+                          meeting == null
+                              ? 'Selecciona la duración de tu consulta. La reserva se confirma con el servicio al enviar la solicitud.'
+                              : 'Horario actual: ${_dateLabel(meeting.scheduledAt.toLocal())}, ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(meeting.scheduledAt.toLocal()), alwaysUse24HourFormat: true)}. Se conservan el lugar y la duración.',
+                          style: const TextStyle(
                             color: Color(0xFFE0EBF5),
                             height: 1.5,
                           ),
@@ -394,30 +580,32 @@ class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  DropdownButtonFormField<int>(
-                    key: const ValueKey('booking-duration'),
-                    initialValue: _durationMinutes,
-                    isExpanded: true,
-                    isDense: false,
-                    decoration: const InputDecoration(
-                      labelText: 'Duración de la consulta',
-                      prefixIcon: Icon(Icons.schedule),
+                  if (meeting == null) ...[
+                    DropdownButtonFormField<int>(
+                      key: const ValueKey('booking-duration'),
+                      initialValue: _durationMinutes,
+                      isExpanded: true,
+                      isDense: false,
+                      decoration: const InputDecoration(
+                        labelText: 'Duración de la consulta',
+                        prefixIcon: Icon(Icons.schedule),
+                      ),
+                      items: [15, 30, 45, 60]
+                          .map(
+                            (minutes) => DropdownMenuItem(
+                              value: minutes,
+                              child: Text('$minutes minutos'),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: _sending
+                          ? null
+                          : (value) {
+                              if (value != null) _changeDuration(value);
+                            },
                     ),
-                    items: [15, 30, 45, 60]
-                        .map(
-                          (minutes) => DropdownMenuItem(
-                            value: minutes,
-                            child: Text('$minutes minutos'),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: _sending
-                        ? null
-                        : (value) {
-                            if (value != null) _changeDuration(value);
-                          },
-                  ),
-                  const SizedBox(height: 20),
+                    const SizedBox(height: 20),
+                  ],
                   if (date == null)
                     const Text(
                       'No hay bloques de atención para reservar en los próximos 60 días.',
@@ -624,13 +812,14 @@ class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
                                 color: AppColors.fieldBorder,
                               ),
                             ),
-                            Text(
-                              widget.professor.name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 16,
+                            if (name != null && name.isNotEmpty)
+                              Text(
+                                name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                ),
                               ),
-                            ),
                             const SizedBox(height: 8),
                             Row(
                               children: [
@@ -697,9 +886,13 @@ class _ConsultationBookingScreenState extends State<ConsultationBookingScreen> {
                             ? (_sending
                                   ? 'Consultando…'
                                   : 'Comprobar solicitud')
-                            : (_sending
+                            : meeting == null
+                            ? (_sending
                                   ? 'Enviando solicitud…'
-                                  : 'Solicitar cita'),
+                                  : 'Solicitar cita')
+                            : (_sending
+                                  ? 'Guardando…'
+                                  : 'Guardar nuevo horario'),
                       ),
                     ),
                   ),

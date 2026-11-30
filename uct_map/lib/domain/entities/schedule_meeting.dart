@@ -54,6 +54,8 @@ class ScheduleMeeting {
   bool get isActive =>
       status == MeetingStatus.pending || status == MeetingStatus.confirmed;
 
+  bool canReschedule(DateTime now) => isActive && scheduledAt.isAfter(now);
+
   List<MeetingStatus> allowedTransitions({
     required bool isTeacher,
     required bool isStudent,

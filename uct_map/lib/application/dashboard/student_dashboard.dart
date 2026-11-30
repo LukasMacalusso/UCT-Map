@@ -51,6 +51,7 @@ List<ScheduleMeeting> _upcomingMeetings(
 class DashboardDay {
   DashboardDay({
     required this.next,
+    required this.upcoming,
     required this.otherToday,
     required this.hours,
     required this.names,
@@ -59,6 +60,7 @@ class DashboardDay {
     required this.labelsIncomplete,
   });
   final ScheduleMeeting? next;
+  final List<ScheduleMeeting> upcoming;
   final List<ScheduleMeeting> otherToday;
   final List<OfficeHour> hours;
   final Map<String, String> names;
@@ -149,6 +151,7 @@ Future<DashboardDay> loadDashboardDay({
   }
   return DashboardDay(
     next: next,
+    upcoming: upcoming,
     otherToday: otherToday,
     hours: hours,
     names: names,

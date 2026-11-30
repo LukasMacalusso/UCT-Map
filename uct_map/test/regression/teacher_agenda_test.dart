@@ -435,6 +435,67 @@ void main() {
     await remove(tester);
   });
 
+  testWidgets('formulario estrecho conserva borrador y bloquea doble envío', (
+    tester,
+  ) async {
+    final response = Completer<http.Response>();
+    var writes = 0;
+    var loads = 0;
+    await useClient((request) async {
+      if (request.method == 'POST') {
+        expect(request.url.path, ApiEndpoints.officeHours);
+        writes++;
+        return response.future;
+      }
+      if (request.url.path == FixtureRoutes.officeHours) loads++;
+      return jsonResponse([]);
+    });
+    await tester.binding.setSurfaceSize(const Size(320, 720));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(2)),
+          child: child!,
+        ),
+        home: const TeacherScheduleScreen(),
+      ),
+    );
+    final add = find.text('Agregar horario');
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(add, 150);
+    await tester.ensureVisible(add);
+    await tester.pumpAndSettle();
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButton<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lunes').last);
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.first, '09:00');
+    await tester.enterText(fields.last, '10:00');
+    final save = find.widgetWithText(FilledButton, 'Guardar');
+    final position = tester.getCenter(save);
+    await tester.tapAt(position);
+    await tester.pump();
+    await tester.tapAt(position);
+    expect(writes, 1);
+    expect(find.text('Guardando…'), findsOneWidget);
+    response.complete(jsonResponse({'message': 'overlap'}, 409));
+    await tester.pumpAndSettle();
+
+    expect(loads, 2);
+    expect(tester.widget<TextField>(fields.first).controller?.text, '09:00');
+    expect(tester.widget<TextField>(fields.last).controller?.text, '10:00');
+    expect(find.textContaining('se solapa'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancelar'));
+    await tester.pumpAndSettle();
+    await remove(tester);
+  });
+
   testWidgets(
     'fallo de metadatos mantiene horarios, referencias y aviso explícito',
     (tester) async {

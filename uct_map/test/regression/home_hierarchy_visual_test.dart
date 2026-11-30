@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:uct_map/core/network/api_client_provider.dart';
@@ -18,18 +19,23 @@ import 'session_fixture.dart' as roles;
 class _Schedule implements ScheduleRepository {
   _Schedule(this.status);
   final MeetingStatus status;
+  final now = DateTime.now();
+  bool addMeeting = false;
+  int shiftMinutes = 0;
   @override
   Future<List<ScheduleMeeting>> getMyMeetings({
     DateTime? from,
     DateTime? to,
   }) async => [
-    for (final minutes in [10, 60])
+    for (final minutes in [10, 60, if (addMeeting) 120])
       ScheduleMeeting(
         id: 'meeting-$minutes',
         teacherRefId: 'user',
         studentRefId: 'student',
         structureRefId: 'office',
-        scheduledAt: DateTime.now().add(Duration(minutes: minutes)),
+        scheduledAt: now.add(
+          Duration(minutes: minutes + (minutes == 10 ? shiftMinutes : 0)),
+        ),
         status: status,
       ),
   ];
@@ -52,6 +58,57 @@ void main() {
   setUpAll(() async {
     await loadUiFonts();
   });
+  testWidgets(
+    'Inicio docente conserva revisiones y avisa al llegar otra cita',
+    (tester) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      await tester.binding.setSurfaceSize(const Size(390, 1100));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final session = await roles.signIn('Teacher');
+      ApiClientProvider.initialize(
+        session,
+        innerClient: MockClient((_) async => http.Response('[]', 200)),
+      );
+      final schedule = _Schedule(MeetingStatus.pending);
+      final app = MaterialApp(home: TeacherHomeScreen(repository: schedule));
+      await tester.pumpWidget(app);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Hay 2 citas por revisar en tu agenda.'),
+        findsOneWidget,
+      );
+      final review = find.text('Marcar como revisadas');
+      await tester.ensureVisible(review);
+      await tester.tap(review);
+      await tester.pumpAndSettle();
+      expect(find.text('Citas por revisar'), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(app);
+      await tester.pumpAndSettle();
+      expect(find.text('Citas por revisar'), findsNothing);
+      schedule.addMeeting = true;
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Hay una cita por revisar en tu agenda.'),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(review);
+      await tester.tap(review);
+      await tester.pumpAndSettle();
+      schedule.shiftMinutes = 5;
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Hay una cita por revisar en tu agenda.'),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox());
+      ApiClientProvider.reset();
+      session.dispose();
+    },
+  );
   for (final (status, scale) in [
     (MeetingStatus.pending, 1.0),
     (MeetingStatus.pending, 2.0),
