@@ -6,8 +6,7 @@ import { Tag } from '../../components/ui/Tag';
 import { Select } from '../../components/ui/Select';
 import { Button } from '../../components/ui/Button';
 import { IconText } from '../../components/ui/IconText';
-import { ModalOverlay } from '../../components/layout/ModalOverlay';
-import { TimedActionCard } from '../../components/ui/TimedActionCard';
+import { useUiState } from '../../states/uiState';
 import MailIcon from '../../assets/svg/icons/icon_mail.svg?react';
 
 export interface UserManagementCardProps {
@@ -23,10 +22,6 @@ export interface UserManagementCardProps {
   onToggleSuspension?: (userId: string, isSuspended: boolean) => void;
 }
 
-type PendingAction =
-  | { kind: 'role'; newRole: Role }
-  | { kind: 'suspension'; suspend: boolean };
-
 export const UserManagementCard = ({
   id,
   name,
@@ -39,8 +34,8 @@ export const UserManagementCard = ({
   onRoleChange,
   onToggleSuspension,
 }: UserManagementCardProps) => {
-  const [pending, setPending] = useState<PendingAction | null>(null);
   const [selectNonce, setSelectNonce] = useState(0);
+  const showAlert = useUiState((state) => state.showAlert);
 
   const roleOptions = [
     { value: Role.Student, label: 'Estudiante' },
@@ -53,57 +48,54 @@ export const UserManagementCard = ({
   const requestRoleChange = (value: string) => {
     const newRole = value as Role;
     if (newRole === role) return;
-    setPending({ kind: 'role', newRole });
+    showAlert({
+      title: 'Cambiar rol',
+      description: `Vas a cambiar el rol de ${name} de ${ROLE_STYLES[role].label} a ${ROLE_STYLES[newRole].label}. Esta acción se aplicará de inmediato.`,
+      initialDurationMs: 2000,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => setSelectNonce((n) => n + 1),
+        },
+        {
+          label: 'Sí, cambiar rol',
+          color: 'blue' as PageColor,
+          onClick: () => onRoleChange?.(id, newRole),
+        },
+      ],
+    });
   };
 
   const requestToggleSuspension = () => {
     if (!canToggleSuspension) return;
-    setPending({ kind: 'suspension', suspend: !isSuspended });
+    const suspend = !isSuspended;
+    showAlert({
+      title: suspend ? 'Suspender cuenta' : 'Reactivar cuenta',
+      description: suspend
+        ? `${name} no podrá iniciar sesión hasta que un administrador reactive la cuenta.`
+        : `${name} podrá volver a iniciar sesión en la plataforma.`,
+      initialDurationMs: suspend ? 3000 : 2000,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => setSelectNonce((n) => n + 1),
+        },
+        {
+          label: suspend ? 'Sí, suspender' : 'Sí, reactivar',
+          color: (suspend ? 'red' : 'green') as PageColor,
+          onClick: () => onToggleSuspension?.(id, suspend),
+        },
+      ],
+    });
   };
-
-  const handleCancel = () => {
-    setPending(null);
-    setSelectNonce((n) => n + 1);
-  };
-
-  const handleConfirm = () => {
-    if (!pending) return;
-    if (pending.kind === 'role') onRoleChange?.(id, pending.newRole);
-    else onToggleSuspension?.(id, pending.suspend);
-    setPending(null);
-  };
-
-  const confirm = !pending
-    ? null
-    : pending.kind === 'role'
-      ? {
-          title: 'Cambiar rol',
-          description: `Vas a cambiar el rol de ${name} de ${ROLE_STYLES[role].label} a ${ROLE_STYLES[pending.newRole].label}. Esta acción se aplicará de inmediato.`,
-          confirmLabel: 'Sí, cambiar rol',
-          confirmColor: 'blue' as PageColor,
-          duration: 2000,
-        }
-      : pending.suspend
-        ? {
-            title: 'Suspender cuenta',
-            description: `${name} no podrá iniciar sesión hasta que un administrador reactive la cuenta.`,
-            confirmLabel: 'Sí, suspender',
-            confirmColor: 'red' as PageColor,
-            duration: 3000,
-          }
-        : {
-            title: 'Reactivar cuenta',
-            description: `${name} podrá volver a iniciar sesión en la plataforma.`,
-            confirmLabel: 'Sí, reactivar',
-            confirmColor: 'green' as PageColor,
-            duration: 2000,
-          };
 
   const suspendedDim = isSuspended ? 'opacity-75 grayscale-[50%]' : '';
 
   return (
     <>
-      <div className="flex flex-col md:flex-row items-center gap-6 bg-white p-4 rounded-3xl shadow-sm transition-all">
+      <div className="flex flex-col md:flex-row items-center gap-6 bg-white p-4 rounded-xl shadow-sm transition-all">
 
         {/* Avatar Custom Component */}
         <Avatar src={avatarSrc || null} alt={`Avatar de ${name}`} className={`w-16 h-16 ${suspendedDim}`} />
@@ -169,20 +161,6 @@ export const UserManagementCard = ({
         </div>
 
       </div>
-
-      <ModalOverlay isOpen={!!pending} onClose={handleCancel}>
-        {pending && confirm && (
-          <TimedActionCard
-            title={confirm.title}
-            description={confirm.description}
-            initialDurationMs={confirm.duration}
-            options={[
-              { label: 'Cancelar', color: 'gray', onClick: handleCancel },
-              { label: confirm.confirmLabel, color: confirm.confirmColor, onClick: handleConfirm },
-            ]}
-          />
-        )}
-      </ModalOverlay>
     </>
   );
 };

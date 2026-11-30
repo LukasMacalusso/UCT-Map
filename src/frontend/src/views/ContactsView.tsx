@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Select } from '../components/ui/Select';
+import { Button } from '../components/ui/Button';
 import { SearchInput } from '../components/ui/SearchInput';
+import { CloseButton } from '../components/ui/ExitButton';
+import { Panel } from '../components/layout/Panel';
 import { EmptyState } from '../components/ui/EmptyState';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { Pagination } from '../components/ui/Pagination';
@@ -61,6 +64,7 @@ export const ContactsView = () => {
   const [structureId, setStructureId] = useState('');
   const [dayFilter, setDayFilter] = useState('');
   const [availabilityFilter, setAvailabilityFilter] = useState('todos');
+  const [isFiltersPanelOpen, setIsFiltersPanelOpen] = useState(false);
   const [page, setPage] = useState(1);
 
   const [selectedTeacher, setSelectedTeacher] = useState<UserIdentity | null>(null);
@@ -214,8 +218,8 @@ export const ContactsView = () => {
     const blocks = officeHoursByTeacher.get(teacherId) ?? [];
     for (const block of blocks) {
       if (block.structureRefId && structureNames.has(block.structureRefId)) {
-        const campusId = structureCampusMap.get(block.structureRefId);
-        const campusName = campusId ? campusNames.get(campusId) : undefined;
+        const cId = structureCampusMap.get(block.structureRefId);
+        const campusName = cId ? campusNames.get(cId) : undefined;
         return {
           campus: campusName,
           office: structureNames.get(block.structureRefId)!,
@@ -259,6 +263,20 @@ export const ContactsView = () => {
     setAvailabilityFilter(value);
     setPage(1);
   };
+
+  const handleClearFilters = () => {
+    setCampusId('');
+    setStructureId('');
+    setDayFilter('');
+    setAvailabilityFilter('todos');
+    setPage(1);
+  };
+
+  const hasActiveFilters =
+    Boolean(campusId) ||
+    Boolean(structureId) ||
+    Boolean(dayFilter) ||
+    availabilityFilter !== 'todos';
 
   const handleOpenProfile = (teacher: UserIdentity) => {
     createMeeting.reset();
@@ -311,65 +329,37 @@ export const ContactsView = () => {
   const isLoading = isLoadingUsers || isLoadingOfficeHours;
 
   return (
-    <div className="p-6 min-h-screen bg-transparent flex flex-col gap-6">
-      <div className="py-2 px-4 flex flex-col gap-4">
-        <div className="flex flex-wrap items-end justify-end gap-4">
-          <div className="w-80">
-            <SearchInput
-              label="Búsqueda"
-              placeholder="Buscar profesor por nombre o correo..."
-              value={searchQuery}
-              onChange={handleSearchChange}
-              icon={<SearchIcon className="w-5 h-5 text-gray-500" />}
-              options={searchSuggestions}
-            />
-          </div>
-
-          <div className="w-72">
-            <Select
-              label="Campus"
-              options={campusOptions}
-              value={campusId}
-              onChange={handleCampusChange}
-              icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
-            />
-          </div>
-
-          <div className="w-72">
-            <Select
-              label="Edificio"
-              options={structureOptions}
-              value={structureId}
-              onChange={handleStructureChange}
-              icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
-            />
-          </div>
+    <div className="min-h-screen bg-transparent flex flex-col relative overflow-x-hidden">
+      {/* Top header bar */}
+      <div className="w-full bg-transparent px-6 pt-6 pb-2 flex flex-wrap items-end justify-end gap-4">
+        <div className="w-full sm:w-80">
+          <SearchInput
+            label="Búsqueda"
+            placeholder="Buscar profesor por nombre o correo..."
+            value={searchQuery}
+            onChange={handleSearchChange}
+            icon={<SearchIcon className="w-5 h-5 text-gray-500" />}
+            options={searchSuggestions}
+          />
         </div>
 
-        <div className="flex flex-wrap items-end justify-end gap-4 pt-2">
-          <div className="w-60">
-            <Select
-              label="Día de atención"
-              options={DAY_FILTER_OPTIONS}
-              value={dayFilter}
-              onChange={handleDayChange}
-              icon={<CalendarIcon className="w-5 h-5 text-gray-700" />}
-            />
-          </div>
-
-          <div className="w-72">
-            <Select
-              label="Disponibilidad"
-              options={AVAILABILITY_OPTIONS}
-              value={availabilityFilter}
-              onChange={handleAvailabilityChange}
-              icon={<FilterIcon className="w-5 h-5 text-gray-700" />}
-            />
-          </div>
-        </div>
+        <Button
+          type="button"
+          variant="solid"
+          color={isFiltersPanelOpen ? 'blue' : 'white'}
+          size="md"
+          onClick={() => setIsFiltersPanelOpen((prev) => !prev)}
+          title={isFiltersPanelOpen ? 'Cerrar filtros' : 'Abrir filtros'}
+          className={`!w-auto px-6 h-[50px] flex items-center justify-center gap-2 whitespace-nowrap ${
+            isFiltersPanelOpen ? '' : '!text-page-blue'
+          }`}
+        >
+          <FilterIcon className="w-5 h-5" /> FILTRAR
+        </Button>
       </div>
 
-      <div className="flex-1 flex items-start gap-6">
+      {/* Main Content Area */}
+      <div className="p-6 flex-1 flex items-start gap-6 relative">
         {isLoading ? (
           <div className="flex-1 flex items-center justify-center p-12">
             <LoadingSpinner size="lg" text="Cargando directorio de profesores..." />
@@ -415,6 +405,86 @@ export const ContactsView = () => {
             />
           </>
         )}
+
+        {/* Right Slide-in Filters Panel (Map-style) */}
+        <div
+          className={`fixed top-28 right-6 z-40 w-[calc(100%-2rem)] sm:w-[24rem] lg:w-[28.25rem] max-w-[28.25rem] transition-transform duration-500 ${
+            isFiltersPanelOpen ? 'translate-x-0' : 'translate-x-[150%]'
+          }`}
+        >
+          <Panel
+            withUctBorder={false}
+            size="lg"
+            outerClassName="w-full shadow-2xl"
+            innerClassName="p-5 flex flex-col gap-4"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between gap-2 flex-shrink-0">
+              <div className="flex items-center gap-3">
+                <FilterIcon className="w-7 h-7 shrink-0 text-page-blue" />
+                <h2 className="text-xl font-bold text-gray-800 leading-tight uppercase tracking-tight">
+                  Filtros
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={handleClearFilters}
+                    className="text-xs font-bold text-page-blue hover:underline cursor-pointer"
+                  >
+                    Limpiar
+                  </button>
+                )}
+                <CloseButton
+                  variant="ghost"
+                  size="lg"
+                  onClick={() => setIsFiltersPanelOpen(false)}
+                />
+              </div>
+            </div>
+
+            {/* Filter Selects */}
+            <div className="flex flex-col gap-4">
+              <Select
+                label="Campus"
+                labelColor="text-gray-700"
+                options={campusOptions}
+                value={campusId}
+                onChange={handleCampusChange}
+                icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
+              />
+
+              <Select
+                label="Edificio"
+                labelColor="text-gray-700"
+                options={structureOptions}
+                value={structureId}
+                onChange={handleStructureChange}
+                icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
+              />
+
+              <Select
+                label="Día de atención"
+                labelColor="text-gray-700"
+                options={DAY_FILTER_OPTIONS}
+                value={dayFilter}
+                onChange={handleDayChange}
+                icon={<CalendarIcon className="w-5 h-5 text-gray-700" />}
+              />
+
+              <Select
+                label="Disponibilidad"
+                labelColor="text-gray-700"
+                options={AVAILABILITY_OPTIONS}
+                value={availabilityFilter}
+                onChange={handleAvailabilityChange}
+                icon={<FilterIcon className="w-5 h-5 text-gray-700" />}
+              />
+            </div>
+          </Panel>
+        </div>
       </div>
 
       <ModalOverlay isOpen={!!selectedTeacher} onClose={handleCloseProfile}>
@@ -445,5 +515,3 @@ export const ContactsView = () => {
     </div>
   );
 };
-
-

@@ -86,7 +86,7 @@ export const SearchInput = ({
           `}
         >
           <div className="overflow-hidden">
-            <div className="bg-white border border-gray-200 rounded-[18px] shadow-[0_10px_25px_rgba(0,0,0,0.1)] p-2 max-h-60 overflow-y-auto">
+            <div className="bg-white border border-gray-200 rounded-xl shadow-[0_10px_25px_rgba(0,0,0,0.1)] p-2 max-h-60 overflow-y-auto">
               {options.map((opt, index) => {
                 const isMatch = !value || opt.label.toLowerCase().includes(lowerValue) || opt.value.toLowerCase().includes(lowerValue);
 

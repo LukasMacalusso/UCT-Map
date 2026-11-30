@@ -137,7 +137,7 @@ export const ContactProfilePanel = ({
         {/* Photo */}
         <PhotoFrame
           src={photoUrl}
-          className="w-48 h-48 lg:w-52 lg:h-52 rounded-2xl shadow-md flex-shrink-0"
+          className="w-48 h-48 lg:w-52 lg:h-52 rounded-xl shadow-md flex-shrink-0"
         />
 
         {/* Details */}

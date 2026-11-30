@@ -3,6 +3,9 @@ import { screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { EditorMapSubView } from './EditorMapSubView';
+import { ModalOverlay } from '../../components/layout/ModalOverlay';
+import { TimedActionCard } from '../../components/ui/TimedActionCard';
+import { useUiState } from '../../states/uiState';
 import { renderWithQueryClient } from '../../test/renderWithQueryClient';
 import type { MapMarkerItem } from '../../interfaces/MapMarkerItem';
 
@@ -146,10 +149,29 @@ const LocationProbe = () => {
   return <div data-testid="location">{`${location.pathname}${location.search}`}</div>;
 };
 
+const GlobalAlertOutlet = () => {
+  const globalAlert = useUiState((state) => state.globalAlert);
+  const closeAlert = useUiState((state) => state.closeAlert);
+  return (
+    <ModalOverlay isOpen={!!globalAlert} onClose={closeAlert}>
+      {globalAlert && (
+        <TimedActionCard
+          key={globalAlert.id}
+          title={globalAlert.title}
+          description={globalAlert.description}
+          initialDurationMs={globalAlert.initialDurationMs}
+          options={globalAlert.options}
+        />
+      )}
+    </ModalOverlay>
+  );
+};
+
 const renderView = () =>
   renderWithQueryClient(
     <MemoryRouter>
       <EditorMapSubView />
+      <GlobalAlertOutlet />
       <LocationProbe />
     </MemoryRouter>,
   );
@@ -157,6 +179,7 @@ const renderView = () =>
 describe('EditorMapSubView', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useUiState.setState({ activePanel: 'none', editorToast: null, globalAlert: null });
   });
 
   it('creates a building from a map click', () => {
@@ -253,7 +276,6 @@ describe('EditorMapSubView', () => {
     fireEvent.click(screen.getByText('Sí, eliminar'));
     expect(mocks.deleteBuilding).toHaveBeenCalledWith('b1', expect.any(Object));
 
-    fireEvent.click(screen.getByRole('button', { name: /cancelar/i }));
     fireEvent.click(screen.getByText('mock-structure-click'));
     fireEvent.click(screen.getByTitle('Eliminar marcador'));
 

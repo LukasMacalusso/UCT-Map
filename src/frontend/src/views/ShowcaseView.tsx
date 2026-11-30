@@ -35,6 +35,7 @@ import { SearchInput } from '../components/ui/SearchInput';
 import { NumberSelect } from '../components/ui/NumberSelect';
 import type { FilterSection } from '../interfaces/FilterSection';
 import { Role } from '../constants/role';
+import { useUiState } from '../states/uiState';
 
 import BuildingIcon from '../assets/svg/icons/icon_building.svg?react';
 import MapPinIcon from '../assets/svg/icons/icon_map_pin.svg?react';
@@ -47,6 +48,7 @@ import PhoneAltIcon from '../assets/svg/icons/icon_phone_alt.svg?react';
 import MailAltIcon from '../assets/svg/icons/icon_mail_alt.svg?react';
 
 export const ShowcaseView = () => {
+  const showAlert = useUiState((state) => state.showAlert);
   const [searchInputValue, setSearchInputValue] = useState('');
   const [filters, setFilters] = useState<FilterSection[]>([
     {
@@ -170,8 +172,26 @@ export const ShowcaseView = () => {
           description="Debes esperar 5 segundos antes de poder confirmar o cancelar esta acción. Lee detenidamente."
           initialDurationMs={5000}
           options={[
-            { label: 'Confirmar', color: 'red', onClick: () => alert('Confirmado!') },
-            { label: 'Cancelar', color: 'gray', onClick: () => alert('Cancelado!') }
+            {
+              label: 'Confirmar',
+              color: 'red',
+              onClick: () =>
+                showAlert({
+                  title: 'Confirmado!',
+                  description: 'La acción crítica ha sido confirmada.',
+                  color: 'blue',
+                }),
+            },
+            {
+              label: 'Cancelar',
+              color: 'gray',
+              onClick: () =>
+                showAlert({
+                  title: 'Cancelado!',
+                  description: 'La acción crítica fue cancelada.',
+                  color: 'gray',
+                }),
+            }
           ]}
         />
       </div>
@@ -356,7 +376,6 @@ export const ShowcaseView = () => {
         ]}
         schedule="08:00 - 22:00 hrs"
         floors="2 PISOS"
-        services={["Punto de Reciclaje"]}
         rooms={[
           { name: "SALA 11-101", floor: 1, code: "11-101", capacity: 60 },
           { name: "SALA 11-102", floor: 1, code: "11-102", capacity: 45 },

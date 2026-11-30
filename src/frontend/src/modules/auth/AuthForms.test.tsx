@@ -5,6 +5,7 @@ import { LoginForm } from './LoginForm';
 import { RegisterForm } from './RegisterForm';
 import { renderWithQueryClient } from '../../test/renderWithQueryClient';
 import { useAuthState } from '../../states/authState';
+import { useUiState } from '../../states/uiState';
 
 const { mutateAsyncLoginMock, mutateAsyncRegisterMock } = vi.hoisted(() => ({
   mutateAsyncLoginMock: vi.fn(),
@@ -32,16 +33,28 @@ vi.mock('../../hooks/useRegister', () => ({
 describe('AuthForms', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    useAuthState.setState({ token: null, user: null, role: null });
+    useAuthState.setState({ token: null, user: null, isAuthenticated: false });
+    useUiState.setState({ activePanel: 'none', editorToast: null, globalAlert: null });
   });
 
   describe('LoginForm', () => {
-    it('renders form and submits credentials successfully', async () => {
+    it('renders form and submits credentials successfully using user real name', async () => {
       const onSwitchToRegister = vi.fn();
       mutateAsyncLoginMock.mockResolvedValueOnce({
-        token: 'header.' + btoa(JSON.stringify({ sub: 'u1', email: 'test@uct.cl', role: 'Student' })) + '.sig',
+        token:
+          'header.' +
+          btoa(
+            JSON.stringify({
+              sub: 'u1',
+              email: 'test@uct.cl',
+              name: 'Juan Pérez',
+              role: 'Student',
+            }),
+          ) +
+          '.sig',
         userId: 'u1',
         email: 'test@uct.cl',
+        name: 'Juan Pérez',
       });
 
       renderWithQueryClient(
@@ -66,6 +79,10 @@ describe('AuthForms', () => {
         password: 'password123',
       });
 
+      await vi.waitFor(() => {
+        expect(useAuthState.getState().user?.name).toBe('Juan Pérez');
+      });
+
       const registerLink = screen.getByRole('button', { name: 'Regístrate' });
       fireEvent.click(registerLink);
       expect(onSwitchToRegister).toHaveBeenCalled();
@@ -73,9 +90,8 @@ describe('AuthForms', () => {
   });
 
   describe('RegisterForm', () => {
-    it('renders form and submits registration successfully', async () => {
+    it('renders form and submits registration successfully for @uct.cl and @alu.uct.cl', async () => {
       const onSwitchToLogin = vi.fn();
-      vi.spyOn(window, 'alert').mockImplementation(() => {});
       mutateAsyncRegisterMock.mockResolvedValueOnce({ id: 'u1' });
 
       renderWithQueryClient(
@@ -91,7 +107,9 @@ describe('AuthForms', () => {
       const passwordInputs = screen.getAllByPlaceholderText('••••••••');
 
       fireEvent.change(nameInput, { target: { value: 'Juan' } });
-      fireEvent.change(emailInput, { target: { value: 'juan@uct.cl' } });
+      fireEvent.change(emailInput, { target: { value: 'juan@alu.uct.cl' } });
+      expect(screen.getByText('Correo institucional UCT válido')).toBeInTheDocument();
+
       fireEvent.change(passwordInputs[0], { target: { value: 'Password123!' } });
       fireEvent.change(passwordInputs[1], { target: { value: 'Password123!' } });
 
@@ -100,7 +118,7 @@ describe('AuthForms', () => {
 
       expect(mutateAsyncRegisterMock).toHaveBeenCalledWith({
         name: 'Juan',
-        email: 'juan@uct.cl',
+        email: 'juan@alu.uct.cl',
         password: 'Password123!',
       });
 
@@ -109,8 +127,38 @@ describe('AuthForms', () => {
       expect(onSwitchToLogin).toHaveBeenCalled();
     });
 
-    it('alerts when passwords do not match', () => {
-      const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    it('shows visual feedback error and blocks registration for non-institutional email', () => {
+      renderWithQueryClient(
+        <MemoryRouter>
+          <RegisterForm onSwitchToLogin={vi.fn()} />
+        </MemoryRouter>,
+      );
+
+      const nameInput = screen.getByPlaceholderText('Ej. Juan Pérez');
+      const emailInput = screen.getByPlaceholderText('usuario@uct.cl');
+      const passwordInputs = screen.getAllByPlaceholderText('••••••••');
+
+      fireEvent.change(nameInput, { target: { value: 'Juan' } });
+      fireEvent.change(emailInput, { target: { value: 'juan@gmail.com' } });
+      fireEvent.blur(emailInput);
+
+      expect(
+        screen.getByText('Solo se permiten correos institucionales (@uct.cl o @alu.uct.cl)'),
+      ).toBeInTheDocument();
+
+      fireEvent.change(passwordInputs[0], { target: { value: 'Password123!' } });
+      fireEvent.change(passwordInputs[1], { target: { value: 'Password123!' } });
+
+      const submitButton = screen.getByRole('button', { name: 'Registrarse' });
+      fireEvent.click(submitButton);
+
+      expect(useUiState.getState().globalAlert?.description).toBe(
+        'Debes utilizar un correo institucional terminado en @uct.cl o @alu.uct.cl.',
+      );
+      expect(mutateAsyncRegisterMock).not.toHaveBeenCalled();
+    });
+
+    it('shows global alert when passwords do not match', () => {
       renderWithQueryClient(
         <MemoryRouter>
           <RegisterForm onSwitchToLogin={vi.fn()} />
@@ -124,7 +172,27 @@ describe('AuthForms', () => {
       const submitButton = screen.getByRole('button', { name: 'Registrarse' });
       fireEvent.click(submitButton);
 
-      expect(alertSpy).toHaveBeenCalledWith('Las contraseñas no coinciden');
+      expect(useUiState.getState().globalAlert?.title).toBe('Contraseñas no coinciden');
+      expect(mutateAsyncRegisterMock).not.toHaveBeenCalled();
+    });
+
+    it('shows global alert when password does not meet security rules', () => {
+      renderWithQueryClient(
+        <MemoryRouter>
+          <RegisterForm onSwitchToLogin={vi.fn()} />
+        </MemoryRouter>,
+      );
+
+      const emailInput = screen.getByPlaceholderText('usuario@uct.cl');
+      const passwordInputs = screen.getAllByPlaceholderText('••••••••');
+      fireEvent.change(emailInput, { target: { value: 'juan@uct.cl' } });
+      fireEvent.change(passwordInputs[0], { target: { value: 'short' } });
+      fireEvent.change(passwordInputs[1], { target: { value: 'short' } });
+
+      const submitButton = screen.getByRole('button', { name: 'Registrarse' });
+      fireEvent.click(submitButton);
+
+      expect(useUiState.getState().globalAlert?.title).toBe('Contraseña insegura');
       expect(mutateAsyncRegisterMock).not.toHaveBeenCalled();
     });
   });

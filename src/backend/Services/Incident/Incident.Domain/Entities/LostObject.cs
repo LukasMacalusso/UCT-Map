@@ -1,9 +1,6 @@
 using System;
-using MongoDB.Bson;
-using MongoDB.Bson.Serialization.Attributes;
 
 namespace Incident.Domain.Entities;
-
 
 
 public class LostObject
@@ -22,5 +19,5 @@ public class LostObject
 
     public required DateTime ReportedAt { get; init; }
 
-    public string? PhotoUrl { get; init; }
+    public IReadOnlyList<StoredPhoto>? Photos { get; init; }
 }

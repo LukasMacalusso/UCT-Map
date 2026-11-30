@@ -14,7 +14,7 @@ export const MapFiltersPanel = ({ title, sections, onToggleItem, className = '' 
     <Panel
       color="white"
       withUctBorder={false}
-      outerClassName={`shadow-lg rounded-2xl w-[320px] ${className}`}
+      outerClassName={`shadow-lg rounded-xl w-[320px] ${className}`}
       innerClassName="p-5 flex flex-col max-h-[60vh]"
     >
       {/* HEADER */}

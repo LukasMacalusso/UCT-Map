@@ -5,7 +5,6 @@ import { EditorMapCanvas } from './EditorMapCanvas';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { ModalOverlay } from '../../components/layout/ModalOverlay';
-import { TimedActionCard } from '../../components/ui/TimedActionCard';
 import { useUiState } from '../../states/uiState';
 import {
   useCampuses,
@@ -25,6 +24,8 @@ import CubeIcon from '../../assets/svg/icons/icon_category_cube.svg?react';
 export const EditorMapSubView = () => {
   const navigate = useNavigate();
   const notifyEditor = useUiState((state) => state.notifyEditor);
+  const showAlert = useUiState((state) => state.showAlert);
+  const closeAlert = useUiState((state) => state.closeAlert);
 
   // Active Tool & Selected Marker
   const [activeTool, setActiveTool] = useState<EditorMapTool>('none');
@@ -40,9 +41,6 @@ export const EditorMapSubView = () => {
   const [newCategoryId, setNewCategoryId] = useState('');
   const [createCampusId, setCreateCampusId] = useState('');
 
-  // Deletion modal state
-  const [deletingMarker, setDeletingMarker] = useState<MapMarkerItem | null>(null);
-
   // Queries & Mutations
   const { data: campuses } = useCampuses();
   const { data: categories } = useCategories();
@@ -56,19 +54,68 @@ export const EditorMapSubView = () => {
 
   const effectiveCampusId = activeCampusId || campuses?.[0]?.id || '';
 
+  // Confirm delete
+  const handleConfirmDelete = useCallback(
+    (targetMarker: MapMarkerItem) => {
+      if (targetMarker.type === 'building') {
+        deleteBuilding.mutate(targetMarker.id, {
+          onSuccess: () => {
+            notifyEditor(`Edificio "${targetMarker.name}" eliminado.`);
+            setSelectedMarker((prev) => (prev?.id === targetMarker.id ? null : prev));
+            setActiveTool('none');
+          },
+        });
+      } else {
+        deleteStructure.mutate(targetMarker.id, {
+          onSuccess: () => {
+            notifyEditor(`Estructura "${targetMarker.name}" eliminada.`);
+            setSelectedMarker((prev) => (prev?.id === targetMarker.id ? null : prev));
+            setActiveTool('none');
+          },
+        });
+      }
+    },
+    [deleteBuilding, deleteStructure, notifyEditor],
+  );
+
+  const openDeleteMarkerAlert = useCallback(
+    (marker: MapMarkerItem) => {
+      showAlert({
+        title: marker.type === 'building' ? 'Eliminar edificio' : 'Eliminar estructura',
+        description: `¿Estás seguro de que deseas eliminar ${
+          marker.type === 'building' ? 'el edificio' : 'la estructura'
+        } "${marker.name}"? Esta acción no se puede deshacer.`,
+        initialDurationMs: 1500,
+        options: [
+          {
+            label: 'Cancelar',
+            color: 'gray',
+            onClick: () => {},
+          },
+          {
+            label: 'Sí, eliminar',
+            color: 'red',
+            onClick: () => handleConfirmDelete(marker),
+          },
+        ],
+      });
+    },
+    [showAlert, handleConfirmDelete],
+  );
+
   // Cancel tool or selection on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setActiveTool('none');
         setIsCreateOpen(false);
-        setDeletingMarker(null);
+        closeAlert();
         setSelectedMarker(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [closeAlert]);
 
   // Map Ground Click (triggered in 'create' mode or deselects)
   const handleMapClick = useCallback(
@@ -103,10 +150,10 @@ export const EditorMapSubView = () => {
       if (activeTool === 'inspect') {
         navigate(`/edition/buildings?id=${marker.id}&type=${marker.type}`);
       } else if (activeTool === 'delete') {
-        setDeletingMarker(marker);
+        openDeleteMarkerAlert(marker);
       }
     },
-    [activeTool, navigate],
+    [activeTool, navigate, openDeleteMarkerAlert],
   );
 
   // Handle Tool selection from Panel
@@ -117,12 +164,12 @@ export const EditorMapSubView = () => {
         return;
       }
       if (tool === 'delete' && selectedMarker) {
-        setDeletingMarker(selectedMarker);
+        openDeleteMarkerAlert(selectedMarker);
         return;
       }
       setActiveTool(tool);
     },
-    [navigate, selectedMarker],
+    [navigate, selectedMarker, openDeleteMarkerAlert],
   );
 
   // Marker Drag End (triggered in 'move' mode)
@@ -172,6 +219,7 @@ export const EditorMapSubView = () => {
       createBuilding.mutate(
         {
           campusId: createCampusId,
+          categoryId: newCategoryId || null,
           name: newEntityName.trim(),
           floorsCount: Math.max(1, newFloorsCount),
           latitude: lat,
@@ -205,35 +253,6 @@ export const EditorMapSubView = () => {
     }
   };
 
-  // Confirm delete
-  const handleConfirmDelete = () => {
-    if (!deletingMarker) return;
-
-    if (deletingMarker.type === 'building') {
-      deleteBuilding.mutate(deletingMarker.id, {
-        onSuccess: () => {
-          notifyEditor(`Edificio "${deletingMarker.name}" eliminado.`);
-          if (selectedMarker?.id === deletingMarker.id) {
-            setSelectedMarker(null);
-          }
-          setDeletingMarker(null);
-          setActiveTool('none');
-        },
-      });
-    } else {
-      deleteStructure.mutate(deletingMarker.id, {
-        onSuccess: () => {
-          notifyEditor(`Estructura "${deletingMarker.name}" eliminada.`);
-          if (selectedMarker?.id === deletingMarker.id) {
-            setSelectedMarker(null);
-          }
-          setDeletingMarker(null);
-          setActiveTool('none');
-        },
-      });
-    }
-  };
-
   // Determine cursor mode
   const cursorMode =
     activeTool === 'create'
@@ -248,7 +267,7 @@ export const EditorMapSubView = () => {
   const topBanner =
     activeTool !== 'none' ? (
       <div className="h-14 flex items-center pointer-events-auto">
-        <div className="bg-page-dark/95 text-white shadow-xl px-5 py-2.5 rounded-2xl flex items-center gap-4 border border-white/10 backdrop-blur-md">
+        <div className="bg-page-dark/95 text-white shadow-xl px-5 py-2.5 rounded-xl flex items-center gap-4 border border-white/10 backdrop-blur-md">
           <span className="text-xs font-bold tracking-wide">
             {activeTool === 'create' &&
               'Haz clic en el mapa para ubicar un nuevo marcador'}
@@ -301,7 +320,7 @@ export const EditorMapSubView = () => {
 
       {/* Modal: Create Building or Structure */}
       <ModalOverlay isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)}>
-        <div className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Nuevo Marcador en el Mapa
@@ -313,7 +332,7 @@ export const EditorMapSubView = () => {
             {pendingCoords && (
               <div className="text-[11px] text-gray-500 bg-gray-50 p-2.5 rounded-xl border border-gray-100 flex items-center justify-between">
                 <span className="font-semibold">Coordenadas seleccionadas:</span>
-                <span className="font-mono text-page-blue font-bold">
+                <span className="text-page-blue font-bold">
                   {pendingCoords[1].toFixed(5)}, {pendingCoords[0].toFixed(5)}
                 </span>
               </div>
@@ -359,7 +378,7 @@ export const EditorMapSubView = () => {
                 Campus asignado
               </label>
               <select
-                className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
+                className="w-full rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
                 value={createCampusId}
                 onChange={(e) => setCreateCampusId(e.target.value)}
               >
@@ -388,7 +407,7 @@ export const EditorMapSubView = () => {
             </div>
 
             {/* Building Specific: Floors Count */}
-            {newEntityType === 'building' ? (
+            {newEntityType === 'building' && (
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-bold text-gray-700 uppercase">
                   Cantidad de pisos
@@ -401,25 +420,25 @@ export const EditorMapSubView = () => {
                   onChange={(e) => setNewFloorsCount(Math.max(1, parseInt(e.target.value, 10) || 1))}
                 />
               </div>
-            ) : (
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-gray-700 uppercase">
-                  Categoría / Filtro
-                </label>
-                <select
-                  className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
-                  value={newCategoryId}
-                  onChange={(e) => setNewCategoryId(e.target.value)}
-                >
-                  <option value="">Sin categoría</option>
-                  {(categories ?? []).map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
             )}
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-gray-700 uppercase">
+                Categoría / Filtro
+              </label>
+              <select
+                className="w-full rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
+                value={newCategoryId}
+                onChange={(e) => setNewCategoryId(e.target.value)}
+              >
+                <option value="">Sin categoría</option>
+                {(categories ?? []).map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             {(createBuilding.isError || createStructure.error) && (
               <span className="text-xs text-page-red">
@@ -455,29 +474,6 @@ export const EditorMapSubView = () => {
             </Button>
           </div>
         </div>
-      </ModalOverlay>
-
-      {/* Modal: Delete Marker Confirmation */}
-      <ModalOverlay isOpen={!!deletingMarker} onClose={() => setDeletingMarker(null)}>
-        <TimedActionCard
-          title={deletingMarker?.type === 'building' ? 'Eliminar edificio' : 'Eliminar estructura'}
-          description={`¿Estás seguro de que deseas eliminar ${
-            deletingMarker?.type === 'building' ? 'el edificio' : 'la estructura'
-          } "${deletingMarker?.name}"? Esta acción no se puede deshacer.`}
-          initialDurationMs={1500}
-          options={[
-            {
-              label: 'Cancelar',
-              color: 'gray',
-              onClick: () => setDeletingMarker(null),
-            },
-            {
-              label: 'Sí, eliminar',
-              color: 'red',
-              onClick: handleConfirmDelete,
-            },
-          ]}
-        />
       </ModalOverlay>
     </div>
   );

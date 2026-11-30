@@ -35,7 +35,7 @@ export const Button = ({
 
   const resolvedWidth = width ? widthClasses[width] : '';
   const disabledClasses = disabled ? "opacity-50 pointer-events-none cursor-not-allowed" : "";
-  const baseClasses = `${sizeClasses[size]} ${resolvedWidth} rounded-full font-medium transition-all duration-200 active:scale-95 ${disabledClasses}`;
+  const baseClasses = `${sizeClasses[size]} ${resolvedWidth} rounded-xl font-medium transition-all duration-200 active:scale-95 ${disabledClasses}`;
 
   let variantClasses = "";
   if (variant === 'solid') {

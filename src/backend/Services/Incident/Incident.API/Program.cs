@@ -1,6 +1,8 @@
+using Incident.API.Common;
 using Incident.Infrastructure;
 using Incident.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -9,6 +11,16 @@ MongoDbConfiguration.RegisterClassMaps();
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddInfrastructure(builder.Configuration);
+
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestBodySize = ApiRequestLimits.MaxRequestSizeBytes;
+});
+
+builder.Services.Configure<FormOptions>(options =>
+{
+    options.MultipartBodyLengthLimit = ApiRequestLimits.MaxRequestSizeBytes;
+});
 
 // Confía en el ApiGateway: extrae los claims del JWT sin validar firma,
 // issuer, audience ni expiración. El gateway ya validó el token.

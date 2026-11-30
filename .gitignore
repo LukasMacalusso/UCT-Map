@@ -87,9 +87,6 @@ bin/
 obj/
 bin\\Debug/
 
-# Local validation projects (do not commit)
-src/Services/Identity/Tests/
-
 # Python / Tooling
 __pycache__/
 *.py[codz]

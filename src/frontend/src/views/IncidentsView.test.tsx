@@ -86,7 +86,7 @@ describe('IncidentsView', () => {
     expect(screen.getByText('PUBLICAR REPORTE')).toBeInTheDocument();
   });
 
-  it('filters reports by campus when campus is selected', () => {
+  it('filters reports by search query and campus in the filters panel', () => {
     renderWithQueryClient(
       <MemoryRouter>
         <IncidentsView />
@@ -94,6 +94,11 @@ describe('IncidentsView', () => {
     );
 
     expect(screen.getByText('Proyector dañado')).toBeInTheDocument();
+
+    // Open filters side panel
+    const filterToggleBtn = screen.getByTitle('Abrir filtros');
+    fireEvent.click(filterToggleBtn);
+    expect(screen.getByTitle('Cerrar filtros')).toBeInTheDocument();
 
     // The Select component renders a trigger button and a list of options
     const triggers = screen.getAllByRole('button', { name: /todos los campus/i });
@@ -103,6 +108,14 @@ describe('IncidentsView', () => {
     fireEvent.click(campusOption);
 
     // Matches the structure 's1' which has campusId 'c1'
+    expect(screen.getByText('Proyector dañado')).toBeInTheDocument();
+
+    // Filter by search input
+    const searchInput = screen.getByPlaceholderText('Buscar reporte...');
+    fireEvent.change(searchInput, { target: { value: 'inexistente' } });
+    expect(screen.queryByText('Proyector dañado')).not.toBeInTheDocument();
+
+    fireEvent.change(searchInput, { target: { value: 'Proyector' } });
     expect(screen.getByText('Proyector dañado')).toBeInTheDocument();
   });
 });

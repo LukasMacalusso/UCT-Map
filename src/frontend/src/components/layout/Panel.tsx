@@ -51,9 +51,9 @@ export const Panel = ({
   if (withUctBorder) {
     return (
       <div
-        className={`bg-gradient-to-b from-page-blue from-50% to-page-yellow to-50% p-1.5 shadow-md h-max rounded-3xl ${sizeClass} ${outerClassName}`}
+        className={`bg-gradient-to-b from-page-blue from-50% to-page-yellow to-50% p-1.5 shadow-md h-max rounded-xl ${sizeClass} ${outerClassName}`}
       >
-        <div className={`${bgColorClass} w-full h-full rounded-2xl ${innerClassName}`}>
+        <div className={`${bgColorClass} w-full h-full rounded-[9px] ${innerClassName}`}>
           {renderCloseButton()}
           {children}
         </div>
@@ -62,7 +62,7 @@ export const Panel = ({
   }
 
   return (
-    <div className={`${bgColorClass} shadow-sm h-max relative rounded-3xl ${sizeClass} ${outerClassName} ${innerClassName}`}>
+    <div className={`${bgColorClass} shadow-sm h-max relative rounded-xl ${sizeClass} ${outerClassName} ${innerClassName}`}>
       {renderCloseButton()}
       {children}
     </div>

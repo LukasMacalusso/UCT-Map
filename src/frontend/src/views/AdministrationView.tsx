@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { Select } from '../components/ui/Select';
 import { SearchInput } from '../components/ui/SearchInput';
 import { Button } from '../components/ui/Button';
+import { CloseButton } from '../components/ui/ExitButton';
+import { Panel } from '../components/layout/Panel';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Pagination } from '../components/ui/Pagination';
@@ -40,6 +42,7 @@ import type { IncidentCardProps } from '../modules/incidents/IncidentCard';
 
 import SearchIcon from '../assets/svg/icons/icon_search.svg?react';
 import CategoryIcon from '../assets/svg/icons/icon_category_cube.svg?react';
+import FilterIcon from '../assets/svg/icons/icon_filter.svg?react';
 import RefreshIcon from '../assets/svg/icons/icon_repeat.svg?react';
 
 const PAGE_SIZE = 20;
@@ -57,6 +60,7 @@ export const AdministrationView = () => {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRole, setSelectedRole] = useState('todos');
+  const [isFiltersPanelOpen, setIsFiltersPanelOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [profileUser, setProfileUser] = useState<UserIdentity | null>(null);
 
@@ -122,6 +126,13 @@ export const AdministrationView = () => {
     setSelectedRole(value);
     setCurrentPage(1);
   };
+
+  const handleClearFilters = () => {
+    setSelectedRole('todos');
+    setCurrentPage(1);
+  };
+
+  const hasActiveFilters = selectedRole !== 'todos';
 
   const handleViewProfile = (userId: string) => {
     setProfileUser(users.find((u) => u.id === userId) ?? null);
@@ -227,55 +238,52 @@ export const AdministrationView = () => {
         });
 
   return (
-    <div className="p-6 min-h-screen bg-transparent flex flex-col gap-6">
-
-      {/* Filter Bar */}
-      <div className="py-2 px-4 flex flex-col gap-4">
-        <div className="flex flex-wrap items-end justify-end gap-4">
-
-          {/* User Search */}
-          <div className="w-80">
-            <SearchInput
-              label="Búsqueda"
-              placeholder="Buscar por nombre o correo..."
-              value={searchQuery}
-              onChange={handleSearchChange}
-              icon={<SearchIcon className="w-5 h-5 text-gray-500" />}
-              showSuggestions={false}
-            />
-          </div>
-
-          {/* Role Filter */}
-          <div className="w-72">
-            <Select
-              label="Rol"
-              options={roleOptions}
-              value={selectedRole}
-              onChange={handleRoleFilterChange}
-              icon={<CategoryIcon className="w-5 h-5 text-gray-700" />}
-            />
-          </div>
-
-          <Button
-            variant="solid"
-            color="blue"
-            size="md"
-            className="font-bold tracking-wide shadow-md hover:scale-105 transition-transform whitespace-nowrap !w-auto px-6 h-[50px] flex items-center justify-center gap-2"
-            onClick={handleRefresh}
-            disabled={isRefreshing || isLoading}
-          >
-            <RefreshIcon className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`} />
-            ACTUALIZAR
-          </Button>
-
+    <div className="min-h-screen bg-transparent flex flex-col relative overflow-x-hidden">
+      {/* Top header bar */}
+      <div className="w-full bg-transparent px-6 pt-6 pb-2 flex flex-wrap items-end justify-end gap-4">
+        {/* User Search */}
+        <div className="w-full sm:w-80">
+          <SearchInput
+            label="Búsqueda"
+            placeholder="Buscar por nombre o correo..."
+            value={searchQuery}
+            onChange={handleSearchChange}
+            icon={<SearchIcon className="w-5 h-5 text-gray-500" />}
+            showSuggestions={false}
+          />
         </div>
+
+        <Button
+          type="button"
+          variant="solid"
+          color={isFiltersPanelOpen ? 'blue' : 'white'}
+          size="md"
+          onClick={() => setIsFiltersPanelOpen((prev) => !prev)}
+          title={isFiltersPanelOpen ? 'Cerrar filtros' : 'Abrir filtros'}
+          className={`!w-auto px-6 h-[50px] flex items-center justify-center gap-2 whitespace-nowrap ${
+            isFiltersPanelOpen ? '' : '!text-page-blue'
+          }`}
+        >
+          <FilterIcon className="w-5 h-5" /> FILTRAR
+        </Button>
+
+        <Button
+          variant="solid"
+          color="blue"
+          size="md"
+          className="!w-auto px-6 h-[50px] flex items-center justify-center gap-2 whitespace-nowrap"
+          onClick={handleRefresh}
+          disabled={isRefreshing || isLoading}
+        >
+          <RefreshIcon className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`} />
+          ACTUALIZAR
+        </Button>
       </div>
 
       {/* Results Area */}
-      <div className="flex-1 flex flex-col gap-4 max-w-5xl w-full mx-auto">
-
+      <div className="p-6 flex-1 flex flex-col gap-4 max-w-5xl w-full mx-auto relative">
         {error && (
-          <div className="text-red-50 text-sm font-medium bg-red-500/90 p-3 rounded-2xl">
+          <div className="text-red-50 text-sm font-medium bg-red-500/90 p-3 rounded-xl">
             {error}
           </div>
         )}
@@ -285,7 +293,7 @@ export const AdministrationView = () => {
         ) : filteredUsers.length === 0 ? (
           <EmptyState message="No se encontraron usuarios" />
         ) : (
-          <div className="flex items-start gap-6">
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-start gap-6">
             <div className="flex-1 flex flex-col gap-4 min-w-0">
               {paginatedUsers.map((user) => (
                 <UserManagementCard
@@ -313,6 +321,58 @@ export const AdministrationView = () => {
           </div>
         )}
 
+        {/* Right Slide-in Filters Panel (Map-style) */}
+        <div
+          className={`fixed top-28 right-6 z-40 w-[calc(100%-2rem)] sm:w-[24rem] lg:w-[28.25rem] max-w-[28.25rem] transition-transform duration-500 ${
+            isFiltersPanelOpen ? 'translate-x-0' : 'translate-x-[150%]'
+          }`}
+        >
+          <Panel
+            withUctBorder={false}
+            size="lg"
+            outerClassName="w-full shadow-2xl"
+            innerClassName="p-5 flex flex-col gap-4"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between gap-2 flex-shrink-0">
+              <div className="flex items-center gap-3">
+                <FilterIcon className="w-7 h-7 shrink-0 text-page-blue" />
+                <h2 className="text-xl font-bold text-gray-800 leading-tight uppercase tracking-tight">
+                  Filtros
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={handleClearFilters}
+                    className="text-xs font-bold text-page-blue hover:underline cursor-pointer"
+                  >
+                    Limpiar
+                  </button>
+                )}
+                <CloseButton
+                  variant="ghost"
+                  size="lg"
+                  onClick={() => setIsFiltersPanelOpen(false)}
+                />
+              </div>
+            </div>
+
+            {/* Filter Selects */}
+            <div className="flex flex-col gap-4">
+              <Select
+                label="Rol"
+                labelColor="text-gray-700"
+                options={roleOptions}
+                value={selectedRole}
+                onChange={handleRoleFilterChange}
+                icon={<CategoryIcon className="w-5 h-5 text-gray-700" />}
+              />
+            </div>
+          </Panel>
+        </div>
       </div>
 
       <ModalOverlay isOpen={!!profileUser} onClose={() => setProfileUser(null)}>
@@ -331,7 +391,6 @@ export const AdministrationView = () => {
           />
         )}
       </ModalOverlay>
-
     </div>
   );
 };

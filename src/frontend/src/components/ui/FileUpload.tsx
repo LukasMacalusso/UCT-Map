@@ -52,7 +52,7 @@ export const FileUpload = ({
       onDrop={handleDrop}
       onMouseEnter={pause}
       onMouseLeave={resume}
-      className={`relative rounded-[18px] overflow-hidden select-none transition-colors flex-shrink-0 min-w-[240px] min-h-[160px] ${width} ${height} ${
+      className={`relative rounded-xl overflow-hidden select-none transition-colors flex-shrink-0 min-w-[240px] min-h-[160px] ${width} ${height} ${
         files.length === 0
           ? isDragging
             ? 'bg-gray-300 border-2 border-dashed border-page-blue text-page-blue cursor-pointer'

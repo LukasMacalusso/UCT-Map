@@ -1,28 +1,74 @@
+# =============================================================================
+# UCT-Map — Local Build, Development & Swagger Override (`docker-compose.dev.yml`)
+# =============================================================================
+# Usage:
+#   make up-dev
+#   # or:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+#
+# Adds local `build:` contexts, enables `ASPNETCORE_ENVIRONMENT=Development`
+# (Swagger UI at `/swagger`), and binds microservice ports to `127.0.0.1`.
+# =============================================================================
+
 services:
   identity-api:
+    build:
+      context: .
+      dockerfile: src/backend/Services/Identity/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Development
     ports:
       - "127.0.0.1:5001:8080"
+    networks:
+      - uct_edge_net
+      - uct_backend_net
 
   campus-api:
+    build:
+      context: .
+      dockerfile: src/backend/Services/Campus/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Development
     ports:
       - "127.0.0.1:5002:8080"
+    networks:
+      - uct_edge_net
+      - uct_backend_net
 
   incident-api:
+    build:
+      context: .
+      dockerfile: src/backend/Services/Incident/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Development
     ports:
       - "127.0.0.1:5003:8080"
+    networks:
+      - uct_edge_net
+      - uct_backend_net
 
   schedule-api:
+    build:
+      context: .
+      dockerfile: src/backend/Services/Schedule/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Development
     ports:
       - "127.0.0.1:5004:8080"
+    networks:
+      - uct_edge_net
+      - uct_backend_net
 
   api-gateway:
+    build:
+      context: .
+      dockerfile: src/backend/ApiGateway/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+
+  frontend:
+    build:
+      context: ./src/frontend
+      dockerfile: Dockerfile
+      args:
+        API_GATEWAY_URL: http://api-gateway:8080

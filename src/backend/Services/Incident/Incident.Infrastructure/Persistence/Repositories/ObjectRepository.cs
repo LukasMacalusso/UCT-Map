@@ -18,12 +18,13 @@ public class ObjectRepository : MongoRepository<LostObject>, ILostObjectReposito
         await base.CreateAsync(entity);
     }
 
-    public async Task<bool> UpdateStatusAsync(LostObject lostObject, int status)
+    public async Task<bool> UpdateStatusAsync(string id, int status)
     {
-        lostObject.Status = (Objectenum)status;
+        var filter = Builders<LostObject>.Filter.Eq(x => x.Id, id);
 
-        var filter = Builders<LostObject>.Filter.Eq(x => x.Id, lostObject.Id);
-        var result = await _collection.ReplaceOneAsync(filter, lostObject);
+        var update = Builders<LostObject>.Update.Set(t => t.Status, (Objectenum)status);
+
+        var result = await _collection.UpdateOneAsync(filter, update);
 
         return result.ModifiedCount > 0;
     }
@@ -42,4 +43,12 @@ public class ObjectRepository : MongoRepository<LostObject>, ILostObjectReposito
 
         return new PagedResult<LostObject>(items, total, c.Page, c.PageSize);
     }
+    public async Task<StoredPhoto?> GetPhotoByIdAsync(string id, LostObject lostObject)
+    {
+        if (string.IsNullOrWhiteSpace(id) || lostObject.Photos is null)
+            return null;
+
+        return lostObject.Photos.FirstOrDefault(p => p.Id == id);
+    }
+
 }

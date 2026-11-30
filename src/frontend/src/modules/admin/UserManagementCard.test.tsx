@@ -1,6 +1,9 @@
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { UserManagementCard } from './UserManagementCard';
+import { ModalOverlay } from '../../components/layout/ModalOverlay';
+import { TimedActionCard } from '../../components/ui/TimedActionCard';
+import { useUiState } from '../../states/uiState';
 import { Role } from '../../constants/role';
 
 const baseProps = {
@@ -9,6 +12,28 @@ const baseProps = {
   email: 'ana@uct.cl',
   role: Role.Student,
 };
+
+const GlobalAlertOutlet = () => {
+  const globalAlert = useUiState((state) => state.globalAlert);
+  const closeAlert = useUiState((state) => state.closeAlert);
+  return (
+    <ModalOverlay isOpen={!!globalAlert} onClose={closeAlert}>
+      {globalAlert && (
+        <TimedActionCard
+          key={globalAlert.id}
+          title={globalAlert.title}
+          description={globalAlert.description}
+          initialDurationMs={globalAlert.initialDurationMs}
+          options={globalAlert.options}
+        />
+      )}
+    </ModalOverlay>
+  );
+};
+
+beforeEach(() => {
+  useUiState.setState({ activePanel: 'none', editorToast: null, globalAlert: null });
+});
 
 afterEach(() => {
   vi.useRealTimers();
@@ -39,7 +64,12 @@ describe('UserManagementCard', () => {
   it('pide confirmación antes de suspender y llama al handler al confirmar', () => {
     vi.useFakeTimers();
     const onToggleSuspension = vi.fn();
-    render(<UserManagementCard {...baseProps} onToggleSuspension={onToggleSuspension} />);
+    render(
+      <>
+        <UserManagementCard {...baseProps} onToggleSuspension={onToggleSuspension} />
+        <GlobalAlertOutlet />
+      </>,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: /suspender/i }));
 
@@ -60,7 +90,12 @@ describe('UserManagementCard', () => {
   it('no llama al handler si se cancela la confirmación', () => {
     vi.useFakeTimers();
     const onToggleSuspension = vi.fn();
-    render(<UserManagementCard {...baseProps} onToggleSuspension={onToggleSuspension} />);
+    render(
+      <>
+        <UserManagementCard {...baseProps} onToggleSuspension={onToggleSuspension} />
+        <GlobalAlertOutlet />
+      </>,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: /suspender/i }));
 

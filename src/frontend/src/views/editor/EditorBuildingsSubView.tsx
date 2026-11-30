@@ -7,7 +7,6 @@ import { Button } from '../../components/ui/Button';
 import { SquareButton } from '../../components/ui/SquareButton';
 import { Input } from '../../components/ui/Input';
 import { ModalOverlay } from '../../components/layout/ModalOverlay';
-import { TimedActionCard } from '../../components/ui/TimedActionCard';
 import {
   useBuildingLocations,
   useCampuses,
@@ -28,12 +27,14 @@ import { useUiState } from '../../states/uiState';
 import SearchIcon from '../../assets/svg/icons/icon_search.svg?react';
 import BuildingIcon from '../../assets/svg/icons/icon_building.svg?react';
 import CubeIcon from '../../assets/svg/icons/icon_category_cube.svg?react';
+import FilterIcon from '../../assets/svg/icons/icon_filter.svg?react';
 import PencilIcon from '../../assets/svg/icons/icon_pencil.svg?react';
 import TrashIcon from '../../assets/svg/icons/icon_trash.svg?react';
 import PlusIcon from '../../assets/svg/icons/icon_plus.svg?react';
 import DoorIcon from '../../assets/svg/icons/icon_door.svg?react';
 import FloorsIcon from '../../assets/svg/icons/icon_floors.svg?react';
 import ScheduleIcon from '../../assets/svg/icons/icon_schedule.svg?react';
+import { CloseButton } from '../../components/ui/ExitButton';
 
 type EntityFilter = 'all' | 'buildings' | 'structures';
 
@@ -45,6 +46,7 @@ export const EditorBuildingsSubView = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCampus, setSelectedCampus] = useState('');
   const [entityFilter, setEntityFilter] = useState<EntityFilter>('all');
+  const [isFiltersPanelOpen, setIsFiltersPanelOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(paramId);
   const [selectedType, setSelectedType] = useState<'building' | 'structure'>(paramType);
   const [selectedFloor, setSelectedFloor] = useState<number | 'all'>('all');
@@ -53,31 +55,22 @@ export const EditorBuildingsSubView = () => {
   const [isAddRoomOpen, setIsAddRoomOpen] = useState(false);
   const [newRoomName, setNewRoomName] = useState('');
   const [newRoomFloor, setNewRoomFloor] = useState<number>(1);
-  const [newRoomCategoryId, setNewRoomCategoryId] = useState('');
 
   const [editingRoom, setEditingRoom] = useState<RoomDto | null>(null);
   const [editRoomName, setEditRoomName] = useState('');
   const [editRoomFloor, setEditRoomFloor] = useState<number>(1);
-  const [editRoomCategoryId, setEditRoomCategoryId] = useState('');
-
-  const [deletingRoom, setDeletingRoom] = useState<RoomDto | null>(null);
 
   // Building edit modal state
   const [isEditBuildingOpen, setIsEditBuildingOpen] = useState(false);
   const [editBuildingName, setEditBuildingName] = useState('');
   const [editBuildingFloorsCount, setEditBuildingFloorsCount] = useState(1);
   const [editBuildingSchedule, setEditBuildingSchedule] = useState('');
-  const [editBuildingServices, setEditBuildingServices] = useState('');
+  const [editBuildingCategoryId, setEditBuildingCategoryId] = useState('');
 
   // Structure edit modal state
   const [isEditStructureOpen, setIsEditStructureOpen] = useState(false);
   const [editStructureName, setEditStructureName] = useState('');
   const [editStructureCategoryId, setEditStructureCategoryId] = useState('');
-
-  // Delete modal states (visual)
-  const [isDeleteBuildingModalOpen, setIsDeleteBuildingModalOpen] = useState(false);
-  const [isDeleteStructureModalOpen, setIsDeleteStructureModalOpen] = useState(false);
-  const [isDeleteFloorModalOpen, setIsDeleteFloorModalOpen] = useState(false);
 
   // Queries
   const { data: campuses } = useCampuses();
@@ -99,6 +92,7 @@ export const EditorBuildingsSubView = () => {
   const deleteStructure = useDeleteStructure();
 
   const notifyEditor = useUiState((state) => state.notifyEditor);
+  const showAlert = useUiState((state) => state.showAlert);
 
   // Active Building / Structure
   const selectedBuilding = useMemo(
@@ -193,18 +187,16 @@ export const EditorBuildingsSubView = () => {
   const handleOpenAddRoom = () => {
     setNewRoomName('');
     setNewRoomFloor(1);
-    setNewRoomCategoryId(categories?.[0]?.id || '');
     setIsAddRoomOpen(true);
   };
 
   const handleCreateRoom = () => {
-    if (!selectedId || !newRoomName.trim() || !newRoomCategoryId) return;
+    if (!selectedId || !newRoomName.trim()) return;
 
     const rName = newRoomName.trim();
     createRoom.mutate(
       {
         buildingId: selectedId,
-        categoryId: newRoomCategoryId,
         name: rName,
         floor: newRoomFloor,
       },
@@ -222,11 +214,10 @@ export const EditorBuildingsSubView = () => {
     setEditingRoom(room);
     setEditRoomName(room.name);
     setEditRoomFloor(room.floor);
-    setEditRoomCategoryId(room.categoryId);
   };
 
   const handleSaveEditRoom = () => {
-    if (!editingRoom || !selectedId || !editRoomName.trim() || !editRoomCategoryId) return;
+    if (!editingRoom || !selectedId || !editRoomName.trim()) return;
 
     const rName = editRoomName.trim();
     updateRoom.mutate(
@@ -234,7 +225,6 @@ export const EditorBuildingsSubView = () => {
         id: editingRoom.id,
         payload: {
           buildingId: selectedId,
-          categoryId: editRoomCategoryId,
           name: rName,
           floor: editRoomFloor,
         },
@@ -248,15 +238,112 @@ export const EditorBuildingsSubView = () => {
     );
   };
 
-  const handleDeleteRoom = () => {
-    if (!deletingRoom) return;
+  const handleRequestDeleteRoom = (room: RoomDto) => {
+    showAlert({
+      title: 'Eliminar sala',
+      description: `¿Estás seguro de que deseas eliminar la sala "${room.name}"? Esta acción no se puede deshacer.`,
+      initialDurationMs: 1500,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => {},
+        },
+        {
+          label: 'Sí, eliminar',
+          color: 'red',
+          onClick: () => {
+            const rName = room.name;
+            deleteRoom.mutate(room.id, {
+              onSuccess: () => {
+                notifyEditor(`Sala "${rName}" eliminada.`);
+              },
+            });
+          },
+        },
+      ],
+    });
+  };
 
-    const rName = deletingRoom.name;
-    deleteRoom.mutate(deletingRoom.id, {
-      onSuccess: () => {
-        setDeletingRoom(null);
-        notifyEditor(`Sala "${rName}" eliminada.`);
-      },
+  const handleRequestDeleteBuilding = () => {
+    if (!selectedBuilding) return;
+    const targetBuilding = selectedBuilding;
+    showAlert({
+      title: 'Eliminar Edificio',
+      description: `¿Estás seguro de que deseas eliminar el edificio "${targetBuilding.name}"? Esta acción no se puede deshacer.`,
+      initialDurationMs: 1500,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => {},
+        },
+        {
+          label: 'Sí, eliminar',
+          color: 'red',
+          onClick: () => {
+            const bName = targetBuilding.name || 'Edificio';
+            deleteBuilding.mutate(targetBuilding.id, {
+              onSuccess: () => {
+                setSelectedId(null);
+                notifyEditor(`Edificio "${bName}" eliminado.`);
+              },
+            });
+          },
+        },
+      ],
+    });
+  };
+
+  const handleRequestDeleteStructure = () => {
+    if (!selectedStructure) return;
+    const targetStructure = selectedStructure;
+    showAlert({
+      title: 'Eliminar Estructura',
+      description: `¿Estás seguro de que deseas eliminar la estructura "${targetStructure.name}"? Esta acción no se puede deshacer.`,
+      initialDurationMs: 1500,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => {},
+        },
+        {
+          label: 'Sí, eliminar',
+          color: 'red',
+          onClick: () => {
+            const sName = targetStructure.name || 'Estructura';
+            deleteStructure.mutate(targetStructure.id, {
+              onSuccess: () => {
+                setSelectedId(null);
+                notifyEditor(`Estructura "${sName}" eliminada.`);
+              },
+            });
+          },
+        },
+      ],
+    });
+  };
+
+  const handleRequestDeleteFloor = () => {
+    showAlert({
+      title: 'Eliminar Piso',
+      description: `¿Estás seguro de que deseas eliminar el piso del edificio "${selectedBuilding?.name}"?`,
+      initialDurationMs: 1500,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => {},
+        },
+        {
+          label: 'Sí, eliminar',
+          color: 'red',
+          onClick: () => {
+            notifyEditor('Piso eliminado con éxito.');
+          },
+        },
+      ],
     });
   };
 
@@ -265,7 +352,12 @@ export const EditorBuildingsSubView = () => {
     setEditBuildingName(selectedBuilding.name);
     setEditBuildingFloorsCount(selectedBuilding.metadata.floorsCount || 1);
     setEditBuildingSchedule(selectedBuilding.metadata.schedule || '');
-    setEditBuildingServices(selectedBuilding.metadata.services?.join(', ') || '');
+    setEditBuildingCategoryId(
+      selectedBuilding.categoryId ??
+        selectedBuilding.metadata.categoryId ??
+        categories?.[0]?.id ??
+        '',
+    );
     setIsEditBuildingOpen(true);
   };
 
@@ -278,11 +370,11 @@ export const EditorBuildingsSubView = () => {
         id: selectedBuilding.id,
         payload: {
           campusId: selectedBuilding.metadata.campusId,
+          categoryId: editBuildingCategoryId || null,
           name: bName,
           floorsCount: Math.max(1, editBuildingFloorsCount),
           latitude: selectedBuilding.location.latitude,
           longitude: selectedBuilding.location.longitude,
-          services: editBuildingServices.trim() || undefined,
         },
       },
       {
@@ -342,10 +434,10 @@ export const EditorBuildingsSubView = () => {
   }, [campuses, selectedBuilding, selectedStructure]);
 
   return (
-    <div className="w-full h-full bg-transparent p-6 flex flex-col gap-5 overflow-hidden">
-      {/* Top Filter & Search Bar */}
-      <div className="flex flex-wrap items-end justify-end gap-3 flex-shrink-0">
-        <div className="w-72">
+    <div className="w-full h-full bg-transparent flex flex-col overflow-hidden relative">
+      {/* Top header bar */}
+      <div className="w-full bg-transparent px-6 pt-6 pb-2 flex flex-wrap items-end justify-end gap-4 flex-shrink-0">
+        <div className="w-full sm:w-80">
           <SearchInput
             label="Búsqueda"
             labelColor="text-white"
@@ -357,29 +449,23 @@ export const EditorBuildingsSubView = () => {
           />
         </div>
 
-        <div className="w-52">
-          <Select
-            label="Tipo"
-            options={typeOptions}
-            value={entityFilter}
-            onChange={(val) => setEntityFilter(val as EntityFilter)}
-            icon={<CubeIcon className="w-5 h-5 text-gray-700" />}
-          />
-        </div>
-
-        <div className="w-64">
-          <Select
-            label="Campus"
-            options={campusOptions}
-            value={selectedCampus}
-            onChange={setSelectedCampus}
-            icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
-          />
-        </div>
+        <Button
+          type="button"
+          variant="solid"
+          color={isFiltersPanelOpen ? 'blue' : 'white'}
+          size="md"
+          onClick={() => setIsFiltersPanelOpen((prev) => !prev)}
+          title={isFiltersPanelOpen ? 'Cerrar filtros' : 'Abrir filtros'}
+          className={`!w-auto px-6 h-[50px] flex items-center justify-center gap-2 whitespace-nowrap ${
+            isFiltersPanelOpen ? '' : '!text-page-blue'
+          }`}
+        >
+          <FilterIcon className="w-5 h-5" /> FILTRAR
+        </Button>
       </div>
 
       {/* Main Grid: Left List & Right Detail/Editor */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0 w-full items-stretch">
+      <div className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0 w-full items-stretch relative">
         {/* Left Column: List (4 cols) */}
         <div className="lg:col-span-4 h-full min-h-0 flex flex-col">
           <Panel
@@ -413,7 +499,7 @@ export const EditorBuildingsSubView = () => {
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectItem(item.id, item.type)}
-                    className={`flex w-full items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
+                    className={`flex w-full items-center gap-3.5 rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
                       isSelected
                         ? 'border-page-blue bg-blue-50/60 shadow-sm'
                         : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50/60'
@@ -486,7 +572,7 @@ export const EditorBuildingsSubView = () => {
                       variant="outline"
                       color="red"
                       className="!w-auto flex items-center gap-2 text-sm font-bold"
-                      onClick={() => setIsDeleteStructureModalOpen(true)}
+                      onClick={handleRequestDeleteStructure}
                     >
                       <TrashIcon className="w-4 h-4" />
                       Eliminar estructura
@@ -505,7 +591,7 @@ export const EditorBuildingsSubView = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 rounded-2xl bg-gray-50 p-4 border border-gray-200">
+                <div className="grid grid-cols-2 gap-4 rounded-xl bg-gray-50 p-4 border border-gray-200">
                   <div className="flex flex-col gap-1">
                     <span className="text-xs font-bold text-gray-400 uppercase tracking-wide">Campus</span>
                     <span className="text-base font-bold text-gray-800">{campusName}</span>
@@ -530,7 +616,7 @@ export const EditorBuildingsSubView = () => {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs font-medium text-amber-900 flex items-start gap-2.5">
+                <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs font-medium text-amber-900 flex items-start gap-2.5">
                   <CubeIcon className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
                   <span>
                     Las estructuras no contienen salas.
@@ -561,7 +647,7 @@ export const EditorBuildingsSubView = () => {
                       variant="outline"
                       color="red"
                       className="!w-auto flex items-center gap-2 text-sm font-bold"
-                      onClick={() => setIsDeleteBuildingModalOpen(true)}
+                      onClick={handleRequestDeleteBuilding}
                     >
                       <TrashIcon className="w-4 h-4" />
                       Eliminar edificio
@@ -581,7 +667,7 @@ export const EditorBuildingsSubView = () => {
                 </div>
 
                 {/* Building Quick Metadata */}
-                <div className="grid grid-cols-3 gap-4 rounded-2xl bg-gray-50 p-4 border border-gray-200">
+                <div className="grid grid-cols-3 gap-4 rounded-xl bg-gray-50 p-4 border border-gray-200">
                   {/* Total pisos */}
                   <div className="flex items-center gap-3.5">
                     <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-page-blue text-white shadow-xs flex-shrink-0">
@@ -644,7 +730,7 @@ export const EditorBuildingsSubView = () => {
                         variant="outline"
                         color="red"
                         className="!w-auto flex items-center gap-2 text-sm font-bold"
-                        onClick={() => setIsDeleteFloorModalOpen(true)}
+                        onClick={handleRequestDeleteFloor}
                       >
                         <TrashIcon className="w-4 h-4" />
                         Eliminar piso
@@ -704,7 +790,7 @@ export const EditorBuildingsSubView = () => {
                     )}
 
                     {!areRoomsLoading && displayedRooms.length === 0 && (
-                      <div className="flex flex-col items-center justify-center py-8 text-center border-2 border-dashed border-gray-200 rounded-2xl">
+                      <div className="flex flex-col items-center justify-center py-8 text-center border-2 border-dashed border-gray-200 rounded-xl">
                         <DoorIcon className="w-8 h-8 text-gray-300 mb-1" />
                         <span className="text-sm font-semibold text-gray-500">
                           {selectedFloor === 'all'
@@ -718,7 +804,7 @@ export const EditorBuildingsSubView = () => {
                       return (
                         <div
                           key={room.id}
-                          className="group flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-3.5 hover:border-gray-300 transition-colors"
+                          className="group flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-3.5 hover:border-gray-300 transition-colors"
                         >
                           <div className="flex items-center gap-3.5 min-w-0">
                             <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-page-blue text-white shadow-xs flex-shrink-0">
@@ -732,9 +818,6 @@ export const EditorBuildingsSubView = () => {
                               <div className="flex items-center gap-2 mt-1">
                                 <span className="text-xs font-bold text-page-blue bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md leading-none">
                                   Piso {room.floor}
-                                </span>
-                                <span className="text-sm font-semibold text-gray-500">
-                                  {categoryMap.get(room.categoryId) ?? 'Sin categoría'}
                                 </span>
                               </div>
                             </div>
@@ -755,7 +838,7 @@ export const EditorBuildingsSubView = () => {
                               type="button"
                               title="Eliminar sala"
                               className="!w-10 !h-10 !rounded-xl shrink-0 !shadow-none border border-gray-200 hover:border-page-red hover:bg-red-50/70 active:!bg-page-red transition-colors [&>span]:!w-5 [&>span]:!h-5"
-                              onClick={() => setDeletingRoom(room)}
+                              onClick={() => handleRequestDeleteRoom(room)}
                             >
                               <TrashIcon className="w-5 h-5 pointer-events-none text-page-red" />
                             </SquareButton>
@@ -769,11 +852,74 @@ export const EditorBuildingsSubView = () => {
             )}
           </Panel>
         </div>
+
+        {/* Right Slide-in Filters Panel (Map-style) */}
+        <div
+          className={`fixed top-28 right-6 z-40 w-[calc(100%-2rem)] sm:w-[24rem] lg:w-[28.25rem] max-w-[28.25rem] transition-transform duration-500 ${
+            isFiltersPanelOpen ? 'translate-x-0' : 'translate-x-[150%]'
+          }`}
+        >
+          <Panel
+            withUctBorder={false}
+            size="lg"
+            outerClassName="w-full shadow-2xl"
+            innerClassName="p-5 flex flex-col gap-4"
+          >
+            <div className="flex items-center justify-between gap-2 flex-shrink-0">
+              <div className="flex items-center gap-3">
+                <FilterIcon className="w-7 h-7 shrink-0 text-page-blue" />
+                <h2 className="text-xl font-bold text-gray-800 leading-tight uppercase tracking-tight">
+                  Filtros
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {(entityFilter !== 'all' || Boolean(selectedCampus)) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEntityFilter('all');
+                      setSelectedCampus('');
+                    }}
+                    className="text-xs font-bold text-page-blue hover:underline cursor-pointer"
+                  >
+                    Limpiar
+                  </button>
+                )}
+                <CloseButton
+                  variant="ghost"
+                  size="lg"
+                  onClick={() => setIsFiltersPanelOpen(false)}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-4">
+              <Select
+                label="Tipo"
+                labelColor="text-gray-700"
+                options={typeOptions}
+                value={entityFilter}
+                onChange={(val) => setEntityFilter(val as EntityFilter)}
+                icon={<CubeIcon className="w-5 h-5 text-gray-700" />}
+              />
+
+              <Select
+                label="Campus"
+                labelColor="text-gray-700"
+                options={campusOptions}
+                value={selectedCampus}
+                onChange={setSelectedCampus}
+                icon={<BuildingIcon className="w-5 h-5 text-gray-700" />}
+              />
+            </div>
+          </Panel>
+        </div>
       </div>
 
       {/* Modal: Add Room */}
       <ModalOverlay isOpen={isAddRoomOpen} onClose={() => setIsAddRoomOpen(false)}>
-        <div className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Añadir nueva sala
@@ -791,28 +937,13 @@ export const EditorBuildingsSubView = () => {
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-gray-700 uppercase">Piso</label>
               <select
-                className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
+                className="w-full rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
                 value={newRoomFloor}
                 onChange={(e) => setNewRoomFloor(Number(e.target.value))}
               >
                 {floorsList.map((f) => (
                   <option key={f} value={f}>
                     Piso {f}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-gray-700 uppercase">Categoría</label>
-              <select
-                className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
-                value={newRoomCategoryId}
-                onChange={(e) => setNewRoomCategoryId(e.target.value)}
-              >
-                {(categories ?? []).map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
                   </option>
                 ))}
               </select>
@@ -828,7 +959,7 @@ export const EditorBuildingsSubView = () => {
               color="blue"
               className="flex-1 !w-auto"
               onClick={handleCreateRoom}
-              disabled={!newRoomName.trim() || !newRoomCategoryId || createRoom.isPending}
+              disabled={!newRoomName.trim() || createRoom.isPending}
             >
               {createRoom.isPending ? 'Creando...' : 'Crear sala'}
             </Button>
@@ -846,7 +977,7 @@ export const EditorBuildingsSubView = () => {
 
       {/* Modal: Edit Room */}
       <ModalOverlay isOpen={!!editingRoom} onClose={() => setEditingRoom(null)}>
-        <div className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Editar sala
@@ -864,28 +995,13 @@ export const EditorBuildingsSubView = () => {
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-gray-700 uppercase">Piso</label>
               <select
-                className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
+                className="w-full rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
                 value={editRoomFloor}
                 onChange={(e) => setEditRoomFloor(Number(e.target.value))}
               >
                 {floorsList.map((f) => (
                   <option key={f} value={f}>
                     Piso {f}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-gray-700 uppercase">Categoría</label>
-              <select
-                className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
-                value={editRoomCategoryId}
-                onChange={(e) => setEditRoomCategoryId(e.target.value)}
-              >
-                {(categories ?? []).map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
                   </option>
                 ))}
               </select>
@@ -901,7 +1017,7 @@ export const EditorBuildingsSubView = () => {
               color="blue"
               className="flex-1 !w-auto"
               onClick={handleSaveEditRoom}
-              disabled={!editRoomName.trim() || !editRoomCategoryId || updateRoom.isPending}
+              disabled={!editRoomName.trim() || updateRoom.isPending}
             >
               {updateRoom.isPending ? 'Guardando...' : 'Guardar cambios'}
             </Button>
@@ -917,30 +1033,9 @@ export const EditorBuildingsSubView = () => {
         </div>
       </ModalOverlay>
 
-      {/* Modal: Delete Room Confirmation */}
-      <ModalOverlay isOpen={!!deletingRoom} onClose={() => setDeletingRoom(null)}>
-        <TimedActionCard
-          title="Eliminar sala"
-          description={`¿Estás seguro de que deseas eliminar la sala "${deletingRoom?.name}"? Esta acción no se puede deshacer.`}
-          initialDurationMs={1500}
-          options={[
-            {
-              label: 'Cancelar',
-              color: 'gray',
-              onClick: () => setDeletingRoom(null),
-            },
-            {
-              label: 'Sí, eliminar',
-              color: 'red',
-              onClick: handleDeleteRoom,
-            },
-          ]}
-        />
-      </ModalOverlay>
-
       {/* Modal: Edit Building Properties */}
       <ModalOverlay isOpen={isEditBuildingOpen} onClose={() => setIsEditBuildingOpen(false)}>
-        <div className="w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(32rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Editar edificio
@@ -971,12 +1066,21 @@ export const EditorBuildingsSubView = () => {
               onChange={(e) => setEditBuildingSchedule(e.target.value)}
             />
 
-            <Input
-              label="Servicios (opcional, separados por coma)"
-              placeholder="Ej: Wifi, Baños, Biblioteca"
-              value={editBuildingServices}
-              onChange={(e) => setEditBuildingServices(e.target.value)}
-            />
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-gray-700 uppercase">Categoría</label>
+              <select
+                className="w-full rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
+                value={editBuildingCategoryId}
+                onChange={(e) => setEditBuildingCategoryId(e.target.value)}
+              >
+                <option value="">Sin categoría</option>
+                {(categories ?? []).map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             {updateBuilding.isError && (
               <span className="text-xs text-page-red">{updateBuilding.error.message}</span>
@@ -1006,7 +1110,7 @@ export const EditorBuildingsSubView = () => {
 
       {/* Modal: Edit Structure Properties */}
       <ModalOverlay isOpen={isEditStructureOpen} onClose={() => setIsEditStructureOpen(false)}>
-        <div className="w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(32rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               Editar estructura
@@ -1024,7 +1128,7 @@ export const EditorBuildingsSubView = () => {
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-gray-700 uppercase">Categoría</label>
               <select
-                className="w-full rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
+                className="w-full rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue"
                 value={editStructureCategoryId}
                 onChange={(e) => setEditStructureCategoryId(e.target.value)}
               >
@@ -1057,101 +1161,6 @@ export const EditorBuildingsSubView = () => {
             </Button>
           </div>
         </div>
-      </ModalOverlay>
-
-      {/* Modal: Delete Building Confirmation */}
-      <ModalOverlay
-        isOpen={isDeleteBuildingModalOpen}
-        onClose={() => setIsDeleteBuildingModalOpen(false)}
-      >
-        <TimedActionCard
-          title="Eliminar Edificio"
-          description={`¿Estás seguro de que deseas eliminar el edificio "${selectedBuilding?.name}"? Esta acción no se puede deshacer.`}
-          initialDurationMs={1500}
-          options={[
-            {
-              label: 'Cancelar',
-              color: 'gray',
-              onClick: () => setIsDeleteBuildingModalOpen(false),
-            },
-            {
-              label: 'Sí, eliminar',
-              color: 'red',
-              onClick: () => {
-                if (!selectedBuilding) return;
-                const bName = selectedBuilding.name || 'Edificio';
-                deleteBuilding.mutate(selectedBuilding.id, {
-                  onSuccess: () => {
-                    setIsDeleteBuildingModalOpen(false);
-                    setSelectedId(null);
-                    notifyEditor(`Edificio "${bName}" eliminado.`);
-                  },
-                });
-              },
-            },
-          ]}
-        />
-      </ModalOverlay>
-
-      {/* Modal: Delete Structure Confirmation */}
-      <ModalOverlay
-        isOpen={isDeleteStructureModalOpen}
-        onClose={() => setIsDeleteStructureModalOpen(false)}
-      >
-        <TimedActionCard
-          title="Eliminar Estructura"
-          description={`¿Estás seguro de que deseas eliminar la estructura "${selectedStructure?.name}"? Esta acción no se puede deshacer.`}
-          initialDurationMs={1500}
-          options={[
-            {
-              label: 'Cancelar',
-              color: 'gray',
-              onClick: () => setIsDeleteStructureModalOpen(false),
-            },
-            {
-              label: 'Sí, eliminar',
-              color: 'red',
-              onClick: () => {
-                if (!selectedStructure) return;
-                const sName = selectedStructure.name || 'Estructura';
-                deleteStructure.mutate(selectedStructure.id, {
-                  onSuccess: () => {
-                    setIsDeleteStructureModalOpen(false);
-                    setSelectedId(null);
-                    notifyEditor(`Estructura "${sName}" eliminada.`);
-                  },
-                });
-              },
-            },
-          ]}
-        />
-      </ModalOverlay>
-
-      {/* Modal: Delete Floor Confirmation (Visual) */}
-      <ModalOverlay
-        isOpen={isDeleteFloorModalOpen}
-        onClose={() => setIsDeleteFloorModalOpen(false)}
-      >
-        <TimedActionCard
-          title="Eliminar Piso"
-          description={`¿Estás seguro de que deseas eliminar el piso del edificio "${selectedBuilding?.name}"?`}
-          initialDurationMs={1500}
-          options={[
-            {
-              label: 'Cancelar',
-              color: 'gray',
-              onClick: () => setIsDeleteFloorModalOpen(false),
-            },
-            {
-              label: 'Sí, eliminar',
-              color: 'red',
-              onClick: () => {
-                setIsDeleteFloorModalOpen(false);
-                notifyEditor('Piso eliminado con éxito.');
-              },
-            },
-          ]}
-        />
       </ModalOverlay>
     </div>
   );

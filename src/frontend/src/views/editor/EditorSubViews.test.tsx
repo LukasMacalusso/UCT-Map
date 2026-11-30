@@ -7,6 +7,9 @@ import { EditorFiltersSubView } from './EditorFiltersSubView';
 import { EditorCampusSubView } from './EditorCampusSubView';
 import { EditorMapSubView } from './EditorMapSubView';
 import { EditorBuildingsSubView } from './EditorBuildingsSubView';
+import { ModalOverlay } from '../../components/layout/ModalOverlay';
+import { TimedActionCard } from '../../components/ui/TimedActionCard';
+import { useUiState } from '../../states/uiState';
 import { renderWithQueryClient } from '../../test/renderWithQueryClient';
 
 const mockCreateCampus = vi.fn();
@@ -152,9 +155,28 @@ vi.mock('../../modules/map/campusMapUtils', async (importOriginal) => {
   };
 });
 
+const GlobalAlertOutlet = () => {
+  const globalAlert = useUiState((state) => state.globalAlert);
+  const closeAlert = useUiState((state) => state.closeAlert);
+  return (
+    <ModalOverlay isOpen={!!globalAlert} onClose={closeAlert}>
+      {globalAlert && (
+        <TimedActionCard
+          key={globalAlert.id}
+          title={globalAlert.title}
+          description={globalAlert.description}
+          initialDurationMs={globalAlert.initialDurationMs}
+          options={globalAlert.options}
+        />
+      )}
+    </ModalOverlay>
+  );
+};
+
 describe('Editor SubViews', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useUiState.setState({ activePanel: 'none', editorToast: null, globalAlert: null });
   });
 
   describe('CampusCameraInfo', () => {
@@ -281,6 +303,7 @@ describe('Editor SubViews', () => {
       renderWithQueryClient(
         <MemoryRouter>
           <EditorFiltersSubView />
+          <GlobalAlertOutlet />
         </MemoryRouter>,
       );
 
@@ -407,6 +430,7 @@ describe('Editor SubViews', () => {
       renderWithQueryClient(
         <MemoryRouter>
           <EditorCampusSubView />
+          <GlobalAlertOutlet />
         </MemoryRouter>,
       );
 
@@ -455,6 +479,7 @@ describe('Editor SubViews', () => {
       renderWithQueryClient(
         <MemoryRouter initialEntries={['/edition/buildings?id=b1&type=building']}>
           <EditorBuildingsSubView />
+          <GlobalAlertOutlet />
         </MemoryRouter>,
       );
 

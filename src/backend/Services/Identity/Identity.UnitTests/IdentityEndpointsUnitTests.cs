@@ -1,3 +1,4 @@
+using ErrorOr;
 using Identity.API.Controllers;
 using Identity.Application.DTOs;
 using Identity.Application.Handlers;
@@ -52,6 +53,7 @@ public sealed class IdentityEndpointsUnitTests
     {
         var controller = CreateController(
             userQuery: new StubUserQuery(null));
+        controller.ControllerContext = TestUserContext.Admin();
 
         var result = await controller.GetById(
             "missing-user",
@@ -112,10 +114,12 @@ public sealed class IdentityEndpointsUnitTests
     private sealed class StubRegistrationService(RegisteredUserResponse? result)
         : IUserRegistrationService
     {
-        public Task<RegisteredUserResponse?> RegisterAsync(
+        public Task<ErrorOr<RegisteredUserResponse>> RegisterAsync(
             RegisterRequest request,
             CancellationToken cancellationToken = default) =>
-            Task.FromResult(result);
+            Task.FromResult<ErrorOr<RegisteredUserResponse>>(result is null
+                ? Error.Failure(code: "Identity.Register.Failed", description: "Unable to register the user.")
+                : result);
     }
 
     private sealed class StubUserQuery(

@@ -1,13 +1,55 @@
+using System;
+using System.Collections.Generic;
 using System.Text;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Campus.Infrastructure.Persistence;
 using Campus.Infrastructure.Persistence.Repositories;
 using Campus.Domain.Interfaces;
 using Campus.Application.Handlers;
 
-var builder = WebApplication.CreateBuilder(args);
+const string MigrateArgument = "--migrate";
+
+var migrateOnly = false;
+var hostArguments = new List<string>();
+foreach (var argument in args)
+{
+    if (string.Equals(argument, MigrateArgument, StringComparison.OrdinalIgnoreCase))
+    {
+        migrateOnly = true;
+        continue;
+    }
+
+    hostArguments.Add(argument);
+}
+
+var builder = WebApplication.CreateBuilder(hostArguments.ToArray());
+
+if (migrateOnly)
+{
+    var migrationConnectionString = builder.Configuration.GetConnectionString("CampusDbMigrations");
+    if (!string.IsNullOrWhiteSpace(migrationConnectionString))
+    {
+        builder.Configuration["ConnectionStrings:CampusDb"] = migrationConnectionString;
+    }
+}
+
+builder.Services.AddDbContext<CampusDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("CampusDb")));
+builder.Services.AddScoped<CampusDatabaseInitializer>();
+
+if (migrateOnly)
+{
+    await using var migrationHost = builder.Build();
+    return await InitializeDatabaseAsync(migrationHost.Services, migrationHost.Configuration, migrationHost.Logger) ? 0 : 1;
+}
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -43,9 +85,6 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization();
 
-builder.Services.AddDbContext<CampusDbContext>(options =>
-        options.UseNpgsql(builder.Configuration.GetConnectionString("CampusDb")));
-
 // DI Registrations
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<ICampusRepository, CampusRepository>();
@@ -57,11 +96,18 @@ builder.Services.AddScoped<StructureHandler>();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+if (app.Configuration.GetValue("Database:ApplyMigrationsOnStartup", true))
 {
-    var context = scope.ServiceProvider.GetRequiredService<CampusDbContext>();
-    await context.Database.MigrateAsync();
-    await CampusDbContextSeed.SeedAsync(context);
+    if (!await InitializeDatabaseAsync(app.Services, app.Configuration, app.Logger))
+    {
+        throw new InvalidOperationException("Campus database initialization failed. See the previous log entries.");
+    }
+}
+else
+{
+    app.Logger.LogInformation(
+        "Database:ApplyMigrationsOnStartup is disabled. Run `dotnet Campus.API.dll {Argument}` as a release step.",
+        MigrateArgument);
 }
 
 if (app.Environment.IsDevelopment())
@@ -76,5 +122,22 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+return 0;
+
+static async Task<bool> InitializeDatabaseAsync(IServiceProvider services, IConfiguration configuration, ILogger logger)
+{
+    try
+    {
+        var lockTimeout = configuration.GetValue("Database:MigrationLockTimeoutSeconds", 120);
+        await using var scope = services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<CampusDatabaseInitializer>().InitializeAsync(lockTimeout);
+        return true;
+    }
+    catch (Exception exception)
+    {
+        logger.LogCritical(exception, "Campus database initialization failed.");
+        return false;
+    }
+}
 
 public partial class Program { }

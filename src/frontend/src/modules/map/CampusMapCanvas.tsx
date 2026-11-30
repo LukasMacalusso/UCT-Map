@@ -451,7 +451,7 @@ export const CampusMapCanvas = React.forwardRef<CampusMapHandle, CampusMapCanvas
 
         {(!MAPBOX_TOKEN || mapError) && (
           <div className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none p-4">
-            <div className="bg-white/95 rounded-2xl shadow-xl px-6 py-5 max-w-md text-center">
+            <div className="bg-white/95 rounded-xl shadow-xl px-6 py-5 max-w-md text-center">
               <p className="text-page-dark font-semibold">
                 {mapError ? 'No se pudo cargar el mapa' : 'Falta configurar Mapbox'}
               </p>
@@ -479,7 +479,7 @@ export const CampusMapCanvas = React.forwardRef<CampusMapHandle, CampusMapCanvas
                 <TargetIcon className="w-7 h-7" />
               </SquareButton>
 
-              <div className="flex flex-row rounded-2xl bg-page-white shadow-sm">
+              <div className="flex flex-row rounded-xl bg-page-white shadow-sm">
                 <SquareButton
                   onClick={handleZoomIn}
                   title="Acercar mapa"

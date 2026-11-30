@@ -3,6 +3,7 @@ import { screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ShowcaseView } from './ShowcaseView';
 import { renderWithQueryClient } from '../test/renderWithQueryClient';
+import { useUiState } from '../states/uiState';
 
 vi.mock('../hooks/useCampus', () => ({
   useCampuses: () => ({
@@ -26,7 +27,7 @@ vi.mock('../hooks/useCampus', () => ({
 describe('ShowcaseView', () => {
   it('renders showcase of all UI components without crashing and handles interactions', () => {
     vi.useFakeTimers();
-    const alertMock = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    useUiState.setState({ activePanel: 'none', editorToast: null, globalAlert: null });
 
     renderWithQueryClient(
       <MemoryRouter>
@@ -53,13 +54,12 @@ describe('ShowcaseView', () => {
 
     const confirmBtn = screen.getByText('Confirmar');
     fireEvent.click(confirmBtn);
-    expect(alertMock).toHaveBeenCalledWith('Confirmado!');
+    expect(useUiState.getState().globalAlert?.title).toBe('Confirmado!');
 
     const cancelBtn = screen.getAllByText('Cancelar')[0];
     fireEvent.click(cancelBtn);
-    expect(alertMock).toHaveBeenCalledWith('Cancelado!');
+    expect(useUiState.getState().globalAlert?.title).toBe('Cancelado!');
 
-    alertMock.mockRestore();
     vi.useRealTimers();
   });
 });

@@ -5,7 +5,6 @@ import { Button } from '../../components/ui/Button';
 import { SquareButton } from '../../components/ui/SquareButton';
 import { Input } from '../../components/ui/Input';
 import { ModalOverlay } from '../../components/layout/ModalOverlay';
-import { TimedActionCard } from '../../components/ui/TimedActionCard';
 import { queryKeys } from '../../api/queryKeys';
 import {
   useCategories,
@@ -70,10 +69,6 @@ export const EditorFiltersSubView = () => {
   const [categoryIcon, setCategoryIcon] = useState('book');
   const [categoryDescription, setCategoryDescription] = useState('');
 
-  // Deletion modal state
-  const [deletingCategory, setDeletingCategory] = useState<CategoryDto | null>(null);
-  const [deletionError, setDeletionError] = useState<string | null>(null);
-
   // Queries & Mutations
   const { data: categories, isLoading: isCategoriesLoading } = useCategories();
   const createCategory = useCreateCategory();
@@ -82,6 +77,7 @@ export const EditorFiltersSubView = () => {
   const deleteCategory = useDeleteCategory();
 
   const notifyEditor = useUiState((state) => state.notifyEditor);
+  const showAlert = useUiState((state) => state.showAlert);
 
   // Sorted Categories by order
   const sortedCategories = useMemo(() => {
@@ -145,21 +141,43 @@ export const EditorFiltersSubView = () => {
     }
   };
 
-  const handleDeleteCategory = () => {
-    if (!deletingCategory) return;
-    const catName = deletingCategory.name;
+  const handleDeleteCategory = (cat: CategoryDto) => {
+    const catName = cat.name;
 
-    deleteCategory.mutate(deletingCategory.id, {
+    deleteCategory.mutate(cat.id, {
       onSuccess: () => {
-        setDeletingCategory(null);
-        setDeletionError(null);
         notifyEditor(`Filtro "${catName}" eliminado.`);
       },
       onError: (err) => {
-        setDeletionError(
-          err.message || 'No se pudo eliminar el filtro. Puede estar asociado a edificios o salas.',
-        );
+        showAlert({
+          title: 'No se pudo eliminar el filtro',
+          description:
+            err.message ||
+            'No se pudo eliminar el filtro. Puede estar asociado a edificios o salas.',
+          color: 'gray',
+          confirmLabel: 'Entendido',
+        });
       },
+    });
+  };
+
+  const handleRequestDeleteCategory = (cat: CategoryDto) => {
+    showAlert({
+      title: 'Eliminar filtro',
+      description: `¿Estás seguro de que deseas eliminar el filtro "${cat.name}"? Los edificios y salas que tengan este filtro asignado quedarán sin categoría. Esta acción no se puede deshacer.`,
+      initialDurationMs: 1500,
+      options: [
+        {
+          label: 'Cancelar',
+          color: 'gray',
+          onClick: () => {},
+        },
+        {
+          label: 'Sí, eliminar',
+          color: 'red',
+          onClick: () => handleDeleteCategory(cat),
+        },
+      ],
     });
   };
 
@@ -314,7 +332,7 @@ export const EditorFiltersSubView = () => {
                       onDragOver={(e) => handleDragOver(e, cat.id)}
                       onDrop={(e) => handleDrop(e, cat.id)}
                       onDragEnd={handleDragEnd}
-                      className={`group/item flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-gray-200 bg-white transition-all cursor-move select-none ${
+                      className={`group/item flex items-center justify-between gap-3 p-3.5 rounded-xl border border-gray-200 bg-white transition-all cursor-move select-none ${
                         isItemDragged
                           ? 'opacity-30 bg-gray-100'
                           : 'hover:border-gray-300 hover:shadow-xs'
@@ -355,7 +373,7 @@ export const EditorFiltersSubView = () => {
                           type="button"
                           title="Eliminar filtro"
                           className="!w-9 !h-9 !rounded-xl shrink-0 !shadow-none border border-gray-200 hover:border-page-red transition-colors"
-                          onClick={() => setDeletingCategory(cat)}
+                          onClick={() => handleRequestDeleteCategory(cat)}
                         >
                           <TrashIcon className="w-4 h-4 pointer-events-none text-page-red" />
                         </SquareButton>
@@ -379,7 +397,7 @@ export const EditorFiltersSubView = () => {
         isOpen={isCategoryModalOpen}
         onClose={() => setIsCategoryModalOpen(false)}
       >
-        <div className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
+        <div className="w-[min(28rem,calc(100vw-2rem))] max-h-[calc(100vh-3rem)] overflow-y-auto bg-white rounded-xl p-6 shadow-2xl flex flex-col gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <h3 className="text-lg font-extrabold text-gray-800 uppercase tracking-tight">
               {editingCategory ? 'Editar filtro' : 'Nuevo filtro'}
@@ -398,11 +416,11 @@ export const EditorFiltersSubView = () => {
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-gray-700 uppercase">Ícono</label>
               <div className="flex items-center gap-2.5">
-                <div className="w-11 h-11 rounded-2xl bg-page-blue flex items-center justify-center text-white shrink-0 shadow-xs">
+                <div className="w-11 h-11 rounded-xl bg-page-blue flex items-center justify-center text-white shrink-0 shadow-xs">
                   <CategoryIcon icon={categoryIcon} className="w-5 h-5 text-white" />
                 </div>
                 <select
-                  className="flex-1 rounded-2xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue cursor-pointer"
+                  className="flex-1 rounded-xl border border-gray-200 p-3 text-sm font-semibold text-gray-800 focus:outline-none focus:border-page-blue cursor-pointer"
                   value={categoryIcon}
                   onChange={(e) => setCategoryIcon(e.target.value)}
                 >
@@ -455,52 +473,6 @@ export const EditorFiltersSubView = () => {
             </Button>
           </div>
         </div>
-      </ModalOverlay>
-
-      {/* Modal: Delete Category Confirmation */}
-      <ModalOverlay
-        isOpen={!!deletingCategory}
-        onClose={() => {
-          setDeletingCategory(null);
-          setDeletionError(null);
-        }}
-      >
-        <TimedActionCard
-          title={deletionError ? 'No se pudo eliminar el filtro' : 'Eliminar filtro'}
-          description={
-            deletionError ||
-            `¿Estás seguro de que deseas eliminar el filtro "${deletingCategory?.name}"? Los edificios y salas que tengan este filtro asignado quedarán sin categoría. Esta acción no se puede deshacer.`
-          }
-          initialDurationMs={deletionError ? 0 : 1500}
-          options={
-            deletionError
-              ? [
-                  {
-                    label: 'Entendido',
-                    color: 'gray',
-                    onClick: () => {
-                      setDeletingCategory(null);
-                      setDeletionError(null);
-                    },
-                  },
-                ]
-              : [
-                  {
-                    label: 'Cancelar',
-                    color: 'gray',
-                    onClick: () => {
-                      setDeletingCategory(null);
-                      setDeletionError(null);
-                    },
-                  },
-                  {
-                    label: 'Sí, eliminar',
-                    color: 'red',
-                    onClick: handleDeleteCategory,
-                  },
-                ]
-          }
-        />
       </ModalOverlay>
     </div>
   );

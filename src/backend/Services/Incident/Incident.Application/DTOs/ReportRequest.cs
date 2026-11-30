@@ -4,6 +4,11 @@ using Incident.Domain.Queries;
 
 namespace Incident.Application.DTOs;
 
+public record CreateComplaintRequest(
+    string Title,
+    string Description,
+    int Status);
+
 public record CreateReportRequest(
         Guid UserRefId,
         Guid StructureRefId,
@@ -11,13 +16,13 @@ public record CreateReportRequest(
         bool IsActive,
         DateTime ReportedAt,
         string? LostObjectId = null,
-        ComplaintDetails? Complaint = null);
+        CreateComplaintRequest? Complaint = null);
 
 public record TicketSearchRequest(
     Guid? UserRefId = null,
     Guid? StructureRefId = null,
     int? Type = null,
-    bool? IsActive = null,
+    bool? IsActive = true,
     TicketSortBy SortBy = TicketSortBy.ReportedAt,
     GeoPoint? Location = null,
     string? LostObjectId = null,
@@ -30,6 +35,10 @@ public record ComplaintSearchRequest(
     string? Title = null,
     string? Description = null,
     int? Status = null);
+
+public record ArchiveUpdateRequest(
+    bool IsActive
+);
 
 public record UpdateStatusReport(
     int Status,

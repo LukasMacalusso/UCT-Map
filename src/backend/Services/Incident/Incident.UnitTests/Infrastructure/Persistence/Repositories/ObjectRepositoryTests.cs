@@ -31,7 +31,6 @@ public class ObjectRepositoryTests
         Description = "Dejada en la biblioteca",
         Status = Objectenum.Pending,
         ReportedAt = new DateTime(2026, 10, 14, 20, 0, 0, DateTimeKind.Utc),
-        PhotoUrl = "https://campus.uct.cl/mochila.png",
         UserRefId = Guid.NewGuid()
     };
 
@@ -62,18 +61,22 @@ public class ObjectRepositoryTests
     public async Task UpdateStatusAsync_DevuelveSiSeModificoYActualizaLaEntidad(long modifiedCount, bool expected)
     {
         var entity = NewLostObject(ObjectId.GenerateNewId().ToString());
-        _collection.ReplaceOneAsync(
+        _collection.UpdateOneAsync(
                 Arg.Any<FilterDefinition<LostObject>>(),
-                Arg.Any<LostObject>(),
-                Arg.Any<ReplaceOptions>(),
+                Arg.Any<UpdateDefinition<LostObject>>(),
+                Arg.Any<UpdateOptions>(),
                 Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<ReplaceOneResult>(
-                new ReplaceOneResult.Acknowledged(1, modifiedCount, null)));
+            .Returns(Task.FromResult<UpdateResult>(
+                new UpdateResult.Acknowledged(1, modifiedCount, null)));
 
-        var result = await _repository.UpdateStatusAsync(entity, (int)Objectenum.Resolved);
+        var result = await _repository.UpdateStatusAsync(entity.Id!, (int)Objectenum.Resolved);
 
         Assert.Equal(expected, result);
-        Assert.Equal(Objectenum.Resolved, entity.Status);
+        await _collection.Received(1).UpdateOneAsync(
+            Arg.Any<FilterDefinition<LostObject>>(),
+            Arg.Any<UpdateDefinition<LostObject>>(),
+            Arg.Any<UpdateOptions>(),
+            Arg.Any<CancellationToken>());
     }
 
     [Fact]

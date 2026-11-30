@@ -27,7 +27,6 @@ public class ObjectRepositoryExtraTests : MongoTestBase
             Description = "Dejada en la biblioteca",
             Status = status,
             ReportedAt = reportedAt ?? new DateTime(2026, 10, 5, 10, 30, 0, DateTimeKind.Utc),
-            PhotoUrl = "https://campus.uct.cl/mochila.png",
             StructureRefId = structureId ?? Guid.NewGuid(),
             UserRefId = Guid.NewGuid()
         };

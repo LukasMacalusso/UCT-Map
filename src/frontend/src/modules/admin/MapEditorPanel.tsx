@@ -109,7 +109,7 @@ export const MapEditorPanel = ({
           </SquareButton>
 
           {/* Basic Marker Info Panel */}
-          <div className="h-14 px-4 bg-white rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between gap-3.5 min-w-[260px] max-w-sm animate-in fade-in slide-in-from-left-2">
+          <div className="h-14 px-4 bg-white rounded-xl shadow-sm border border-gray-100 flex items-center justify-between gap-3.5 min-w-[260px] max-w-sm animate-in fade-in slide-in-from-left-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <div
                 className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${

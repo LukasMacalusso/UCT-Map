@@ -29,6 +29,7 @@ export const MapView = () => {
   const [isDetailCardOpen, setIsDetailCardOpen] = React.useState(false);
   const [selectedCampus, setSelectedCampus] = React.useState('');
   const [heatmapMode, setHeatmapMode] = React.useState<HeatmapMode>('none');
+  const [selectedCategoryIds, setSelectedCategoryIds] = React.useState<string[]>([]);
 
   const { data: campuses, isLoading: areCampusesLoading } = useCampuses();
   const activeCampusId = selectedCampus || campuses?.[0]?.id || '';
@@ -71,9 +72,24 @@ export const MapView = () => {
   }, [heatmapMode, reportsData?.items, lostObjectsData?.items]);
 
   const markers: MapMarkerItem[] = React.useMemo(() => {
+    const filteredBuildings =
+      selectedCategoryIds.length === 0
+        ? (buildings ?? [])
+        : (buildings ?? []).filter((b) => {
+            const catId = b.categoryId ?? b.metadata?.categoryId;
+            return !!catId && selectedCategoryIds.includes(catId);
+          });
+
+    const filteredStructures =
+      selectedCategoryIds.length === 0
+        ? (structures ?? [])
+        : (structures ?? []).filter(
+            (s) => !!s.categoryId && selectedCategoryIds.includes(s.categoryId),
+          );
+
     const base = [
-      ...(buildings ?? []).map(toBuildingMarker),
-      ...(structures ?? []).map(toStructureMarker),
+      ...filteredBuildings.map(toBuildingMarker),
+      ...filteredStructures.map(toStructureMarker),
     ];
 
     if (heatmapMode === 'none') return base;
@@ -88,7 +104,7 @@ export const MapView = () => {
         heatmapIntensity: intensity,
       };
     });
-  }, [buildings, structures, heatmapMode, countsByEntityId]);
+  }, [buildings, structures, selectedCategoryIds, heatmapMode, countsByEntityId]);
 
   const mapRef = React.useRef<CampusMapHandle | null>(null);
   const cardCloseTimeoutRef = React.useRef<number | null>(null);
@@ -185,12 +201,16 @@ export const MapView = () => {
 
       {/* Side Panel */}
       <div
-        className={`absolute top-28 bottom-24 right-6 z-40 w-[28.25rem] flex flex-col gap-3 transition-transform duration-500 ${
+        className={`absolute top-28 bottom-6 lg:bottom-24 right-4 sm:right-6 z-40 w-[calc(100%-2rem)] sm:w-[24rem] lg:w-[28.25rem] max-w-[28.25rem] flex flex-col gap-3 transition-transform duration-500 ${
           isSidePanelOpen ? 'translate-x-0' : 'translate-x-[150%]'
         }`}
       >
         <div className="flex-1 min-h-0">
-          <MapSidePanel onClose={() => setIsSidePanelOpen(false)} />
+          <MapSidePanel
+            onClose={() => setIsSidePanelOpen(false)}
+            selectedCategoryIds={selectedCategoryIds}
+            onChangeSelectedCategoryIds={setSelectedCategoryIds}
+          />
         </div>
         <RoleGuard allowedRoles={OFFICIAL_ROLES}>
           <div className="shrink-0">
@@ -201,7 +221,7 @@ export const MapView = () => {
 
       {/* Details Slide-in Panel */}
       <div
-        className={`absolute top-28 bottom-6 left-6 z-40 w-[28.25rem] transition-transform duration-500 ${
+        className={`absolute top-28 bottom-6 left-4 sm:left-6 z-40 w-[calc(100%-2rem)] sm:w-[24rem] lg:w-[28.25rem] max-w-[28.25rem] transition-transform duration-500 ${
           isDetailCardOpen ? 'translate-x-0' : '-translate-x-[150%]'
         }`}
       >
