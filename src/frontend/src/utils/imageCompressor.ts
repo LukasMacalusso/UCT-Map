@@ -111,3 +111,75 @@ export const compressImagesToWebp = async (
 ): Promise<File[]> => {
   return Promise.all(files.map((file) => compressImageToWebp(file, options)));
 };
+
+export interface PreloadedImageFile extends File {
+  previewUrl?: string;
+}
+
+export const urlsToPreloadedFiles = (urls: string[]): PreloadedImageFile[] => {
+  return urls
+    .map((u) => u.trim())
+    .filter(Boolean)
+    .map((url, idx) => {
+      const file = new File(['preloaded'], `building-photo-${idx + 1}.webp`, {
+        type: 'image/webp',
+      }) as PreloadedImageFile;
+      file.previewUrl = url;
+      return file;
+    });
+};
+
+export const fileToDataUrl = (file: File): Promise<string> => {
+  const maybePreloaded = file as PreloadedImageFile;
+  if (maybePreloaded.previewUrl) {
+    return Promise.resolve(maybePreloaded.previewUrl);
+  }
+
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+    reader.onerror = () => reject(new Error('No se pudo leer la imagen'));
+    reader.readAsDataURL(file);
+  });
+};
+
+export const compressImagesToWebpDataUrls = async (
+  files: File[],
+  options: ImageCompressOptions = { maxDimension: 1280, quality: 0.78 },
+): Promise<string[]> => {
+  const results = await Promise.all(
+    files.map(async (file) => {
+      const maybePreloaded = file as PreloadedImageFile;
+      if (maybePreloaded.previewUrl) {
+        return maybePreloaded.previewUrl;
+      }
+      const compressed = await compressImageToWebp(file, options);
+      return fileToDataUrl(compressed);
+    }),
+  );
+  return results.filter(Boolean);
+};
+
+export const parseBuildingPhotos = (photoUrl?: string | null): string[] => {
+  if (!photoUrl || !photoUrl.trim()) return [];
+  const trimmed = photoUrl.trim();
+  if (trimmed.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((item): item is string => typeof item === 'string' && item.trim() !== '');
+      }
+    } catch {
+      return [trimmed];
+    }
+  }
+  return [trimmed];
+};
+
+export const serializeBuildingPhotos = (urls: string[]): string | null => {
+  const valid = urls.map((u) => u.trim()).filter(Boolean);
+  if (valid.length === 0) return null;
+  if (valid.length === 1) return valid[0];
+  return JSON.stringify(valid);
+};
+

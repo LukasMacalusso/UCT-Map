@@ -74,8 +74,6 @@ public class BuildingController : ControllerBase
             return BadRequest(new { message = "Coordinates out of valid range." });
         if (request.OpenTime.HasValue && request.CloseTime.HasValue && request.OpenTime >= request.CloseTime)
             return BadRequest(new { message = "OpenTime must be earlier than CloseTime." });
-        if (request.PhotoUrl != null && request.PhotoUrl.Length > 500)
-            return BadRequest(new { message = "PhotoUrl cannot exceed 500 characters." });
 
         var result = await _handler.CreateAsync(request, cancellationToken);
 
@@ -103,8 +101,6 @@ public class BuildingController : ControllerBase
             return BadRequest(new { message = "Coordinates out of valid range." });
         if (request.OpenTime.HasValue && request.CloseTime.HasValue && request.OpenTime >= request.CloseTime)
             return BadRequest(new { message = "OpenTime must be earlier than CloseTime." });
-        if (request.PhotoUrl != null && request.PhotoUrl.Length > 500)
-            return BadRequest(new { message = "PhotoUrl cannot exceed 500 characters." });
 
         var result = await _handler.UpdateAsync(id, request, cancellationToken);
 

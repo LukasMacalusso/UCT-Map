@@ -24,8 +24,7 @@ public class BuildingConfiguration : IEntityTypeConfiguration<Building>
                .IsRequired(false);
 
         builder.Property(b => b.PhotoUrl)
-               .IsRequired(false)
-               .HasMaxLength(500);
+               .IsRequired(false);
 
         builder.HasMany(b => b.Rooms)
                .WithOne(r => r.Building)

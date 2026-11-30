@@ -221,7 +221,7 @@ export const MapView = () => {
 
       {/* Details Slide-in Panel */}
       <div
-        className={`absolute top-28 bottom-6 left-4 sm:left-6 z-40 w-[calc(100%-2rem)] sm:w-[24rem] lg:w-[28.25rem] max-w-[28.25rem] transition-transform duration-500 ${
+        className={`absolute top-28 bottom-6 left-4 sm:left-6 z-40 w-[calc(100%-2rem)] sm:w-[22rem] lg:w-[25rem] max-w-[25rem] transition-transform duration-500 ${
           isDetailCardOpen ? 'translate-x-0' : '-translate-x-[150%]'
         }`}
       >

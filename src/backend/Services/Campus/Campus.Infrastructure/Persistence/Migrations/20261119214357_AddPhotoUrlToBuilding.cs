@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -13,8 +13,7 @@ namespace Campus.Infrastructure.Persistence.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "PhotoUrl",
                 table: "Buildings",
-                type: "character varying(500)",
-                maxLength: 500,
+                type: "text",
                 nullable: true);
         }
 

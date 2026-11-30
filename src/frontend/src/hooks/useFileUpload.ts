@@ -2,11 +2,12 @@ import { useState, useRef, type DragEvent } from 'react';
 
 interface UseFileUploadProps {
   maxFiles: number;
+  initialFiles?: File[];
   onFilesChange?: (files: File[]) => void;
 }
 
-export const useFileUpload = ({ maxFiles, onFilesChange }: UseFileUploadProps) => {
-  const [files, setFiles] = useState<File[]>([]);
+export const useFileUpload = ({ maxFiles, initialFiles = [], onFilesChange }: UseFileUploadProps) => {
+  const [files, setFiles] = useState<File[]>(() => initialFiles.slice(0, maxFiles));
   const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 

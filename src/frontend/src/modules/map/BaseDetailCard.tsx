@@ -35,8 +35,9 @@ export const BaseDetailCard = ({
   return (
     <Panel
       withUctBorder={withUctBorder}
+      size="lg"
       color="white"
-      outerClassName="rounded-xl w-full max-w-full min-h-full max-h-full"
+      outerClassName="rounded-xl !w-full max-w-full min-h-full max-h-full"
       innerClassName="p-5 flex flex-col justify-between h-full gap-4 overflow-y-auto"
     >
       <div className="flex flex-col gap-4 min-h-0 flex-1">

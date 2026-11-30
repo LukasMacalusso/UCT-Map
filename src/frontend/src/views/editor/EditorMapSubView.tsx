@@ -4,7 +4,12 @@ import { MapEditorPanel, type EditorMapTool } from '../../modules/admin/MapEdito
 import { EditorMapCanvas } from './EditorMapCanvas';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
+import { FileUpload } from '../../components/ui/FileUpload';
 import { ModalOverlay } from '../../components/layout/ModalOverlay';
+import {
+  compressImagesToWebpDataUrls,
+  serializeBuildingPhotos,
+} from '../../utils/imageCompressor';
 import { useUiState } from '../../states/uiState';
 import {
   useCampuses,
@@ -40,6 +45,8 @@ export const EditorMapSubView = () => {
   const [newFloorsCount, setNewFloorsCount] = useState(1);
   const [newCategoryId, setNewCategoryId] = useState('');
   const [createCampusId, setCreateCampusId] = useState('');
+  const [newBuildingFiles, setNewBuildingFiles] = useState<File[]>([]);
+  const [isCompressingPhotos, setIsCompressingPhotos] = useState(false);
 
   // Queries & Mutations
   const { data: campuses } = useCampuses();
@@ -128,6 +135,7 @@ export const EditorMapSubView = () => {
         setNewFloorsCount(1);
         setNewCategoryId(categories?.[0]?.id || '');
         setCreateCampusId(effectiveCampusId);
+        setNewBuildingFiles([]);
         setIsCreateOpen(true);
       } else {
         setSelectedMarker(null);
@@ -211,11 +219,22 @@ export const EditorMapSubView = () => {
   );
 
   // Submit creation
-  const handleSaveCreate = () => {
+  const handleSaveCreate = async () => {
     if (!pendingCoords || !newEntityName.trim() || !createCampusId) return;
     const [lng, lat] = pendingCoords;
 
     if (newEntityType === 'building') {
+      let photoUrl: string | null = null;
+      if (newBuildingFiles.length > 0) {
+        setIsCompressingPhotos(true);
+        try {
+          const compressedUrls = await compressImagesToWebpDataUrls(newBuildingFiles);
+          photoUrl = serializeBuildingPhotos(compressedUrls);
+        } finally {
+          setIsCompressingPhotos(false);
+        }
+      }
+
       createBuilding.mutate(
         {
           campusId: createCampusId,
@@ -224,6 +243,7 @@ export const EditorMapSubView = () => {
           floorsCount: Math.max(1, newFloorsCount),
           latitude: lat,
           longitude: lng,
+          photoUrl,
         },
         {
           onSuccess: (created) => {
@@ -440,6 +460,20 @@ export const EditorMapSubView = () => {
               </select>
             </div>
 
+            {newEntityType === 'building' && (
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-bold text-gray-700 uppercase">
+                  Imágenes del edificio (opcional, máx. 3)
+                </label>
+                <FileUpload
+                  maxFiles={3}
+                  label="ARRASTRA IMÁGENES AQUÍ"
+                  height="h-40"
+                  onFilesChange={setNewBuildingFiles}
+                />
+              </div>
+            )}
+
             {(createBuilding.isError || createStructure.error) && (
               <span className="text-xs text-page-red">
                 {createBuilding.error?.message || createStructure.error?.message}
@@ -457,10 +491,11 @@ export const EditorMapSubView = () => {
                 !newEntityName.trim() ||
                 !createCampusId ||
                 createBuilding.isPending ||
-                createStructure.isPending
+                createStructure.isPending ||
+                isCompressingPhotos
               }
             >
-              {createBuilding.isPending || createStructure.isPending
+              {isCompressingPhotos || createBuilding.isPending || createStructure.isPending
                 ? 'Creando...'
                 : 'Crear marcador'}
             </Button>

@@ -6,9 +6,12 @@ import { ImageControls } from '../media/ImageControls';
 import { ImagePagination } from '../media/ImagePagination';
 import PhotoIcon from '../../assets/svg/icons/icon_photo.svg?react';
 
+import type { PreloadedImageFile } from '../../utils/imageCompressor';
+
 interface FileUploadProps {
   label?: string;
   maxFiles?: number;
+  initialFiles?: File[];
   className?: string;
   width?: string;
   height?: string;
@@ -17,6 +20,7 @@ interface FileUploadProps {
 
 export const FileUpload = ({
   maxFiles = 3,
+  initialFiles,
   label = `ARRASTRA MÁXIMO ${maxFiles} IMÁGENES`,
   className = '',
   width = 'w-full',
@@ -32,7 +36,7 @@ export const FileUpload = ({
     handleDragOver,
     handleDragLeave,
     handleRemoveImage,
-  } = useFileUpload({ maxFiles, onFilesChange });
+  } = useFileUpload({ maxFiles, initialFiles, onFilesChange });
 
   const { currentIndex, next, prev, goTo, pause, resume } = useImageControls({
     totalItems: files.length,
@@ -88,7 +92,7 @@ export const FileUpload = ({
                 className={idx === currentIndex ? 'w-full h-full' : 'hidden'}
               >
                 <img
-                  src={URL.createObjectURL(file)}
+                  src={(file as PreloadedImageFile).previewUrl || URL.createObjectURL(file)}
                   alt={`Preview ${idx + 1}`}
                   className="w-full h-full object-cover block select-none pointer-events-none"
                 />
