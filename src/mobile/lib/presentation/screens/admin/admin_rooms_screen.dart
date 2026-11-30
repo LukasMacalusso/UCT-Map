@@ -24,7 +24,7 @@ class AdminRoomsScreen extends StatelessWidget {
   Widget build(BuildContext context) => SessionRequiredView(
     permission: AppPermission.manageUsers,
     builder: (_) => _Rooms(
-      key: ValueKey(ApiClientProvider.session.token),
+      key: ValueKey(ApiClientProvider.session.revision),
       buildingId: buildingId,
       buildingName: buildingName,
       floorsCount: floorsCount,
@@ -63,7 +63,11 @@ class _RoomsState extends State<_Rooms> {
       );
 
   void _reload() {
-    if (_authorized) setState(() => _rooms = _data.getRooms(widget.buildingId));
+    if (_authorized) {
+      setState(() {
+        _rooms = _data.getRooms(widget.buildingId);
+      });
+    }
   }
 
   Future<void> _close() async {

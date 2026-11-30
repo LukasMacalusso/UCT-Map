@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'package:uct_map/core/network/api_client_provider.dart';
 import 'package:uct_map/core/network/problem_details.dart';
 import 'package:uct_map/data/datasources/reports_remote_ds.dart';
 import 'package:uct_map/data/models/report_dto.dart';
@@ -620,6 +621,9 @@ void main() {
     );
 
     testWidgets('TicketsScreen renderiza listado y filtros', (tester) async {
+      ApiClientProvider.reset(
+        mockClient: MockClient((_) async => http.Response('[]', 200)),
+      );
       final fakeRepo = _FakeReportsRepository();
       fakeRepo.mockResponse = PaginatedReportsResponse(
         items: [

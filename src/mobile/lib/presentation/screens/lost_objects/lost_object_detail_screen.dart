@@ -25,7 +25,7 @@ class LostObjectDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SessionRequiredView(
     builder: (_) => _Detail(
-      key: ValueKey('${ApiClientProvider.session.token}:$objectId'),
+      key: ValueKey((ApiClientProvider.session.revision, objectId)),
       objectId: objectId,
       repository: repository ?? LostObjectsRepositoryImpl(),
       reportedByMe: reportedByMe,
@@ -67,7 +67,9 @@ class _DetailState extends State<_Detail> {
       actions: [
         IconButton(
           tooltip: 'Actualizar objeto',
-          onPressed: () => setState(() => _data = _load()),
+          onPressed: () => setState(() {
+            _data = _load();
+          }),
           icon: const Icon(Icons.refresh),
         ),
       ],
@@ -91,7 +93,9 @@ class _DetailState extends State<_Detail> {
                         : 'No se pudo cargar el objeto.',
                   ),
                   TextButton(
-                    onPressed: () => setState(() => _data = _load()),
+                    onPressed: () => setState(() {
+                      _data = _load();
+                    }),
                     child: const Text('Reintentar'),
                   ),
                 ],

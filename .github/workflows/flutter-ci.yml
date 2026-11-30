@@ -49,11 +49,44 @@ jobs:
         run: flutter pub get
 
       - name: Verify Code Formatting
-        run: dart format --output=none --set-exit-if-changed .
+        id: format-check
+        working-directory: ./src/mobile
+        run: |
+          set -o pipefail
+          dart format --output=none --set-exit-if-changed . | tee format-report.txt
         continue-on-error: true
 
       - name: Run Static Analysis
-        run: flutter analyze --no-fatal-infos
+        id: static-analysis
+        working-directory: ./src/mobile
+        run: |
+          set -o pipefail
+          flutter analyze --no-fatal-infos | tee analysis-report.txt
+
+      - name: Upload Static Analysis Report Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-analysis-report
+          path: |
+            src/mobile/analysis-report.txt
+            src/mobile/format-report.txt
+          if-no-files-found: ignore
+
+      - name: Publish Static Analysis Summary
+        if: always()
+        working-directory: ./src/mobile
+        run: |
+          echo "### Analisis Estatico y Formato (Flutter)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Verificacion | Estado |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| **dart format** | ${{ steps.format-check.outcome }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **flutter analyze --no-fatal-infos** | ${{ steps.static-analysis.outcome }} |" >> $GITHUB_STEP_SUMMARY
+          if [ -f analysis-report.txt ]; then
+            TAIL_LINE=$(tail -n 1 analysis-report.txt || true)
+            echo "| **Resultado del analizador** | \`$TAIL_LINE\` |" >> $GITHUB_STEP_SUMMARY
+          fi
 
   unit-tests:
     name: Unit & Widget Tests
@@ -85,7 +118,12 @@ jobs:
         run: flutter pub get
 
       - name: Run Tests with Coverage
-        run: flutter test --coverage
+        working-directory: ./src/mobile
+        env:
+          TZ: America/Santiago
+        run: |
+          mkdir -p coverage
+          flutter test --coverage --file-reporter json:coverage/test-results.json
 
       - name: Generate JaCoCo XML Coverage Report & Verify 90% Threshold
         if: always()
@@ -99,12 +137,16 @@ jobs:
           path: |
             src/mobile/coverage/jacoco.xml
             src/mobile/coverage/lcov.info
+            src/mobile/coverage/coverage-summary.md
+            src/mobile/coverage/test-results.json
           if-no-files-found: ignore
 
       - name: Generate Code Coverage Summary
         if: always()
         run: |
-          if [ -f coverage/lcov.info ]; then
+          if [ -f coverage/coverage-summary.md ]; then
+            cat coverage/coverage-summary.md >> $GITHUB_STEP_SUMMARY
+          elif [ -f coverage/lcov.info ]; then
             awk -F':' '
               /^LF:/ { lf += $2 }
               /^LH:/ { lh += $2 }
@@ -113,7 +155,7 @@ jobs:
                   pct = (lh / lf) * 100
                   target = 90.0
                   status = (pct >= target) ? "Cumplido (>= 90%)" : "En progreso (< 90%)"
-                  print "### Reporte de Cobertura JaCoCo (TI4-94)" >> ENVIRON["GITHUB_STEP_SUMMARY"]
+                  print "### Reporte de Cobertura JaCoCo" >> ENVIRON["GITHUB_STEP_SUMMARY"]
                   print "" >> ENVIRON["GITHUB_STEP_SUMMARY"]
                   print "| Metrica | Valor |" >> ENVIRON["GITHUB_STEP_SUMMARY"]
                   print "|---|---|" >> ENVIRON["GITHUB_STEP_SUMMARY"]
@@ -157,13 +199,34 @@ jobs:
         run: flutter pub get
 
       - name: Build Web
+        id: web-build
+        working-directory: ./src/mobile
         run: flutter build web --release
 
       - name: Upload Web Build Artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: web-release-build
           path: src/mobile/build/web
+          if-no-files-found: ignore
+
+      - name: Publish Web Build Summary
+        if: always()
+        working-directory: ./src/mobile
+        run: |
+          WEB_SIZE="N/A"
+          if [ -d build/web ]; then
+            WEB_SIZE=$(du -sh build/web | cut -f1)
+          fi
+          echo "### Compilacion Web (Flutter Web Release)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Propiedad | Valor |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| **Estado** | ${{ steps.web-build.outcome }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Directorio** | \`src/mobile/build/web\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Tamano del bundle** | \`$WEB_SIZE\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Artefacto publicado** | \`web-release-build\` |" >> $GITHUB_STEP_SUMMARY
 
   build-android:
     name: Build Android APK (Debug)
@@ -201,6 +264,8 @@ jobs:
         run: flutter pub get
 
       - name: Build Android Debug APK
+        id: apk-build
+        working-directory: ./src/mobile
         run: flutter build apk --debug
 
       - name: Upload Android APK Artifact
@@ -210,6 +275,24 @@ jobs:
           name: app-debug-apk
           path: src/mobile/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: ignore
+
+      - name: Publish Android APK Build Summary
+        if: always()
+        working-directory: ./src/mobile
+        run: |
+          APK_FILE="build/app/outputs/flutter-apk/app-debug.apk"
+          APK_SIZE="N/A"
+          if [ -f "$APK_FILE" ]; then
+            APK_SIZE=$(du -sh "$APK_FILE" | cut -f1)
+          fi
+          echo "### Compilacion Android APK (Debug)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Propiedad | Valor |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| **Estado** | ${{ steps.apk-build.outcome }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Archivo APK** | \`src/mobile/$APK_FILE\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Tamano del APK** | \`$APK_SIZE\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Artefacto publicado** | \`app-debug-apk\` |" >> $GITHUB_STEP_SUMMARY
 
   integration-tests:
     name: Mobile Integration Tests
@@ -247,4 +330,30 @@ jobs:
           flutter config --enable-linux-desktop
 
       - name: Run Mobile Integration Tests
-        run: xvfb-run -a flutter test integration_test/app_integration_test.dart -d linux
+        id: run-integration
+        working-directory: ./src/mobile
+        env:
+          TZ: America/Santiago
+        run: |
+          mkdir -p coverage
+          xvfb-run -a flutter test integration_test/app_integration_test.dart -d linux --file-reporter json:coverage/integration-test-results.json
+
+      - name: Upload Integration Test Results Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-test-report
+          path: src/mobile/coverage/integration-test-results.json
+          if-no-files-found: ignore
+
+      - name: Publish Integration Tests Summary
+        if: always()
+        run: |
+          echo "### Pruebas de Integracion Movil (Headless Linux)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Propiedad | Valor |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| **Suite** | \`src/mobile/integration_test/app_integration_test.dart\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Dispositivo** | \`linux (xvfb-run headless)\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Estado** | ${{ steps.run-integration.outcome }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Artefacto publicado** | \`integration-test-report\` |" >> $GITHUB_STEP_SUMMARY

@@ -4,6 +4,7 @@ import 'dart:io';
 void main(List<String> args) {
   final lcovFile = File('coverage/lcov.info');
   final outputFile = File('coverage/jacoco.xml');
+  final summaryFile = File('coverage/coverage-summary.md');
   const targetThreshold = 90.0;
   final failUnder = args.contains('--fail-under');
 
@@ -63,9 +64,11 @@ void main(List<String> args) {
   );
   xml.writeln('<report name="uct_map">');
 
-  for (final entry in packages.entries) {
-    final pkg = entry.key;
-    final pkgFiles = entry.value;
+  final pkgRows = <String>[];
+  final sortedPackages = packages.keys.toList()..sort();
+
+  for (final pkg in sortedPackages) {
+    final pkgFiles = packages[pkg]!;
     int pkgFound = 0;
     int pkgHit = 0;
 
@@ -74,6 +77,10 @@ void main(List<String> args) {
       pkgHit += f.linesHit;
     }
     final pkgMissed = pkgFound - pkgHit;
+    final pkgPct = pkgFound > 0 ? (pkgHit / pkgFound) * 100 : 100.0;
+    pkgRows.add(
+      '| `$pkg` | ${pkgFiles.length} | $pkgHit / $pkgFound | ${pkgPct.toStringAsFixed(2)}% |',
+    );
 
     xml.writeln('  <package name="$pkg">');
     for (final f in pkgFiles) {
@@ -115,10 +122,41 @@ void main(List<String> args) {
 
   outputFile.writeAsStringSync(xml.toString());
 
+  final statusLabel = coveragePct >= targetThreshold
+      ? 'Cumplido (>= ${targetThreshold.toStringAsFixed(0)}%)'
+      : 'En progreso (< ${targetThreshold.toStringAsFixed(0)}%)';
+
+  final md = StringBuffer()
+    ..writeln('### Reporte de Cobertura JaCoCo')
+    ..writeln()
+    ..writeln('| Metrica | Valor |')
+    ..writeln('|---|---|')
+    ..writeln('| **Archivos evaluados** | ${files.length} |')
+    ..writeln('| **Lineas evaluadas** | $totalFound |')
+    ..writeln('| **Lineas cubiertas** | $totalHit |')
+    ..writeln('| **Lineas no cubiertas** | $totalMissed |')
+    ..writeln(
+      '| **Porcentaje actual** | **${coveragePct.toStringAsFixed(2)}%** |',
+    )
+    ..writeln(
+      '| **Umbral objetivo** | **${targetThreshold.toStringAsFixed(2)}%** |',
+    )
+    ..writeln('| **Estado JaCoCo** | $statusLabel |')
+    ..writeln()
+    ..writeln('#### Desglose por paquete')
+    ..writeln()
+    ..writeln('| Paquete | Archivos | Lineas (Cubiertas / Total) | Cobertura |')
+    ..writeln('|---|---:|---:|---:|');
+  for (final row in pkgRows) {
+    md.writeln(row);
+  }
+  summaryFile.writeAsStringSync(md.toString());
+
   print('======================================================');
   print('          REPORTE DE COBERTURA JACOCO                 ');
   print('======================================================');
   print('Archivo generado: ${outputFile.path}');
+  print('Resumen Markdown: ${summaryFile.path}');
   print('Líneas evaluadas: $totalFound');
   print('Líneas cubiertas: $totalHit ($totalMissed no cubiertas)');
   print('Cobertura actual: ${coveragePct.toStringAsFixed(2)}%');
@@ -126,10 +164,10 @@ void main(List<String> args) {
   print('======================================================');
 
   if (coveragePct >= targetThreshold) {
-    print('✅ Cobertura cumple con el umbral del $targetThreshold%');
+    print('[OK] Cobertura cumple con el umbral del $targetThreshold%');
   } else {
     print(
-      '⚠️ Cobertura actual (${coveragePct.toStringAsFixed(2)}%) inferior al umbral del $targetThreshold%',
+      '[AVISO] Cobertura actual (${coveragePct.toStringAsFixed(2)}%) inferior al umbral del $targetThreshold%',
     );
     if (failUnder) {
       stderr.writeln(

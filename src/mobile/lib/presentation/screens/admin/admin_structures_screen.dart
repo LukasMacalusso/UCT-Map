@@ -20,7 +20,7 @@ class AdminStructuresScreen extends StatelessWidget {
   Widget build(BuildContext context) => SessionRequiredView(
     permission: AppPermission.manageUsers,
     builder: (_) => _Structures(
-      key: ValueKey(ApiClientProvider.session.token),
+      key: ValueKey(ApiClientProvider.session.revision),
       campus: campus,
     ),
   );
@@ -48,8 +48,11 @@ class _StructuresState extends State<_Structures> {
         ApiClientProvider.session.currentUser?.role,
       );
   void _reload() {
-    if (_authorized)
-      setState(() => _structures = _data.getStructures(widget.campus.id));
+    if (_authorized) {
+      setState(() {
+        _structures = _data.getStructures(widget.campus.id);
+      });
+    }
   }
 
   Future<void> _edit([Structure? structure]) async {
