@@ -4,7 +4,13 @@ import { useUiState } from './uiState';
 describe('uiState', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    useUiState.setState({ activePanel: 'none', editorToast: null, globalAlert: null });
+    vi.clearAllTimers();
+    useUiState.setState({
+      activePanel: 'none',
+      inspectedUserId: null,
+      editorToast: null,
+      globalAlert: null,
+    });
   });
 
   it('opens and closes panel', () => {
@@ -22,6 +28,26 @@ describe('uiState', () => {
 
     vi.advanceTimersByTime(4200);
     expect(useUiState.getState().editorToast).toBeNull();
+  });
+
+  it('replaces the previous toast and clears its timer', () => {
+    useUiState.getState().notifyEditor('Primero');
+    useUiState.getState().notifyEditor('Segundo');
+
+    expect(useUiState.getState().editorToast?.message).toBe('Segundo');
+
+    vi.advanceTimersByTime(4200);
+    expect(useUiState.getState().editorToast).toBeNull();
+  });
+
+  it('opens a profile with or without a specific user id', () => {
+    useUiState.getState().openUserProfile('user-1');
+    expect(useUiState.getState().activePanel).toBe('userProfile');
+    expect(useUiState.getState().inspectedUserId).toBe('user-1');
+
+    useUiState.getState().openUserProfile();
+    expect(useUiState.getState().activePanel).toBe('userProfile');
+    expect(useUiState.getState().inspectedUserId).toBeNull();
   });
 
   it('shows and closes global alert with default confirm option and custom options', () => {

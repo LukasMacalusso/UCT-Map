@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { IncidentCard } from './IncidentCard';
 import { PublishReportCard } from './PublishReportCard';
 import { ChangeReportStatusModal } from './ChangeReportStatusModal';
@@ -53,6 +53,13 @@ describe('Incidents modules', () => {
 
       expect(screen.getByText('Fuga de agua')).toBeInTheDocument();
       expect(screen.getByText(/"Hay una fuga en el piso 2"/i)).toBeInTheDocument();
+
+      const settingsBtn = screen.getByRole('button', { name: /ajustes del reporte/i });
+      fireEvent.click(settingsBtn);
+
+      const dialog = screen.getByRole('dialog');
+      expect(dialog.parentElement).toHaveClass('fixed');
+      expect(dialog.parentElement?.parentElement).toBe(document.body);
 
       const changeBtn = screen.getByRole('button', { name: /cambiar estado/i });
       fireEvent.click(changeBtn);
@@ -128,6 +135,47 @@ describe('Incidents modules', () => {
         }),
         expect.any(Object),
       );
+    });
+
+    it('renders nothing without a report and syncs when the report changes', () => {
+      const onClose = vi.fn();
+      const first: ReportDto = {
+        id: 'r1',
+        userRefId: 'u1',
+        structureRefId: 's1',
+        ticketType: TicketStatus.Pending,
+        isActive: true,
+        reportedAt: '2026-11-03',
+        complaintDetails: { title: 'Gotera', description: 'Gotera en techo' },
+        lostObjectId: null,
+      };
+      const { rerender } = render(
+        <ChangeReportStatusModal isOpen={true} onClose={onClose} report={null} />,
+      );
+
+      expect(screen.queryByText(/cambiar estado del reporte/i)).not.toBeInTheDocument();
+
+      rerender(
+        <ChangeReportStatusModal isOpen={true} onClose={onClose} report={first} />,
+      );
+      expect(screen.getByText(/Gotera/)).toBeInTheDocument();
+
+      const second: ReportDto = {
+        ...first,
+        id: 'r2',
+        ticketType: TicketStatus.Resolved,
+        complaintDetails: null,
+      };
+      rerender(
+        <ChangeReportStatusModal isOpen={true} onClose={onClose} report={second} />,
+      );
+      expect(screen.getByText(/Reporte de incidente/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /guardar estado/i })).toBeDisabled();
+
+      rerender(
+        <ChangeReportStatusModal isOpen={true} onClose={onClose} report={null} />,
+      );
+      expect(screen.queryByText(/cambiar estado del reporte/i)).not.toBeInTheDocument();
     });
   });
 });

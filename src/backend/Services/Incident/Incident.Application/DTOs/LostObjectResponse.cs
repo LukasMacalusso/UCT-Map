@@ -1,3 +1,5 @@
+using System;
+
 namespace Incident.Application.DTOs;
 
 public record LostObjectResponse(
@@ -7,7 +9,8 @@ public record LostObjectResponse(
     string Status,
     string lostObjectId,
     Guid StructureId,
-    IReadOnlyList<PhotoMetadataResponse>? Photos = null);
+    IReadOnlyList<PhotoMetadataResponse>? Photos = null,
+    Guid UserRefId = default);
 
 
 public record LostObjectDetailResponse(
@@ -17,7 +20,8 @@ public record LostObjectDetailResponse(
     string Status,
     string lostObjectId,
     Guid StructureId,
-    IReadOnlyList<PhotoDetailResponse>? Photos = null);
+    IReadOnlyList<PhotoDetailResponse>? Photos = null,
+    Guid UserRefId = default);
 
 public record LostObjectPageResponse(
     IReadOnlyList<LostObjectResponse> Items,

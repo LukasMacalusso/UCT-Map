@@ -157,7 +157,28 @@ describe('GlobalModals', () => {
     data.reportsPage = { items: [], totalPages: 1 };
     data.lostObjects = [];
     data.meetings = [];
-    useUiState.setState({ activePanel: 'none', editorToast: null, globalAlert: null });
+    useUiState.setState({
+      activePanel: 'none',
+      inspectedUserId: null,
+      editorToast: null,
+      globalAlert: null,
+    });
+  });
+
+  it('allows an admin inspecting another user profile to jump to administration with searchQuery', () => {
+    setupProfileData();
+    useUiState.getState().openUserProfile('t1');
+
+    renderModals();
+
+    expect(screen.getByText('Profesor Uno')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /cerrar sesión/i })).not.toBeInTheDocument();
+
+    const manageBtn = screen.getByRole('button', { name: /gestionar cuenta/i });
+    fireEvent.click(manageBtn);
+
+    expect(useUiState.getState().activePanel).toBe('none');
+    expect(screen.getByTestId('location')).toHaveTextContent('/administration');
   });
 
   it('renders the profile tabs with objects, incidents and meetings data', () => {

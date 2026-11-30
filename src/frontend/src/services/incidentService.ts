@@ -59,6 +59,14 @@ export const incidentService = {
     }
   },
 
+  archiveReport: async (id: string, isActive = false): Promise<void> => {
+    try {
+      await httpClient.patch(`/api/incident/reports/${id}/archive`, { isActive });
+    } catch (error) {
+      throw toApiError(error, 'Error al archivar el reporte');
+    }
+  },
+
   deleteReport: async (id: string): Promise<void> => {
     try {
       await httpClient.delete(`/api/incident/reports/${id}`);
@@ -73,25 +81,7 @@ export const incidentService = {
       const { data } = await httpClient.get<LostObjectPageApiDto>('/api/incident/lost-objects', {
         params,
       });
-      const mappedItems = data.items.map(mapLostObject);
-
-      const enrichedItems = await Promise.all(
-        mappedItems.map(async (item) => {
-          if (item.userRefId || !item.id) return item;
-          try {
-            const { data: ticketPage } = await httpClient.get<ReportPageDto>(
-              '/api/incident/reports',
-              { params: { lostObjectId: item.id, page: 1, pageSize: 1 } },
-            );
-            const authorId = ticketPage.items?.[0]?.userRefId;
-            return authorId ? { ...item, userRefId: authorId } : item;
-          } catch {
-            return item;
-          }
-        }),
-      );
-
-      return { ...data, items: enrichedItems };
+      return { ...data, items: data.items.map(mapLostObject) };
     } catch (error) {
       throw toApiError(error, 'Error al cargar los objetos perdidos');
     }
@@ -102,16 +92,7 @@ export const incidentService = {
       const { data } = await httpClient.get<LostObjectApiDto>(`/api/incident/lost-objects/${id}`);
       const mapped = mapLostObject(data);
       const objectId = mapped.id || id;
-      try {
-        const { data: ticketPage } = await httpClient.get<ReportPageDto>(
-          '/api/incident/reports',
-          { params: { lostObjectId: objectId, page: 1, pageSize: 1 } },
-        );
-        const authorId = ticketPage.items?.[0]?.userRefId;
-        return { ...mapped, id: objectId, lostObjectId: objectId, userRefId: authorId ?? mapped.userRefId };
-      } catch {
-        return { ...mapped, id: objectId, lostObjectId: objectId };
-      }
+      return { ...mapped, id: objectId, lostObjectId: objectId };
     } catch (error) {
       throw toApiError(error, 'Error al cargar el objeto perdido');
     }
@@ -123,15 +104,6 @@ export const incidentService = {
         '/api/incident/lost-objects',
         { ...payload, photoUrl: payload.photoUrl ?? '' },
       );
-
-      // Link the created LostObject to a base Ticket so the author (userRefId from JWT) is stored
-      await httpClient.post<{ id: string }>('/api/incident/reports', {
-        structureRefId: payload.structureId,
-        ticketType: TicketStatus.Pending,
-        isActive: true,
-        reportedAt: new Date().toISOString(),
-        lostObjectId: data.id,
-      });
 
       return data.id;
     } catch (error) {

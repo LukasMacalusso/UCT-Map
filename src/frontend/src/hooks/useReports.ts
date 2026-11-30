@@ -51,6 +51,16 @@ export const useUpdateReportStatus = () => {
   });
 };
 
+export const useArchiveReport = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, isActive = false }: { id: string; isActive?: boolean }) =>
+      incidentService.archiveReport(id, isActive),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.reports.all }),
+  });
+};
+
 export const useDeleteReport = () => {
   const queryClient = useQueryClient();
 

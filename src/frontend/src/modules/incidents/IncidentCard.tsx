@@ -1,13 +1,18 @@
+import { useState } from 'react';
 import { Panel } from '../../components/layout/Panel';
+import { ModalOverlay } from '../../components/layout/ModalOverlay';
 import { PhotoFrame } from '../../components/media/PhotoFrame';
 import { UserActionInfo } from '../../components/ui/UserActionInfo';
 import { IconText } from '../../components/ui/IconText';
 import { Tag } from '../../components/ui/Tag';
+import { Button } from '../../components/ui/Button';
+import { CloseButton } from '../../components/ui/ExitButton';
 import MapPinIcon from '../../assets/svg/icons/icon_location.svg?react';
 import BuildingIcon from '../../assets/svg/icons/icon_building.svg?react';
 import PencilIcon from '../../assets/svg/icons/icon_pencil.svg?react';
 import TrashIcon from '../../assets/svg/icons/icon_trash.svg?react';
-
+import BriefcaseIcon from '../../assets/svg/icons/icon_briefcase.svg?react';
+import SettingIcon from '../../assets/svg/icons/icon_setting.svg?react';
 
 export interface IncidentCardProps {
   campus?: string;
@@ -22,7 +27,10 @@ export interface IncidentCardProps {
   description: string;
   compact?: boolean;
   className?: string;
+  isArchived?: boolean;
+  onReporterClick?: () => void;
   onStatusChangeClick?: () => void;
+  onArchiveClick?: () => void;
   onDeleteClick?: () => void;
 }
 
@@ -39,9 +47,16 @@ export const IncidentCard = ({
   description,
   compact = false,
   className = '',
+  isArchived = false,
+  onReporterClick,
   onStatusChangeClick,
+  onArchiveClick,
   onDeleteClick,
 }: IncidentCardProps) => {
+  const [isActionsOpen, setIsActionsOpen] = useState(false);
+
+  const hasActions = Boolean(onStatusChangeClick || onArchiveClick || onDeleteClick);
+
   return (
     <Panel
       color="white"
@@ -65,11 +80,18 @@ export const IncidentCard = ({
               className={`${compact ? '!text-xs' : '!text-sm'} font-medium text-gray-600`}
             />
           </div>
-          <Tag label={status} color={statusColor} className={`${compact ? '!text-xs !px-2.5 !py-0.5' : '!text-xs !px-3 !py-1 font-semibold'} uppercase flex-shrink-0`} />
+          <Tag
+            label={status}
+            color={statusColor}
+            className={`${compact ? '!text-xs !px-2.5 !py-0.5' : '!text-xs !px-3 !py-1 font-semibold'} uppercase flex-shrink-0`}
+          />
         </div>
 
         {/* Incident image */}
-        <PhotoFrame src={photoUrl} className={`w-full ${compact ? 'h-28 rounded-xl' : 'h-52 rounded-xl'} object-cover mb-1 shadow-sm`} />
+        <PhotoFrame
+          src={photoUrl}
+          className={`w-full ${compact ? 'h-28 rounded-xl' : 'h-52 rounded-xl'} object-cover mb-1 shadow-sm`}
+        />
 
         {/* Incident name */}
         <h2 className={`${compact ? 'text-base' : 'text-xl'} font-bold text-gray-800 uppercase tracking-wide leading-tight line-clamp-2`}>
@@ -84,6 +106,7 @@ export const IncidentCard = ({
             avatarSrc={reporterAvatar}
             size="sm"
             className="!p-0 !bg-transparent"
+            onClick={onReporterClick}
           />
         )}
 
@@ -93,32 +116,101 @@ export const IncidentCard = ({
         </p>
       </div>
 
-      {/* Bottom Action: Change Status & Delete */}
-      {(onStatusChangeClick || onDeleteClick) && (
-        <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-end gap-2">
-          {onDeleteClick && (
-            <button
-              type="button"
-              onClick={onDeleteClick}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl border border-red-200 bg-red-50 text-page-red hover:bg-red-100/80 transition-all cursor-pointer shadow-2xs active:scale-95"
-              title="Eliminar reporte"
-            >
-              <TrashIcon className="w-3.5 h-3.5" />
-              <span>Eliminar</span>
-            </button>
-          )}
+      {/* Bottom Action: Single Settings Button & Modal Window */}
+      {hasActions && (
+        <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-end">
+          <Button
+            type="button"
+            variant="solid"
+            color={isActionsOpen ? 'blue' : 'gray'}
+            size="sm"
+            onClick={() => setIsActionsOpen(true)}
+            title="Ajustes del reporte"
+            aria-label="Ajustes del reporte"
+            className="!w-10 !h-10 !p-0 flex items-center justify-center"
+          >
+            <SettingIcon className="w-5 h-5" />
+          </Button>
 
-          {onStatusChangeClick && (
-            <button
-              type="button"
-              onClick={onStatusChangeClick}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl border border-gray-200 bg-gray-50 text-gray-700 hover:text-page-blue hover:border-page-blue/50 hover:bg-blue-50/70 transition-all cursor-pointer shadow-2xs active:scale-95"
-              title="Cambiar estado del reporte"
+          <ModalOverlay isOpen={isActionsOpen} onClose={() => setIsActionsOpen(false)}>
+            <Panel
+              withUctBorder={true}
+              color="white"
+              size="sm"
+              outerClassName="!w-[22rem] max-w-[90vw] shadow-2xl"
+              innerClassName="p-6 flex flex-col gap-4"
             >
-              <PencilIcon className="w-3.5 h-3.5" />
-              <span>Cambiar estado</span>
-            </button>
-          )}
+              <div className="flex items-start justify-between gap-2 pb-2 border-b border-gray-100">
+                <div className="flex flex-col min-w-0">
+                  <h3 className="text-lg font-bold text-gray-800 uppercase tracking-tight">
+                    Ajustes del reporte
+                  </h3>
+                  <span className="text-xs font-medium text-gray-500 truncate">{title}</span>
+                </div>
+                <CloseButton
+                  variant="ghost"
+                  size="md"
+                  onClick={() => setIsActionsOpen(false)}
+                />
+              </div>
+
+              <div className="flex flex-col gap-2.5">
+                {onStatusChangeClick && (
+                  <Button
+                    type="button"
+                    variant="solid"
+                    color="blue"
+                    size="md"
+                    onClick={() => {
+                      setIsActionsOpen(false);
+                      onStatusChangeClick();
+                    }}
+                    title="Cambiar estado del reporte"
+                    className="!w-full flex items-center justify-center gap-2"
+                  >
+                    <PencilIcon className="w-4 h-4" />
+                    <span>Cambiar estado</span>
+                  </Button>
+                )}
+
+                {onArchiveClick && (
+                  <Button
+                    type="button"
+                    variant="solid"
+                    color="yellow"
+                    size="md"
+                    onClick={() => {
+                      setIsActionsOpen(false);
+                      onArchiveClick();
+                    }}
+                    title={isArchived ? 'Desarchivar reporte' : 'Archivar reporte'}
+                    className="!w-full flex items-center justify-center gap-2"
+                  >
+                    <BriefcaseIcon className="w-4 h-4" />
+                    <span>{isArchived ? 'Desarchivar' : 'Archivar'}</span>
+                  </Button>
+                )}
+
+                {onDeleteClick && (
+                  <Button
+                    type="button"
+                    variant="solid"
+                    color="red"
+                    size="md"
+                    onClick={() => {
+                      setIsActionsOpen(false);
+                      onDeleteClick();
+                    }}
+                    title="Eliminar reporte"
+                    className="!w-full flex items-center justify-center gap-2"
+                  >
+                    <TrashIcon className="w-4 h-4" />
+                    <span>Eliminar</span>
+                  </Button>
+                )}
+              </div>
+            </Panel>
+          </ModalOverlay>
         </div>
       )}
     </Panel>

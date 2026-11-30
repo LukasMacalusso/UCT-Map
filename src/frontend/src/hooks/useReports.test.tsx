@@ -7,6 +7,7 @@ import {
   useReport,
   useCreateReport,
   useUpdateReportStatus,
+  useArchiveReport,
   useDeleteReport,
 } from './useReports';
 import { incidentService } from '../services/incidentService';
@@ -44,9 +45,10 @@ describe('useReports hooks', () => {
     expect(reportHook.current.data?.id).toBe('r1');
   });
 
-  it('report mutations: create, update, delete', async () => {
+  it('report mutations: create, update, archive, delete', async () => {
     vi.mocked(incidentService.createReport).mockResolvedValue('r1');
     vi.mocked(incidentService.updateReportStatus).mockResolvedValue();
+    vi.mocked(incidentService.archiveReport).mockResolvedValue();
     vi.mocked(incidentService.deleteReport).mockResolvedValue();
 
     const wrapper = createWrapper();
@@ -61,6 +63,12 @@ describe('useReports hooks', () => {
       await updateHook.current.mutateAsync({ id: 'r1', status: TicketStatus.Resolved });
     });
     expect(incidentService.updateReportStatus).toHaveBeenCalledWith('r1', TicketStatus.Resolved, undefined);
+
+    const { result: archiveHook } = renderHook(() => useArchiveReport(), { wrapper });
+    await act(async () => {
+      await archiveHook.current.mutateAsync({ id: 'r1', isActive: false });
+    });
+    expect(incidentService.archiveReport).toHaveBeenCalledWith('r1', false);
 
     const { result: deleteHook } = renderHook(() => useDeleteReport(), { wrapper });
     await act(async () => {

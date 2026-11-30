@@ -47,6 +47,7 @@ export interface UserProfilePanelProps {
   isCancellingMeeting?: boolean;
   onClose?: () => void;
   onLogout?: () => void;
+  onManageInAdmin?: () => void;
 }
 
 type ProfileTab = 'objects' | 'incidents' | 'meetings';
@@ -73,6 +74,7 @@ export const UserProfilePanel = ({
   isCancellingMeeting = false,
   onClose,
   onLogout,
+  onManageInAdmin,
 }: UserProfilePanelProps) => {
   const canViewObjects = Boolean(
     showAllTabs ||
@@ -145,6 +147,18 @@ export const UserProfilePanel = ({
           {onLogout && (
             <Button variant="outline" color="red" size="md" className="w-max px-6 font-bold tracking-wide mt-auto" onClick={onLogout}>
               CERRAR SESIÓN
+            </Button>
+          )}
+
+          {!onLogout && onManageInAdmin && (
+            <Button
+              variant="solid"
+              color="blue"
+              size="md"
+              className="!w-auto px-6 font-bold tracking-wide mt-auto"
+              onClick={onManageInAdmin}
+            >
+              GESTIONAR CUENTA
             </Button>
           )}
         </div>

@@ -179,6 +179,21 @@ describe('UI Components', () => {
     vi.useRealTimers();
   });
 
+  it('resets TimedActionCard when its duration changes', () => {
+    const options = [{ label: 'Continuar', onClick: vi.fn() }];
+    const { rerender } = render(
+      <TimedActionCard initialDurationMs={1000} options={options} />,
+    );
+
+    expect(screen.getByText('Continuar')).toBeDisabled();
+
+    rerender(<TimedActionCard initialDurationMs={0} options={options} />);
+    expect(screen.getByText('Continuar')).not.toBeDisabled();
+
+    rerender(<TimedActionCard initialDurationMs={500} options={options} />);
+    expect(screen.getByText('Continuar')).toBeDisabled();
+  });
+
   it('renders MapMarker', () => {
     render(<MapMarker color="blue" isActive={true} icon={<span>Marker</span>} />);
     expect(screen.getByText('Marker')).toBeInTheDocument();
@@ -213,5 +228,19 @@ describe('UI Components', () => {
     render(<UserActionInfo title="Juan Pérez" subtitle="Estudiante" />);
     expect(screen.getByText('Juan Pérez')).toBeInTheDocument();
     expect(screen.getByText('Estudiante')).toBeInTheDocument();
+  });
+
+  it('triggers UserActionInfo onClick with Enter and Space only', () => {
+    const onClick = vi.fn();
+    render(
+      <UserActionInfo title="Juan Pérez" subtitle="Estudiante" onClick={onClick} />,
+    );
+
+    const item = screen.getByRole('button');
+    fireEvent.keyDown(item, { key: 'Enter' });
+    fireEvent.keyDown(item, { key: ' ' });
+    fireEvent.keyDown(item, { key: 'a' });
+
+    expect(onClick).toHaveBeenCalledTimes(2);
   });
 });

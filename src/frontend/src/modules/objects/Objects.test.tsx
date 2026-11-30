@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { ObjectReportCard } from './ObjectReportCard';
 import { ReportLostObjectCard } from './ReportLostObjectCard';
 import { PublishReportCard } from './PublishReportCard';
@@ -59,6 +59,13 @@ describe('Objects modules', () => {
 
       expect(screen.getByText('Notebook Dell')).toBeInTheDocument();
       expect(screen.getByText('Biblioteca')).toBeInTheDocument();
+
+      const settingsBtn = screen.getByRole('button', { name: /ajustes del objeto/i });
+      fireEvent.click(settingsBtn);
+
+      const dialog = screen.getByRole('dialog');
+      expect(dialog.parentElement).toHaveClass('fixed');
+      expect(dialog.parentElement?.parentElement).toBe(document.body);
 
       const changeBtn = screen.getByRole('button', { name: /cambiar estado/i });
       fireEvent.click(changeBtn);
@@ -143,6 +150,85 @@ describe('Objects modules', () => {
         { id: 'lo1', status: LostObjectStatus.Resolved },
         expect.any(Object),
       );
+    });
+
+    it('renders nothing without an object and syncs when the object changes', () => {
+      const onClose = vi.fn();
+      const first: LostObjectDto = {
+        id: 'lo1',
+        lostObjectId: 'lo1',
+        title: 'Billetera',
+        description: 'Billetera negra',
+        reportedAt: '2026-11-03',
+        status: LostObjectStatus.Pending,
+        structureId: 's1',
+      };
+      const { rerender } = render(
+        <ChangeObjectStatusModal isOpen={true} onClose={onClose} lostObject={null} />,
+      );
+
+      expect(screen.queryByText(/cambiar estado del objeto/i)).not.toBeInTheDocument();
+
+      rerender(
+        <ChangeObjectStatusModal isOpen={true} onClose={onClose} lostObject={first} />,
+      );
+      expect(screen.getByText('Billetera')).toBeInTheDocument();
+
+      const second: LostObjectDto = {
+        ...first,
+        id: 'lo2',
+        lostObjectId: 'lo2',
+        title: 'Mochila',
+        status: LostObjectStatus.Resolved,
+      };
+      rerender(
+        <ChangeObjectStatusModal isOpen={true} onClose={onClose} lostObject={second} />,
+      );
+      expect(screen.getByText('Mochila')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /guardar estado/i })).toBeDisabled();
+
+      rerender(
+        <ChangeObjectStatusModal isOpen={true} onClose={onClose} lostObject={null} />,
+      );
+      expect(screen.queryByText(/cambiar estado del objeto/i)).not.toBeInTheDocument();
+    });
+
+    it('uses lostObjectId as fallback and ignores saves without any id', () => {
+      const onClose = vi.fn();
+      const fallback: LostObjectDto = {
+        lostObjectId: 'fallback-id',
+        title: 'Paraguas',
+        description: 'Paraguas azul',
+        reportedAt: '2026-11-03',
+        status: LostObjectStatus.Pending,
+        structureId: 's1',
+      };
+      const { rerender } = render(
+        <ChangeObjectStatusModal isOpen={true} onClose={onClose} lostObject={fallback} />,
+      );
+
+      fireEvent.click(screen.getByText('RESUELTO'));
+      fireEvent.click(screen.getByRole('button', { name: /guardar estado/i }));
+
+      expect(mockUpdateLostObjectStatus).toHaveBeenCalledWith(
+        { id: 'fallback-id', status: LostObjectStatus.Resolved },
+        expect.anything(),
+      );
+
+      mockUpdateLostObjectStatus.mockClear();
+
+      rerender(
+        <ChangeObjectStatusModal
+          isOpen={true}
+          onClose={onClose}
+          lostObject={{ ...fallback, lostObjectId: undefined }}
+        />,
+      );
+
+      fireEvent.click(screen.getByText('RESUELTO'));
+      fireEvent.click(screen.getByRole('button', { name: /guardar estado/i }));
+
+      expect(mockUpdateLostObjectStatus).not.toHaveBeenCalled();
     });
   });
 });

@@ -171,7 +171,7 @@ public class ReportsController : ControllerBase
                 return Problem(statusCode: statusCode, title: firstError.Description);
             });
     }
-    //[Authorize(Roles = "Admin,ObjectsOfficer,ComplaintsOfficer")]
+    [Authorize(Roles = "Admin,ObjectsOfficer,ComplaintsOfficer")]
     [HttpPatch("{id}/archive")]
     public async Task<IActionResult> ArchiveReports([FromRoute] string id, [FromBody] ArchiveUpdateRequest IsActive)
     {
