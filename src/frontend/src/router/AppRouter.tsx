@@ -34,7 +34,7 @@ export const AppRouter = () => {
 
         {/* Public general routes */}
         <Route path="/map" element={<MapView />} />
-        <Route path="/showcase" element={<ShowcaseView />} />
+        {import.meta.env.DEV && <Route path="/showcase" element={<ShowcaseView />} />}
 
         {/* Protected general routes */}
         <Route element={<ProtectedRoute unauthorizedTo="/login" />}>
