@@ -6,6 +6,9 @@ import '../../core/theme/app_colors.dart';
 import '../../domain/entities/schedule_meeting.dart';
 import '../../domain/entities/user_role.dart';
 import '../../domain/repositories/schedule_repository.dart';
+import '../screens/professors/consultation_booking_screen.dart';
+
+enum _MeetingAction { reschedule }
 
 class MeetingActions extends StatefulWidget {
   const MeetingActions({
@@ -13,10 +16,14 @@ class MeetingActions extends StatefulWidget {
     required this.meeting,
     required this.repository,
     required this.onChanged,
+    this.contactName,
+    this.locationName,
   });
   final ScheduleMeeting meeting;
   final ScheduleRepository repository;
   final VoidCallback onChanged;
+  final String? contactName;
+  final String? locationName;
 
   @override
   State<MeetingActions> createState() => _MeetingActionsState();
@@ -24,6 +31,43 @@ class MeetingActions extends StatefulWidget {
 
 class _MeetingActionsState extends State<MeetingActions> {
   bool _busy = false;
+
+  Future<void> _reschedule(MeetingRescheduleRepository repository) async {
+    if (_busy) return;
+    final session = ApiClientProvider.session;
+    final revision = session.revision;
+    final token = session.token;
+    final meeting = widget.meeting;
+    final contactName = widget.contactName;
+    final locationName = widget.locationName;
+    final onChanged = widget.onChanged;
+    final route = ModalRoute.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    setState(() => _busy = true);
+    final result = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => ConsultationBookingScreen.reschedule(
+          meeting: meeting,
+          repository: repository,
+          contactName: contactName,
+          locationName: locationName,
+        ),
+      ),
+    );
+    if (mounted) setState(() => _busy = false);
+    if (session.token != token ||
+        session.revision != revision ||
+        result == null) {
+      return;
+    }
+    if (result && route?.isCurrent == true && messenger?.mounted == true) {
+      messenger!.showSnackBar(
+        const SnackBar(content: Text('Cita reprogramada.')),
+      );
+    }
+    onChanged();
+  }
+
   static String _label(MeetingStatus status) => switch (status) {
     MeetingStatus.confirmed => 'Confirmar cita',
     MeetingStatus.completed => 'Marcar completada',
@@ -111,6 +155,10 @@ class _MeetingActionsState extends State<MeetingActions> {
           user?.id == widget.meeting.studentRefId,
     );
     if (actions.isEmpty) return const SizedBox.shrink();
+    final repository = widget.repository;
+    final canReschedule =
+        repository is MeetingRescheduleRepository &&
+        widget.meeting.canReschedule(DateTime.now());
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: _busy
@@ -125,10 +173,21 @@ class _MeetingActionsState extends State<MeetingActions> {
           : Semantics(
               container: true,
               button: true,
-              child: PopupMenuButton<MeetingStatus>(
+              child: PopupMenuButton<Object>(
                 tooltip: 'Acciones de la cita',
-                onSelected: _change,
+                onSelected: (action) {
+                  if (action is MeetingStatus) {
+                    _change(action);
+                  } else if (canReschedule) {
+                    _reschedule(repository);
+                  }
+                },
                 itemBuilder: (_) => [
+                  if (canReschedule)
+                    const PopupMenuItem(
+                      value: _MeetingAction.reschedule,
+                      child: Text('Reprogramar cita'),
+                    ),
                   for (final status in actions)
                     PopupMenuItem(value: status, child: Text(_label(status))),
                 ],

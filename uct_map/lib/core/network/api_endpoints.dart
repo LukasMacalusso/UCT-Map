@@ -72,6 +72,11 @@ class ApiEndpoints {
   static String professorOfficeHours(String teacherId) =>
       '/api/schedule/professors/$teacherId/office-hours';
   static const String scheduleMeetings = '/api/schedule/meetings';
+  static String meeting(String id) =>
+      '$scheduleMeetings/${Uri.encodeComponent(id)}';
+  static const String officeHours = '/api/schedule/office-hours';
+  static String officeHour(String id) =>
+      '$officeHours/${Uri.encodeComponent(id)}';
   static String meetingStatus(String meetingId) =>
       '/api/schedule/meetings/$meetingId/status';
 

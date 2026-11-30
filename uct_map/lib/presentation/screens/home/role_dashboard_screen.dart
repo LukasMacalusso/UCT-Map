@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../domain/entities/dashboard_academic_content.dart';
 
 import 'package:flutter/material.dart';
@@ -11,6 +13,7 @@ import '../../../domain/entities/app_permission.dart';
 import '../../../domain/entities/schedule_meeting.dart';
 import '../../../data/datasources/campus_remote_ds.dart';
 import '../../../data/repositories/identity_repository_impl.dart';
+import '../../../data/storage/meeting_review_storage.dart';
 import 'dashboard_academic_sections.dart';
 import '../../../domain/repositories/schedule_repository.dart';
 import '../../widgets/custom_drawer.dart';
@@ -70,28 +73,119 @@ class _Dashboard extends StatefulWidget {
   State<_Dashboard> createState() => _DashboardState();
 }
 
-class _DashboardState extends State<_Dashboard> {
+class _DashboardState extends State<_Dashboard> with WidgetsBindingObserver {
   final _session = ApiClientProvider.session;
-  Future<DashboardDay> _load() {
-    final token = _session.token;
-    return loadDashboardDay(
-      schedule: widget.repository,
-      identity: IdentityRepositoryImpl(),
-      campus: CampusRemoteDataSource(),
-      userId: _session.currentUser!.id,
-      teacher: widget.teacher,
-      checkSession: () {
-        if (!_session.isAuthenticated || _session.token != token)
-          throw StateError('La sesión cambió.');
-      },
-    );
+  late final _owner = _session.currentUser!.id;
+  static const _reviewStorage = MeetingReviewStorage();
+  Set<String> _reviewed = {};
+  Timer? _poll;
+  bool _loading = false;
+  bool _savingReview = false;
+  bool _reviewsReady = false;
+  late Future<DashboardDay> _data;
+
+  @override
+  void initState() {
+    super.initState();
+    _data = _load();
+    if (widget.teacher) {
+      unawaited(_readReviews());
+      WidgetsBinding.instance.addObserver(this);
+      _poll = Timer.periodic(const Duration(minutes: 1), (_) => _pollAgenda());
+    }
   }
 
-  late Future<DashboardDay> _data = _load();
+  Future<void> _readReviews() async {
+    var reviewed = <String>{};
+    try {
+      reviewed = await _reviewStorage.read(_owner);
+    } catch (_) {
+      // Sin almacenamiento, las revisiones se conservan durante esta sesión.
+    }
+    if (!mounted) return;
+    setState(() {
+      _reviewed = reviewed;
+      _reviewsReady = true;
+    });
+  }
 
-  Future<void> _open(String route) async {
+  @override
+  void dispose() {
+    _poll?.cancel();
+    if (widget.teacher) WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _pollAgenda();
+  }
+
+  void _pollAgenda() {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (mounted &&
+        widget.active &&
+        (lifecycle == null || lifecycle == AppLifecycleState.resumed) &&
+        ModalRoute.of(context)?.isCurrent == true) {
+      _reload();
+    }
+  }
+
+  Future<DashboardDay> _load() async {
     final token = _session.token;
-    final result = await Navigator.pushNamed(context, route);
+    final revision = _session.revision;
+    _loading = true;
+    try {
+      return await loadDashboardDay(
+        schedule: widget.repository,
+        identity: IdentityRepositoryImpl(),
+        campus: CampusRemoteDataSource(),
+        userId: _owner,
+        teacher: widget.teacher,
+        checkSession: () {
+          if (!_session.isAuthenticated ||
+              _session.revision != revision ||
+              _session.token != token) {
+            throw StateError('La sesión cambió.');
+          }
+        },
+      );
+    } finally {
+      _loading = false;
+    }
+  }
+
+  String _reviewKey(ScheduleMeeting meeting) =>
+      '${meeting.id}@${meeting.scheduledAt.millisecondsSinceEpoch}';
+
+  Future<void> _review(List<ScheduleMeeting> meetings) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (_savingReview) return;
+    setState(() {
+      _savingReview = true;
+      _reviewed = {
+        ..._reviewed.where(
+          (key) => (int.tryParse(key.split('@').last) ?? 0) >= now,
+        ),
+        ...meetings.map(_reviewKey),
+      };
+    });
+    try {
+      await _reviewStorage.save(_owner, _reviewed);
+    } catch (_) {
+      // El indicador ya se actualizó para la sesión actual.
+    } finally {
+      if (mounted) setState(() => _savingReview = false);
+    }
+  }
+
+  Future<void> _open(String route, {Object? arguments}) async {
+    final token = _session.token;
+    final result = await Navigator.pushNamed(
+      context,
+      route,
+      arguments: arguments,
+    );
     if (!mounted || token != _session.token) return;
     if (result == 0) {
       _tab(0);
@@ -118,6 +212,7 @@ class _DashboardState extends State<_Dashboard> {
   }
 
   void _reload() {
+    if (_loading) return;
     setState(() {
       _data = _load();
     });
@@ -351,92 +446,126 @@ class _DashboardState extends State<_Dashboard> {
     );
   }
 
-  Widget _scheduleSummary(DashboardDay day) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Card(
-        margin: EdgeInsets.zero,
-        color: Colors.white,
-        elevation: 1,
-        shadowColor: AppColors.uctBlue.withValues(alpha: 0.14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _nextHeader(day.next),
-              const SizedBox(height: 20),
-              if (day.next != null)
-                _meeting(day.next!, day, featured: true)
-              else
-                Text(
-                  widget.teacher
-                      ? 'No tienes consultas próximas. Revisa tu agenda y tus bloques de atención.'
-                      : 'No tienes consultas próximas. Puedes consultar la atención disponible en el directorio.',
-                ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => _open(
+  Widget _scheduleSummary(DashboardDay day) {
+    final unreviewed = widget.teacher && _reviewsReady
+        ? day.upcoming
+              .where((meeting) => !_reviewed.contains(_reviewKey(meeting)))
+              .toList()
+        : const <ScheduleMeeting>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Card(
+          margin: EdgeInsets.zero,
+          color: Colors.white,
+          elevation: 1,
+          shadowColor: AppColors.uctBlue.withValues(alpha: 0.14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _nextHeader(day.next),
+                const SizedBox(height: 20),
+                if (day.next != null)
+                  _meeting(day.next!, day, featured: true)
+                else
+                  Text(
                     widget.teacher
-                        ? AppRoutes.teacherSchedule
-                        : AppRoutes.myMeetings,
+                        ? 'No tienes consultas próximas. Revisa tu agenda y tus bloques de atención.'
+                        : 'No tienes consultas próximas. Puedes consultar la atención disponible en el directorio.',
                   ),
-                  icon: const Icon(Icons.calendar_month_outlined),
-                  label: Text(
-                    widget.teacher ? 'Ver mi agenda' : 'Ver mis citas',
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => _open(
+                      widget.teacher
+                          ? AppRoutes.teacherSchedule
+                          : AppRoutes.myMeetings,
+                      arguments: widget.teacher
+                          ? unreviewed.map((meeting) => meeting.id).toSet()
+                          : null,
+                    ),
+                    icon: const Icon(Icons.calendar_month_outlined),
+                    label: Text(
+                      widget.teacher ? 'Ver mi agenda' : 'Ver mis citas',
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
-      _section('Otras consultas de hoy', Icons.today_outlined, [
-        if (day.otherToday.isEmpty)
-          const Text(
-            'No tienes otras consultas pendientes para hoy.',
-            style: TextStyle(fontSize: 14, color: Color(0xFF526174)),
-          ),
-        for (final meeting in day.otherToday) _meeting(meeting, day),
-      ]),
-      if (widget.teacher)
-        _section('Atención de hoy', Icons.schedule_outlined, [
-          if (day.hoursUnavailable) ...[
-            const Text('No se pudo cargar tu horario de atención.'),
+        if (unreviewed.isNotEmpty)
+          _section('Citas por revisar', Icons.notifications_none, [
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                unreviewed.length == 1
+                    ? 'Hay una cita por revisar en tu agenda.'
+                    : 'Hay ${unreviewed.length} citas por revisar en tu agenda.',
+              ),
+            ),
             TextButton(
-              onPressed: _reload,
-              child: const Text('Reintentar atención'),
+              onPressed: _savingReview ? null : () => _review(unreviewed),
+              child: const Text('Marcar como revisadas'),
             ),
-          ] else if (day.hours.isEmpty)
+          ]),
+        _section('Otras consultas de hoy', Icons.today_outlined, [
+          if (day.otherToday.isEmpty)
             const Text(
-              'No tienes bloques de atención para hoy.',
+              'No tienes otras consultas pendientes para hoy.',
               style: TextStyle(fontSize: 14, color: Color(0xFF526174)),
-            )
-          else ...[
-            const Text(
-              'Horario de atención; no indica horas libres para reservar.',
             ),
-            const SizedBox(height: 12),
-            for (final hour in day.hours)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  '${hour.startLabel} – ${hour.endLabel}\n${day.locations[hour.structureRefId] ?? (hour.structureRefId == null ? 'Lugar no informado' : 'Lugar no disponible')}',
-                ),
-              ),
-          ],
+          for (final meeting in day.otherToday) _meeting(meeting, day),
         ]),
-      if (day.labelsIncomplete)
-        TextButton.icon(
-          onPressed: _reload,
-          icon: const Icon(Icons.refresh),
-          label: const Text('Reintentar nombres y lugares'),
-        ),
-    ],
-  );
+        if (widget.teacher)
+          _section('Atención de hoy', Icons.schedule_outlined, [
+            if (day.hoursUnavailable) ...[
+              const Text('No se pudo cargar tu horario de atención.'),
+              TextButton(
+                onPressed: _reload,
+                child: const Text('Reintentar atención'),
+              ),
+            ] else if (day.hours.isEmpty)
+              const Text(
+                'No tienes bloques de atención para hoy.',
+                style: TextStyle(fontSize: 14, color: Color(0xFF526174)),
+              )
+            else ...[
+              const Text(
+                'Horario de atención; no indica horas libres para reservar.',
+              ),
+              const SizedBox(height: 12),
+              for (final hour in day.hours)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    '${hour.startLabel} – ${hour.endLabel}\n${day.locations[hour.structureRefId] ?? (hour.structureRefId == null ? 'Lugar no informado' : 'Lugar no disponible')}',
+                  ),
+                ),
+            ],
+            if (widget.repository is TeacherScheduleRepository)
+              TextButton.icon(
+                onPressed: () =>
+                    _open(AppRoutes.teacherSchedule, arguments: true),
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Editar horarios de atención'),
+              ),
+          ]),
+        if (day.labelsIncomplete)
+          TextButton.icon(
+            onPressed: _reload,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Reintentar nombres y lugares'),
+          ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -484,7 +613,8 @@ class _DashboardState extends State<_Dashboard> {
             FutureBuilder<DashboardDay>(
               future: _data,
               builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done)
+                if (snapshot.connectionState != ConnectionState.done &&
+                    !snapshot.hasData)
                   return const LinearProgressIndicator();
                 if (snapshot.hasError)
                   return Column(

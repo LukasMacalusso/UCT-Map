@@ -4,10 +4,16 @@ import '../../core/theme/app_colors.dart';
 import '../../domain/entities/office_hour.dart';
 
 class OfficeHourCard extends StatelessWidget {
-  const OfficeHourCard({super.key, required this.hour, this.location});
+  const OfficeHourCard({
+    super.key,
+    required this.hour,
+    this.location,
+    this.actions,
+  });
 
   final OfficeHour hour;
   final String? location;
+  final Widget? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +82,20 @@ class OfficeHourCard extends StatelessWidget {
                 MediaQuery.textScalerOf(context).scale(14) > 18) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [day, const SizedBox(height: 16), details],
+                children: [
+                  if (actions case final menu?)
+                    Row(
+                      children: [
+                        Flexible(child: day),
+                        const Spacer(),
+                        menu,
+                      ],
+                    )
+                  else
+                    day,
+                  const SizedBox(height: 16),
+                  details,
+                ],
               );
             }
             return Row(
@@ -85,6 +104,7 @@ class OfficeHourCard extends StatelessWidget {
                 SizedBox(width: 100, child: day),
                 const SizedBox(width: 16),
                 Expanded(child: details),
+                ?actions,
               ],
             );
           },

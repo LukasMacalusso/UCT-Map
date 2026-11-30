@@ -67,7 +67,11 @@ class OfficeHour {
   });
 
   String get dayName {
-    switch (dayOfWeek) {
+    return dayLabel(dayOfWeek);
+  }
+
+  static String dayLabel(int day) {
+    switch (day) {
       case 1:
         return 'Lunes';
       case 2:
@@ -83,7 +87,7 @@ class OfficeHour {
       case 7:
         return 'Domingo';
       default:
-        return 'Día $dayOfWeek';
+        return 'Día $day';
     }
   }
 
@@ -129,4 +133,44 @@ class OfficeHour {
     'startTime': startTime,
     'endTime': endTime,
   };
+}
+
+class OfficeHourDraft {
+  const OfficeHourDraft({
+    required this.dayOfWeek,
+    required this.startTime,
+    required this.endTime,
+    this.structureRefId,
+  });
+
+  final int dayOfWeek;
+  final String startTime;
+  final String endTime;
+  final String? structureRefId;
+
+  String? get validationError {
+    if (dayOfWeek < DateTime.monday || dayOfWeek > DateTime.sunday) {
+      return 'Selecciona un día de la semana.';
+    }
+    try {
+      if (OfficeHour._timeTicks(endTime) <= OfficeHour._timeTicks(startTime)) {
+        return 'La hora de término debe ser posterior a la de inicio.';
+      }
+    } on FormatException {
+      return 'Usa el formato de 24 horas (HH:mm).';
+    }
+    return null;
+  }
+
+  Map<String, dynamic> toJson() {
+    final error = validationError;
+    if (error != null) throw ArgumentError(error);
+    String timeOnly(String time) => time.length == 5 ? '$time:00' : time;
+    return {
+      'dayOfWeek': dayOfWeek % 7,
+      'startTime': timeOnly(startTime),
+      'endTime': timeOnly(endTime),
+      'structureRefId': structureRefId,
+    };
+  }
 }

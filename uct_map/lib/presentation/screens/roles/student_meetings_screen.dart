@@ -137,6 +137,7 @@ class _StudentMeetingsState extends State<_StudentMeetings> {
   }
 
   void _reload() {
+    if (!mounted) return;
     setState(() {
       _data = _load();
     });
@@ -446,6 +447,8 @@ class _StudentMeetingsState extends State<_StudentMeetings> {
           meeting: meeting,
           repository: _repository,
           onChanged: _reload,
+          contactName: data.teachers[meeting.teacherRefId],
+          locationName: data.locations[meeting.structureRefId],
         ),
       ],
     );

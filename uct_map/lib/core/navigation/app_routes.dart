@@ -135,7 +135,12 @@ class AppRoutes {
       case teacherSchedule:
         return MaterialPageRoute(
           settings: settings,
-          builder: (_) => const TeacherScheduleScreen(),
+          builder: (_) => TeacherScheduleScreen(
+            focusOfficeHours: settings.arguments == true,
+            reviewIds: settings.arguments is Set<String>
+                ? settings.arguments as Set<String>
+                : const {},
+          ),
         );
       case manageUsers:
         return MaterialPageRoute(

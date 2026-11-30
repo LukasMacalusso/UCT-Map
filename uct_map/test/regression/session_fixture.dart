@@ -32,12 +32,18 @@ Future<SessionController> signIn(String role) async {
   }
 }
 
-Future<void> account(SessionController session, String id, String role) async {
+Future<void> account(
+  SessionController session,
+  String id,
+  String role, {
+  Object? name,
+}) async {
   await session.ready;
   final payload = {
     'sub': id,
     'email': '$id@uct.cl',
     'role': role,
+    if (name != null) 'name': name,
     'exp':
         DateTime.now().add(const Duration(hours: 1)).millisecondsSinceEpoch ~/
         1000,

@@ -12,10 +12,12 @@ class JwtClaims {
     required this.roles,
     required this.issuer,
     required this.audience,
+    this.name,
   });
 
   final String subject;
   final String email;
+  final String? name;
   final DateTime expiresAt;
   final List<UserRole> roles;
   final String issuer;
@@ -40,6 +42,7 @@ JwtClaims parseJwt(
     }
     final sub = payload['sub'];
     final mail = payload['email'];
+    final name = payload['name'];
     final exp = payload['exp'];
     if (sub is! String || sub.isEmpty) throw const FormatException('sub');
     if (mail is! String || mail.isEmpty) throw const FormatException('email');
@@ -71,6 +74,7 @@ JwtClaims parseJwt(
     return JwtClaims(
       subject: sub,
       email: mail,
+      name: name is String && name.trim().isNotEmpty ? name.trim() : null,
       expiresAt: DateTime.fromMillisecondsSinceEpoch(
         (exp * 1000).toInt(),
         isUtc: true,

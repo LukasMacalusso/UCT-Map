@@ -26,3 +26,21 @@ abstract class ScheduleRepository {
   });
   Future<bool> updateMeetingStatus(String meetingId, MeetingStatus status);
 }
+
+abstract class TeacherScheduleRepository extends ScheduleRepository {
+  Future<OfficeHour> createOfficeHour(OfficeHourDraft draft);
+  Future<OfficeHour> updateOfficeHour(OfficeHour hour, OfficeHourDraft draft);
+  Future<void> deleteOfficeHour(OfficeHour hour);
+}
+
+abstract class MeetingRescheduleRepository extends ScheduleRepository {
+  Future<List<BookingInterval>> getRescheduleIntervals(
+    ScheduleMeeting meeting,
+    DateTime date,
+  );
+  Future<void> rescheduleMeeting(ScheduleMeeting meeting, DateTime start);
+}
+
+class StaleMeetingException implements Exception {
+  const StaleMeetingException();
+}
