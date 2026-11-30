@@ -68,6 +68,7 @@ export const BaseDetailCard = ({
         {children}
       </div>
 
+      {/*
       <div className="flex flex-col gap-1.5 shrink-0 mt-auto pt-2">
         <div className="flex items-center gap-2.5">
           <Button
@@ -90,6 +91,8 @@ export const BaseDetailCard = ({
             <span>360°</span>
           </Button>
         </div>
+        */}
+
 
         {onReportProblem && (
           <RoleGuard allowedRoles={[Role.ComplaintsOfficer, Role.Admin]}>
