@@ -28,7 +28,7 @@ Before deploying this project to a production environment, ensure the following 
 ### API Gateway, Codebase & Architecture
 - [x] **CORS Security**: Removed `AllowAnyOrigin()` in API Gateway `Program.cs` and restricted `Cors:AllowedOrigins` in `appsettings.Production.json` exclusively to `https://uctmap.inf.uct.cl` (`FrontendPolicy`).
 - [x] **Allowed Hosts**: Removed wildcard `*` in `ApiGateway.API/appsettings.Production.json`, locking `AllowedHosts` to `uctmap.inf.uct.cl;uctmap-api.inf.uct.cl;api-gateway-kuberoapp`.
-- [x] **Code Cleanup**: Removed committed HTML coverage artifacts, duplicate Dockerfiles, and obsolete ignore entries; hardened root and frontend `.dockerignore` files so `.env*`, test suites, coverage reports, and local dev scripts (`seed.js`) are excluded from production Docker build contexts.
+- [x] **Code Cleanup**: Removed empty placeholder files, unused TypeScript interfaces, redundant `.gitkeep` files, HTML coverage artifacts, and duplicate Dockerfiles; restricted `/showcase` to development builds (`import.meta.env.DEV`); resolved all `MSB3277` and `NU1902`/`NU1903` NuGet vulnerability warnings (`0 Warning(s), 0 Error(s)` across `UCT-Map.slnx`); and hardened `.dockerignore` files.
 - [x] **MongoDB Domain Coupling**: Removed `MongoDB.Bson` package and `[BsonElement]` attributes from `Incident.Domain`; all BSON document mappings (`TicketMap`, `LostObjectMap`, `ComplainDetailsMap`, `GeoPointMap`) reside strictly in `Incident.Infrastructure` via `BsonClassMap` (`MongoDbConfiguration.RegisterClassMaps()`).
 
 ---
