@@ -81,26 +81,32 @@ class _DashboardState extends State<_Dashboard> with WidgetsBindingObserver {
   Timer? _poll;
   bool _loading = false;
   bool _savingReview = false;
-  late final Future<void> _reviewsReady;
+  bool _reviewsReady = false;
   late Future<DashboardDay> _data;
 
   @override
   void initState() {
     super.initState();
-    _reviewsReady = widget.teacher ? _readReviews() : Future.value();
     _data = _load();
     if (widget.teacher) {
+      unawaited(_readReviews());
       WidgetsBinding.instance.addObserver(this);
       _poll = Timer.periodic(const Duration(minutes: 1), (_) => _pollAgenda());
     }
   }
 
   Future<void> _readReviews() async {
+    var reviewed = <String>{};
     try {
-      _reviewed = await _reviewStorage.read(_owner);
+      reviewed = await _reviewStorage.read(_owner);
     } catch (_) {
       // Sin almacenamiento, las revisiones se conservan durante esta sesión.
     }
+    if (!mounted) return;
+    setState(() {
+      _reviewed = reviewed;
+      _reviewsReady = true;
+    });
   }
 
   @override
@@ -130,7 +136,6 @@ class _DashboardState extends State<_Dashboard> with WidgetsBindingObserver {
     final revision = _session.revision;
     _loading = true;
     try {
-      await _reviewsReady;
       return await loadDashboardDay(
         schedule: widget.repository,
         identity: IdentityRepositoryImpl(),
@@ -442,7 +447,7 @@ class _DashboardState extends State<_Dashboard> with WidgetsBindingObserver {
   }
 
   Widget _scheduleSummary(DashboardDay day) {
-    final unreviewed = widget.teacher
+    final unreviewed = widget.teacher && _reviewsReady
         ? day.upcoming
               .where((meeting) => !_reviewed.contains(_reviewKey(meeting)))
               .toList()
