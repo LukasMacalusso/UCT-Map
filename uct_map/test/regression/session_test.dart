@@ -70,6 +70,29 @@ class FailingStorage extends MemoryStorage {
 
 void main() {
   group('Persistencia y expiración', () {
+    test('el nombre se restaura y pertenece solo a la cuenta activa', () async {
+      final storage = MemoryStorage();
+      final session = SessionController(storage: storage);
+      addTearDown(session.dispose);
+      await roles.account(
+        session,
+        'teacher',
+        'Teacher',
+        name: '  Profesora de prueba  ',
+      );
+      expect(session.currentUser?.name, 'Profesora de prueba');
+
+      final restored = SessionController(storage: storage);
+      addTearDown(restored.dispose);
+      await restored.ready;
+      expect(restored.currentUser?.name, 'Profesora de prueba');
+      for (final name in [null, 123, '   ']) {
+        await roles.account(restored, 'student', 'Student', name: name);
+        expect(restored.currentUser?.id, 'student');
+        expect(restored.currentUser?.name, isNull);
+      }
+    });
+
     test('un fallo de lectura permite iniciar como invitado', () async {
       final session = SessionController(
         storage: FailingStorage()..failRead = true,
