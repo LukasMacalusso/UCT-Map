@@ -1,7 +1,6 @@
 import 'test_fonts.dart' show loadUiFonts;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uct_map/application/session/session_controller.dart';
 import 'package:uct_map/core/network/api_client_provider.dart';

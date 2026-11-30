@@ -48,8 +48,11 @@ class _StructuresState extends State<_Structures> {
         ApiClientProvider.session.currentUser?.role,
       );
   void _reload() {
-    if (_authorized)
-      setState(() => _structures = _data.getStructures(widget.campus.id));
+    if (_authorized) {
+      setState(() {
+        _structures = _data.getStructures(widget.campus.id);
+      });
+    }
   }
 
   Future<void> _edit([Structure? structure]) async {

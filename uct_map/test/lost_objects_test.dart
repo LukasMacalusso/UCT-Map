@@ -677,6 +677,10 @@ void main() {
     testWidgets(
       'LostObjectsScreen renderiza listado, chips de filtro y buscador',
       (tester) async {
+        ApiClientProvider.reset(
+          session: SessionController(storage: _AuthStorage()),
+          mockClient: MockClient((_) async => http.Response('[]', 200)),
+        );
         final fakeRepo = _FakeLostObjectsRepository();
         fakeRepo.mockResponse = const PaginatedLostObjectsResponse(
           items: [

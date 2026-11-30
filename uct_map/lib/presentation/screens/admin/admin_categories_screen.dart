@@ -41,7 +41,11 @@ class _CategoriesState extends State<_Categories> {
   Future<List<Category>> _load() async =>
       (await _data.getCategories())..sort((a, b) => a.order.compareTo(b.order));
   void _reload() {
-    if (_authorized) setState(() => _categories = _load());
+    if (_authorized) {
+      setState(() {
+        _categories = _load();
+      });
+    }
   }
 
   Future<void> _edit([Category? category]) async {

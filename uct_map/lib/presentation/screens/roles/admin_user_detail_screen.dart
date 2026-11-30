@@ -64,7 +64,9 @@ class _DetailState extends State<_Detail> {
       actions: [
         IconButton(
           tooltip: 'Actualizar cuenta',
-          onPressed: () => setState(() => _data = _load()),
+          onPressed: () => setState(() {
+            _data = _load();
+          }),
           icon: const Icon(Icons.refresh),
         ),
       ],
@@ -89,7 +91,9 @@ class _DetailState extends State<_Detail> {
                       : 'No se pudo cargar la cuenta.',
                 ),
                 TextButton(
-                  onPressed: () => setState(() => _data = _load()),
+                  onPressed: () => setState(() {
+                    _data = _load();
+                  }),
                   child: const Text('Reintentar'),
                 ),
               ],

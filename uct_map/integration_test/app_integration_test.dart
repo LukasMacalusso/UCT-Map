@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:uct_map/core/config/env_config.dart';
 import 'package:uct_map/core/network/api_client_provider.dart';
+import 'package:uct_map/data/storage/token_storage.dart';
 import 'package:uct_map/domain/repositories/auth_repository.dart';
 import 'package:uct_map/main.dart';
 import 'package:uct_map/presentation/navigation/main_navigation_screen.dart';
@@ -46,6 +47,16 @@ class _MockAuthRepo implements AuthRepository {
   }
 }
 
+class _MemoryTokenStorage implements TokenStorage {
+  String? _token;
+  @override
+  Future<void> clear() async => _token = null;
+  @override
+  Future<String?> read() async => _token;
+  @override
+  Future<void> save(String token) async => _token = token;
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -56,7 +67,7 @@ void main() {
   late SessionController session;
   setUp(() async {
     ApiClientProvider.reset();
-    session = SessionController();
+    session = SessionController(storage: _MemoryTokenStorage());
     await session.ready;
     ApiClientProvider.initialize(
       session,
@@ -178,6 +189,9 @@ void main() {
     testWidgets(
       'Flujo 3: Proteccion de sesion, navegacion a Login y autenticacion',
       (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(1080, 1920);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
         await tester.pumpWidget(UctMapApp(authRepository: _MockAuthRepo()));
         await tester.pumpAndSettle();
 
