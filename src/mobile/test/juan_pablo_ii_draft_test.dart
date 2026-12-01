@@ -93,11 +93,16 @@ void main() {
     }
   });
 
-  test('el borrador es cargable pero no está activado en producción', () async {
+  test('el borrador OSM es distinto del grafo distribuido', () async {
     final registry = jsonDecode(
       File('assets/navigation/campuses/registry.json').readAsStringSync(),
     ) as Map<String, dynamic>;
-    expect((registry['campuses'] as Map).containsKey(data.campusId), isFalse);
+    final registered = (registry['campuses'] as Map)[data.campusId] as String;
+    final distributed = CampusNavigationData.decode(
+      File('assets/navigation/campuses/$registered').readAsStringSync(),
+    );
+    expect(distributed.accesses, isNotEmpty);
+    expect(data.accesses, isEmpty);
     final repository = CampusGraphRepository.assetsOnly(
       bundle: MemoryBundle({
         'assets/navigation/campuses/registry.json': jsonEncode({

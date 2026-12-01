@@ -101,7 +101,16 @@ void main() {
     (tester) async {
       final session = await login('Admin');
       const campusId = '855f802e-311d-418e-b1a3-80cc2c360625';
-      final memory = <String, String>{};
+      final memory = <String, String>{
+        'uct_navigation_v1_draft_$campusId': jsonEncode({
+          'formatVersion': 1,
+          'campusId': campusId,
+          'version': 1,
+          'nodes': [],
+          'edges': [],
+          'accesses': [],
+        }),
+      };
       final store = LocalNavigationGraphStore(
         readValue: (k) async => memory[k],
         writeValue: (k, v) async {
