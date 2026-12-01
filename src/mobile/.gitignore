@@ -59,3 +59,7 @@ app.*.map.json
 .env.production.local
 *.env.secret
 *.secret
+
+# El lib/ de Flutter es código fuente; prevalece sobre la regla genérica raíz.
+!/lib/
+!/lib/**

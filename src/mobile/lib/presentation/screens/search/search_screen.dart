@@ -8,6 +8,7 @@ import '../../../domain/entities/building.dart';
 import '../../../domain/entities/campus.dart';
 import '../map/widgets/campus_search_sheet.dart';
 import '../map/widgets/campus_result_detail.dart';
+import '../map/campuses/campus_area_registry.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key, this.selectedCampus});
@@ -63,9 +64,10 @@ class _SearchScreenState extends State<SearchScreen> {
       final campuses = await _source.getCampuses();
       if (!mounted || request != _campusRequest) return;
       setState(() => _campuses = campuses);
-      final selected =
-          campuses.where((c) => c.id == _selectedCampus?.id).firstOrNull ??
-          campuses.firstOrNull;
+      final selected = selectInitialCampus(
+        campuses,
+        selectedId: _selectedCampus?.id,
+      );
       if (selected == null) {
         setState(() {
           _loading = false;

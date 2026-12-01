@@ -1,0 +1,3795 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "osm-sports-way-913274890",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "sportsCourt",
+        "source": "https://www.openstreetmap.org/way/913274890",
+        "sourceVersion": 2,
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": true,
+        "access": "private",
+        "sport": "basketball"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.5464345,
+              -38.7015437
+            ],
+            [
+              -72.5463387,
+              -38.7016489
+            ],
+            [
+              -72.5465883,
+              -38.7017873
+            ],
+            [
+              -72.5466841,
+              -38.7016821
+            ],
+            [
+              -72.5464345,
+              -38.7015437
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-913274890-0",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 913274890; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-913274890"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54657601449514,
+            -38.70176782225428
+          ],
+          [
+            -72.54636632490318,
+            -38.70165156379587
+          ],
+          [
+            -72.54644678550486,
+            -38.70156317774572
+          ],
+          [
+            -72.54665647509682,
+            -38.70167943620413
+          ],
+          [
+            -72.54657601449514,
+            -38.70176782225428
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-913274890-1",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 913274890; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-913274890"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54647116969916,
+            -38.70170969302508
+          ],
+          [
+            -72.54655163030084,
+            -38.70162130697492
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-913274890-2",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 913274890; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-913274890"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54649554421698,
+            -38.70165670905872
+          ],
+          [
+            -72.54649804647326,
+            -38.70165446391737
+          ],
+          [
+            -72.54650106189808,
+            -38.701652642886486
+          ],
+          [
+            -72.54650447461037,
+            -38.701651315947274
+          ],
+          [
+            -72.54650815346149,
+            -38.70165053409325
+          ],
+          [
+            -72.54651195707527,
+            -38.70165032737062
+          ],
+          [
+            -72.54651573928096,
+            -38.70165070372364
+          ],
+          [
+            -72.5465193547305,
+            -38.70165164868926
+          ],
+          [
+            -72.54652266448423,
+            -38.70165312595298
+          ],
+          [
+            -72.54652554135015,
+            -38.70165507874439
+          ],
+          [
+            -72.5465278747719,
+            -38.701657432018806
+          ],
+          [
+            -72.54652957507741,
+            -38.70166009534122
+          ],
+          [
+            -72.54653057692488,
+            -38.70166296636164
+          ],
+          [
+            -72.54653084181389,
+            -38.701665934748355
+          ],
+          [
+            -72.5465303595649,
+            -38.70166888642794
+          ],
+          [
+            -72.54652914871046,
+            -38.701671707969
+          ],
+          [
+            -72.54652725578302,
+            -38.701674290941284
+          ],
+          [
+            -72.54652475352674,
+            -38.70167653608263
+          ],
+          [
+            -72.54652173810192,
+            -38.701678357113515
+          ],
+          [
+            -72.54651832538963,
+            -38.70167968405273
+          ],
+          [
+            -72.54651464653851,
+            -38.701680465906755
+          ],
+          [
+            -72.54651084292473,
+            -38.70168067262938
+          ],
+          [
+            -72.54650706071904,
+            -38.701680296276365
+          ],
+          [
+            -72.5465034452695,
+            -38.701679351310744
+          ],
+          [
+            -72.54650013551577,
+            -38.70167787404702
+          ],
+          [
+            -72.54649725864985,
+            -38.701675921255614
+          ],
+          [
+            -72.5464949252281,
+            -38.701673567981196
+          ],
+          [
+            -72.54649322492259,
+            -38.70167090465878
+          ],
+          [
+            -72.54649222307512,
+            -38.70166803363836
+          ],
+          [
+            -72.54649195818611,
+            -38.701665065251646
+          ],
+          [
+            -72.5464924404351,
+            -38.70166211357206
+          ],
+          [
+            -72.54649365128954,
+            -38.701659292031
+          ],
+          [
+            -72.54649554421698,
+            -38.70165670905872
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-913274890-3",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 913274890; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-913274890"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54659612964556,
+            -38.701745725741745
+          ],
+          [
+            -72.54656048241493,
+            -38.70172596180382
+          ],
+          [
+            -72.54660071271577,
+            -38.70168176877874
+          ],
+          [
+            -72.5466363599464,
+            -38.70170153271667
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-913274890-4",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 913274890; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-913274890"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.5463864400536,
+            -38.70162946728333
+          ],
+          [
+            -72.54642208728423,
+            -38.70164923122126
+          ],
+          [
+            -72.54646231758507,
+            -38.701605038196185
+          ],
+          [
+            -72.54642667035444,
+            -38.70158527425826
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-sports-way-913274891",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "sportsCourt",
+        "source": "https://www.openstreetmap.org/way/913274891",
+        "sourceVersion": 2,
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": true,
+        "access": "private",
+        "sport": "basketball"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.5462324,
+              -38.7017491
+            ],
+            [
+              -72.5461433,
+              -38.701851
+            ],
+            [
+              -72.5464025,
+              -38.7019891
+            ],
+            [
+              -72.5464917,
+              -38.7018872
+            ],
+            [
+              -72.5462324,
+              -38.7017491
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-913274891-0",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 913274891; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-913274891"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54638894439888,
+            -38.701969926799386
+          ],
+          [
+            -72.54617113935524,
+            -38.701853914845245
+          ],
+          [
+            -72.54624602011769,
+            -38.70176829368457
+          ],
+          [
+            -72.54646382516133,
+            -38.70188430563872
+          ],
+          [
+            -72.54638894439888,
+            -38.701969926799386
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-913274891-1",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 913274891; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-913274891"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54628004187705,
+            -38.70191192082231
+          ],
+          [
+            -72.54635492263951,
+            -38.70182629966165
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-913274891-2",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 913274891; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-913274891"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54630212243161,
+            -38.70186092896446
+          ],
+          [
+            -72.54630446275806,
+            -38.70185874762504
+          ],
+          [
+            -72.5463073034166,
+            -38.70185696451517
+          ],
+          [
+            -72.54631053524233,
+            -38.701855648158784
+          ],
+          [
+            -72.54631403403798,
+            -38.7018548491427
+          ],
+          [
+            -72.54631766534679,
+            -38.701854598172666
+          ],
+          [
+            -72.54632128961963,
+            -38.70185490489331
+          ],
+          [
+            -72.5463247675777,
+            -38.70185575751754
+          ],
+          [
+            -72.54632796556503,
+            -38.70185712327949
+          ],
+          [
+            -72.54633076068475,
+            -38.70185894969367
+          ],
+          [
+            -72.546333045522,
+            -38.70186116657204
+          ],
+          [
+            -72.54633473227176,
+            -38.70186368872118
+          ],
+          [
+            -72.54633575611317,
+            -38.70186641921633
+          ],
+          [
+            -72.54633607770059,
+            -38.701869253126084
+          ],
+          [
+            -72.54633568467558,
+            -38.701872081544884
+          ],
+          [
+            -72.54633459214189,
+            -38.701874795778174
+          ],
+          [
+            -72.54633284208496,
+            -38.7018772915195
+          ],
+          [
+            -72.5463305017585,
+            -38.70187947285892
+          ],
+          [
+            -72.54632766109997,
+            -38.701881255968786
+          ],
+          [
+            -72.54632442927425,
+            -38.701882572325175
+          ],
+          [
+            -72.5463209304786,
+            -38.70188337134126
+          ],
+          [
+            -72.54631729916977,
+            -38.7018836223113
+          ],
+          [
+            -72.54631367489695,
+            -38.70188331559065
+          ],
+          [
+            -72.54631019693888,
+            -38.70188246296642
+          ],
+          [
+            -72.54630699895154,
+            -38.70188109720447
+          ],
+          [
+            -72.54630420383181,
+            -38.701879270790286
+          ],
+          [
+            -72.54630191899456,
+            -38.70187705391192
+          ],
+          [
+            -72.5463002322448,
+            -38.701874531762776
+          ],
+          [
+            -72.5462992084034,
+            -38.70187180126763
+          ],
+          [
+            -72.54629888681599,
+            -38.701868967357875
+          ],
+          [
+            -72.546299279841,
+            -38.701866138939074
+          ],
+          [
+            -72.54630037237469,
+            -38.701863424705785
+          ],
+          [
+            -72.54630212243161,
+            -38.70186092896446
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-913274891-3",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 913274891; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-913274891"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.5464076645895,
+            -38.70194852150922
+          ],
+          [
+            -72.54637063773207,
+            -38.70192879947702
+          ],
+          [
+            -72.5464080781133,
+            -38.70188598889668
+          ],
+          [
+            -72.54644510497072,
+            -38.701905710928884
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-913274891-4",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 913274891; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-913274891"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54618985954585,
+            -38.701832509555075
+          ],
+          [
+            -72.54622688640328,
+            -38.70185223158728
+          ],
+          [
+            -72.5462643267845,
+            -38.70180942100694
+          ],
+          [
+            -72.54622729992708,
+            -38.70178969897474
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-sports-way-961151889",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "sportsCourt",
+        "source": "https://www.openstreetmap.org/way/961151889",
+        "sourceVersion": 2,
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": true,
+        "access": "private",
+        "sport": "tennis"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.5463331,
+              -38.7020101
+            ],
+            [
+              -72.5462709,
+              -38.7020816
+            ],
+            [
+              -72.5460438,
+              -38.7019614
+            ],
+            [
+              -72.546106,
+              -38.7018898
+            ],
+            [
+              -72.5463331,
+              -38.7020101
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-961151889-0",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 961151889; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-961151889"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.5462577020939,
+            -38.70206630101045
+          ],
+          [
+            -72.54606691425145,
+            -38.70196527643367
+          ],
+          [
+            -72.54611919148643,
+            -38.70190514791395
+          ],
+          [
+            -72.54630997932887,
+            -38.70200617249073
+          ],
+          [
+            -72.5462577020939,
+            -38.70206630101045
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-961151889-1",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 961151889; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-961151889"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54616230817268,
+            -38.70201578872206
+          ],
+          [
+            -72.54621458540764,
+            -38.70195566020234
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-961151889-2",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 961151889; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-961151889"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54621627840149,
+            -38.702033829443884
+          ],
+          [
+            -72.54625600910006,
+            -38.7019881317689
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-961151889-3",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 961151889; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-961151889"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54612088448026,
+            -38.701983317155495
+          ],
+          [
+            -72.54616061517883,
+            -38.70193761948051
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-961151889-4",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 961151889; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-961151889"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.5462639753621,
+            -38.702059085588076
+          ],
+          [
+            -72.54607318751965,
+            -38.7019580610113
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-961151889-5",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 961151889; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-961151889"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54630370606067,
+            -38.70201338791309
+          ],
+          [
+            -72.54611291821823,
+            -38.70191236333631
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-961151889-6",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 961151889; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-961151889"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54623614375078,
+            -38.70201098060639
+          ],
+          [
+            -72.54614074982955,
+            -38.701960468318
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-sports-way-961151890",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "sportsCourt",
+        "source": "https://www.openstreetmap.org/way/961151890",
+        "sourceVersion": 2,
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": true,
+        "access": "private",
+        "sport": "tennis"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.5462351,
+              -38.7021301
+            ],
+            [
+              -72.5461729,
+              -38.7022017
+            ],
+            [
+              -72.5459459,
+              -38.7020815
+            ],
+            [
+              -72.5460081,
+              -38.7020099
+            ],
+            [
+              -72.5462351,
+              -38.7021301
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-961151890-0",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 961151890; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-961151890"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54615970631917,
+            -38.70218636713287
+          ],
+          [
+            -72.54596900069528,
+            -38.702085369302594
+          ],
+          [
+            -72.54602129368084,
+            -38.70202523286713
+          ],
+          [
+            -72.54621199930473,
+            -38.7021262306974
+          ],
+          [
+            -72.54615970631917,
+            -38.70218636713287
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-961151890-1",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 961151890; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-961151890"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54606435350722,
+            -38.70213586821773
+          ],
+          [
+            -72.54611664649278,
+            -38.702075731782266
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-961151890-2",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 961151890; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-961151890"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54611830507146,
+            -38.70215390130304
+          ],
+          [
+            -72.54615804774049,
+            -38.70210819761209
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-961151890-3",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 961151890; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-961151890"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54602295225952,
+            -38.702103402387905
+          ],
+          [
+            -72.54606269492854,
+            -38.702057698696954
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-961151890-4",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 961151890; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-961151890"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54616598147744,
+            -38.70217915076061
+          ],
+          [
+            -72.54597527585355,
+            -38.70207815293033
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-961151890-5",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 961151890; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-961151890"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54620572414646,
+            -38.702133447069656
+          ],
+          [
+            -72.54601501852257,
+            -38.70203244923938
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-961151890-6",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 961151890; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-961151890"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54613817640598,
+            -38.70213104945756
+          ],
+          [
+            -72.54604282359404,
+            -38.702080550542426
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-sports-way-185192132",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "sportsCourt",
+        "source": "https://www.openstreetmap.org/way/185192132",
+        "sourceVersion": 3,
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": true,
+        "access": "unknown",
+        "sport": "soccer"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.5456675,
+              -38.7014003
+            ],
+            [
+              -72.5455659,
+              -38.7015099
+            ],
+            [
+              -72.5454962,
+              -38.7015851
+            ],
+            [
+              -72.5453749,
+              -38.7017158
+            ],
+            [
+              -72.5453383,
+              -38.7017554
+            ],
+            [
+              -72.5452055,
+              -38.7018985
+            ],
+            [
+              -72.5447479,
+              -38.7016294
+            ],
+            [
+              -72.5443517,
+              -38.7013963
+            ],
+            [
+              -72.5444423,
+              -38.7012948
+            ],
+            [
+              -72.5446858,
+              -38.701022
+            ],
+            [
+              -72.5447929,
+              -38.7009021
+            ],
+            [
+              -72.5452013,
+              -38.7011348
+            ],
+            [
+              -72.5456675,
+              -38.7014003
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-185192132-0",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 185192132; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-185192132"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54515598799999,
+            -38.701778931999996
+          ],
+          [
+            -72.544489331716,
+            -38.70140195282773
+          ],
+          [
+            -72.54484241200001,
+            -38.701021668
+          ],
+          [
+            -72.545509068284,
+            -38.70139864717227
+          ],
+          [
+            -72.54515598799999,
+            -38.701778931999996
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-185192132-1",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 185192132; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-185192132"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.544822659858,
+            -38.70159044241386
+          ],
+          [
+            -72.545175740142,
+            -38.70121015758614
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-185192132-2",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 185192132; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-185192132"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.54492123431015,
+            -38.70135621215154
+          ],
+          [
+            -72.54493375360643,
+            -38.70134518890486
+          ],
+          [
+            -72.54494878797091,
+            -38.70133628354667
+          ],
+          [
+            -72.54496575964139,
+            -38.70132983830487
+          ],
+          [
+            -72.5449840164061,
+            -38.70132610086651
+          ],
+          [
+            -72.54500285666782,
+            -38.70132521485923
+          ],
+          [
+            -72.54502155640584,
+            -38.701327214331805
+          ],
+          [
+            -72.54503939699971,
+            -38.70133202244562
+          ],
+          [
+            -72.54505569284544,
+            -38.70133945442756
+          ],
+          [
+            -72.5450698177028,
+            -38.70134922467073
+          ],
+          [
+            -72.54508122876143,
+            -38.70136095771016
+          ],
+          [
+            -72.54508948750077,
+            -38.70137420265172
+          ],
+          [
+            -72.54509427654209,
+            -38.70138845049974
+          ],
+          [
+            -72.54509541184522,
+            -38.701403153717415
+          ],
+          [
+            -72.54509284978108,
+            -38.70141774726832
+          ],
+          [
+            -72.5450866888084,
+            -38.7014316703305
+          ],
+          [
+            -72.54507716568985,
+            -38.70144438784846
+          ],
+          [
+            -72.54506464639357,
+            -38.70145541109514
+          ],
+          [
+            -72.54504961202909,
+            -38.70146431645333
+          ],
+          [
+            -72.54503264035861,
+            -38.70147076169513
+          ],
+          [
+            -72.5450143835939,
+            -38.70147449913349
+          ],
+          [
+            -72.54499554333218,
+            -38.70147538514077
+          ],
+          [
+            -72.54497684359416,
+            -38.701473385668194
+          ],
+          [
+            -72.54495900300029,
+            -38.70146857755438
+          ],
+          [
+            -72.54494270715456,
+            -38.70146114557244
+          ],
+          [
+            -72.5449285822972,
+            -38.70145137532927
+          ],
+          [
+            -72.54491717123857,
+            -38.70143964228984
+          ],
+          [
+            -72.54490891249922,
+            -38.70142639734828
+          ],
+          [
+            -72.54490412345791,
+            -38.70141214950026
+          ],
+          [
+            -72.54490298815477,
+            -38.701397446282584
+          ],
+          [
+            -72.54490555021891,
+            -38.701382852731676
+          ],
+          [
+            -72.5449117111916,
+            -38.7013689296695
+          ],
+          [
+            -72.54492123431015,
+            -38.70135621215154
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-185192132-3",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 185192132; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-185192132"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.545244258071,
+            -38.70168386079307
+          ],
+          [
+            -72.54513092650272,
+            -38.70161977433378
+          ],
+          [
+            -72.54530746664473,
+            -38.701429631919915
+          ],
+          [
+            -72.545420798213,
+            -38.701493718379204
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "decorative-court-marking-185192132-4",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "courtMarking",
+        "source": "Demarcación decorativa calculada dentro de OSM way 185192132; no son medidas reglamentarias verificadas.",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "parentFeatureId": "osm-sports-way-185192132"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -72.544577601787,
+            -38.701306881620795
+          ],
+          [
+            -72.54469093335527,
+            -38.701370968080084
+          ],
+          [
+            -72.54486747349728,
+            -38.70118082566622
+          ],
+          [
+            -72.544754141929,
+            -38.70111673920693
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-parking-1300139424",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "parking",
+        "source": "https://www.openstreetmap.org/way/1300139424",
+        "sourceVersion": 2,
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": true,
+        "access": "private"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.5473581,
+              -38.7017371
+            ],
+            [
+              -72.5469025,
+              -38.7014915
+            ],
+            [
+              -72.5465542,
+              -38.7018724
+            ],
+            [
+              -72.5470299,
+              -38.7021266
+            ],
+            [
+              -72.5473581,
+              -38.7017371
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "user-reference-building-11",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "buildingReference",
+        "number": 11,
+        "name": "Edificio 11 · referencia del plano",
+        "source": "uct_jp2_coordenadas_actualizado/edificios_pendientes.csv; coordenadas aportadas por el usuario",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": true,
+        "referenceOnly": true,
+        "illustrative": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -72.54696563166752,
+          -38.7014860283189
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "user-reference-building-13",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "buildingReference",
+        "number": 13,
+        "name": "Edificio 13 · referencia del plano",
+        "source": "uct_jp2_coordenadas_actualizado/edificios_pendientes.csv; coordenadas aportadas por el usuario",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": true,
+        "referenceOnly": true,
+        "illustrative": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -72.54619149297623,
+          -38.70099381133558
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "user-reference-building-14",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "buildingReference",
+        "number": 14,
+        "name": "Ruka · referencia 14",
+        "source": "uct_jp2_coordenadas_actualizado/edificios_pendientes.csv; coordenadas aportadas por el usuario",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": true,
+        "referenceOnly": true,
+        "illustrative": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -72.54711339765161,
+          -38.70227139017296
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "user-reference-building-16",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "buildingReference",
+        "number": 16,
+        "name": "Zona 16 · referencia del plano",
+        "source": "uct_jp2_coordenadas_actualizado/edificios_pendientes.csv; coordenadas aportadas por el usuario",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": true,
+        "referenceOnly": true,
+        "illustrative": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -72.54563664952443,
+          -38.702421443347234
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "user-reference-building-17",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "buildingReference",
+        "number": 17,
+        "name": "Zona 17 · referencia del plano",
+        "source": "uct_jp2_coordenadas_actualizado/edificios_pendientes.csv; coordenadas aportadas por el usuario",
+        "reviewedAt": "2026-11-30T01:20:55.476195+00:00",
+        "geometryVerified": true,
+        "referenceOnly": true,
+        "illustrative": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -72.5466874024637,
+          -38.70215285928244
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-body",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "body",
+        "finish": "white",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 0,
+        "heightMeters": 8,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.5468194,
+              -38.7014621
+            ],
+            [
+              -72.5469975,
+              -38.7012777
+            ],
+            [
+              -72.546629,
+              -38.7010803
+            ],
+            [
+              -72.5464652,
+              -38.7012706
+            ],
+            [
+              -72.5468194,
+              -38.7014621
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-roof-1-1",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "roof-1-1",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 8.0,
+        "heightMeters": 8.45,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54682041841632,
+              -38.701449116859564
+            ],
+            [
+              -72.54647423046568,
+              -38.70126282587575
+            ],
+            [
+              -72.54652550664615,
+              -38.70120973588318
+            ],
+            [
+              -72.54687169459677,
+              -38.70139602686699
+            ],
+            [
+              -72.54682041841632,
+              -38.701449116859564
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-roof-1-2",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "roof-1-2",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 8.45,
+        "heightMeters": 8.9,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54682657155797,
+              -38.70144274606046
+            ],
+            [
+              -72.54648038360733,
+              -38.701256455076646
+            ],
+            [
+              -72.5465193535045,
+              -38.70121610668229
+            ],
+            [
+              -72.54686554145512,
+              -38.7014023976661
+            ],
+            [
+              -72.54682657155797,
+              -38.70144274606046
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-roof-1-3",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "roof-1-3",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 8.9,
+        "heightMeters": 9.35,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54683375022324,
+              -38.701435313461495
+            ],
+            [
+              -72.5464875622726,
+              -38.70124902247768
+            ],
+            [
+              -72.54651217483922,
+              -38.70122353928125
+            ],
+            [
+              -72.54685836278986,
+              -38.70140983026506
+            ],
+            [
+              -72.54683375022324,
+              -38.701435313461495
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-roof-1-4",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "roof-1-4",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 9.35,
+        "heightMeters": 9.8,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.5468409288885,
+              -38.70142788086253
+            ],
+            [
+              -72.54649474093787,
+              -38.70124158987873
+            ],
+            [
+              -72.54650499617397,
+              -38.70123097188021
+            ],
+            [
+              -72.54685118412459,
+              -38.70141726286402
+            ],
+            [
+              -72.5468409288885,
+              -38.70142788086253
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-skylight-1-1",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "skylight-1-1",
+        "finish": "window",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 9.8,
+        "heightMeters": 9.9,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54676398033737,
+              -38.70138385590598
+            ],
+            [
+              -72.54674123726332,
+              -38.701371617381696
+            ],
+            [
+              -72.54674816572509,
+              -38.701364443836766
+            ],
+            [
+              -72.54677090879915,
+              -38.701376682361044
+            ],
+            [
+              -72.54676398033737,
+              -38.70138385590598
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-skylight-1-2",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "skylight-1-2",
+        "finish": "window",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 9.8,
+        "heightMeters": 9.9,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54659775933736,
+              -38.70129440890598
+            ],
+            [
+              -72.54657501626332,
+              -38.701282170381695
+            ],
+            [
+              -72.54658194472509,
+              -38.701274996836766
+            ],
+            [
+              -72.54660468779915,
+              -38.70128723536105
+            ],
+            [
+              -72.54659775933736,
+              -38.70129440890598
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-roof-2-1",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "roof-2-1",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 8.0,
+        "heightMeters": 8.45,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54687523088509,
+              -38.70139236548819
+            ],
+            [
+              -72.54652904293445,
+              -38.701206074504384
+            ],
+            [
+              -72.54658031911491,
+              -38.70115298451181
+            ],
+            [
+              -72.54692650706555,
+              -38.70133927549562
+            ],
+            [
+              -72.54687523088509,
+              -38.70139236548819
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-roof-2-2",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "roof-2-2",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 8.45,
+        "heightMeters": 8.9,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54688138402675,
+              -38.70138599468908
+            ],
+            [
+              -72.5465351960761,
+              -38.70119970370527
+            ],
+            [
+              -72.54657416597325,
+              -38.70115935531092
+            ],
+            [
+              -72.5469203539239,
+              -38.701345646294726
+            ],
+            [
+              -72.54688138402675,
+              -38.70138599468908
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-roof-2-3",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "roof-2-3",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 8.9,
+        "heightMeters": 9.35,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.546888562692,
+              -38.70137856209012
+            ],
+            [
+              -72.54654237474138,
+              -38.701192271106315
+            ],
+            [
+              -72.546566987308,
+              -38.70116678790988
+            ],
+            [
+              -72.54691317525862,
+              -38.70135307889369
+            ],
+            [
+              -72.546888562692,
+              -38.70137856209012
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-roof-2-4",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "roof-2-4",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 9.35,
+        "heightMeters": 9.8,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54689574135728,
+              -38.701371129491164
+            ],
+            [
+              -72.54654955340663,
+              -38.70118483850735
+            ],
+            [
+              -72.54655980864273,
+              -38.70117422050884
+            ],
+            [
+              -72.54690599659337,
+              -38.701360511492645
+            ],
+            [
+              -72.54689574135728,
+              -38.701371129491164
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-skylight-2-1",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "skylight-2-1",
+        "finish": "window",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 9.8,
+        "heightMeters": 9.9,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54681879280614,
+              -38.701327104534606
+            ],
+            [
+              -72.54679604973208,
+              -38.70131486601033
+            ],
+            [
+              -72.54680297819387,
+              -38.70130769246539
+            ],
+            [
+              -72.54682572126792,
+              -38.701319930989676
+            ],
+            [
+              -72.54681879280614,
+              -38.701327104534606
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-skylight-2-2",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "skylight-2-2",
+        "finish": "window",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 9.8,
+        "heightMeters": 9.9,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54665257180613,
+              -38.701237657534605
+            ],
+            [
+              -72.54662982873208,
+              -38.70122541901033
+            ],
+            [
+              -72.54663675719387,
+              -38.70121824546539
+            ],
+            [
+              -72.54665950026792,
+              -38.701230483989676
+            ],
+            [
+              -72.54665257180613,
+              -38.701237657534605
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-roof-3-1",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "roof-3-1",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 8.0,
+        "heightMeters": 8.45,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54693004335385,
+              -38.70133561411682
+            ],
+            [
+              -72.54658385540323,
+              -38.70114932313301
+            ],
+            [
+              -72.54663513158368,
+              -38.70109623314044
+            ],
+            [
+              -72.54698131953432,
+              -38.701282524124245
+            ],
+            [
+              -72.54693004335385,
+              -38.70133561411682
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-roof-3-2",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "roof-3-2",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 8.45,
+        "heightMeters": 8.9,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54693619649551,
+              -38.70132924331771
+            ],
+            [
+              -72.54659000854488,
+              -38.7011429523339
+            ],
+            [
+              -72.54662897844203,
+              -38.701102603939546
+            ],
+            [
+              -72.54697516639267,
+              -38.70128889492336
+            ],
+            [
+              -72.54693619649551,
+              -38.70132924331771
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-roof-3-3",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "roof-3-3",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 8.9,
+        "heightMeters": 9.35,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54694337516078,
+              -38.70132181071875
+            ],
+            [
+              -72.54659718721014,
+              -38.70113551973494
+            ],
+            [
+              -72.54662179977676,
+              -38.70111003653851
+            ],
+            [
+              -72.5469679877274,
+              -38.701296327522314
+            ],
+            [
+              -72.54694337516078,
+              -38.70132181071875
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-roof-3-4",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "roof-3-4",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 9.35,
+        "heightMeters": 9.8,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54695055382604,
+              -38.70131437811979
+            ],
+            [
+              -72.54660436587541,
+              -38.701128087135984
+            ],
+            [
+              -72.5466146211115,
+              -38.701117469137465
+            ],
+            [
+              -72.54696080906213,
+              -38.70130376012128
+            ],
+            [
+              -72.54695055382604,
+              -38.70131437811979
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-skylight-3-1",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "skylight-3-1",
+        "finish": "window",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 9.8,
+        "heightMeters": 9.9,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54687360527491,
+              -38.70127035316324
+            ],
+            [
+              -72.54685086220086,
+              -38.701258114638954
+            ],
+            [
+              -72.54685779066264,
+              -38.70125094109402
+            ],
+            [
+              -72.54688053373668,
+              -38.7012631796183
+            ],
+            [
+              -72.54687360527491,
+              -38.70127035316324
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-skylight-3-2",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "skylight-3-2",
+        "finish": "window",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 9.8,
+        "heightMeters": 9.9,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54670738427491,
+              -38.70118090616324
+            ],
+            [
+              -72.54668464120086,
+              -38.70116866763895
+            ],
+            [
+              -72.54669156966263,
+              -38.70116149409402
+            ],
+            [
+              -72.54671431273668,
+              -38.7011737326183
+            ],
+            [
+              -72.54670738427491,
+              -38.70118090616324
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-11-body",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 11,
+        "part": "body",
+        "finish": "white",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54696563166752,
+          -38.7014860283189
+        ],
+        "baseMeters": 0,
+        "heightMeters": 4.4,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54687690047744,
+              -38.70149203078066
+            ],
+            [
+              -72.5468200427923,
+              -38.701461434469955
+            ],
+            [
+              -72.5469968572077,
+              -38.701278365530044
+            ],
+            [
+              -72.54705371489283,
+              -38.70130896184075
+            ],
+            [
+              -72.54687690047744,
+              -38.70149203078066
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-11-roof",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 11,
+        "part": "roof",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54696563166752,
+          -38.7014860283189
+        ],
+        "baseMeters": 4.4,
+        "heightMeters": 5.0,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54687766482317,
+              -38.70149571265968
+            ],
+            [
+              -72.54681512136952,
+              -38.7014620567179
+            ],
+            [
+              -72.54699609286197,
+              -38.70127468365103
+            ],
+            [
+              -72.54705863631563,
+              -38.701308339592806
+            ],
+            [
+              -72.54687766482317,
+              -38.70149571265968
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-11-canopy",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 11,
+        "part": "canopy",
+        "finish": "white",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54696563166752,
+          -38.7014860283189
+        ],
+        "baseMeters": 4.0,
+        "heightMeters": 4.6,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54689680066724,
+              -38.701502739489406
+            ],
+            [
+              -72.54687405759319,
+              -38.70149050096513
+            ],
+            [
+              -72.54705087200857,
+              -38.70130743202522
+            ],
+            [
+              -72.54707361508262,
+              -38.7013196705495
+            ],
+            [
+              -72.54689680066724,
+              -38.701502739489406
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-11-column-0",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 11,
+        "part": "column-0",
+        "finish": "white",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54696563166752,
+          -38.7014860283189
+        ],
+        "baseMeters": 0,
+        "heightMeters": 4.1,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.5468998062907,
+              -38.70149694358953
+            ],
+            [
+              -72.54689374147095,
+              -38.70149367998306
+            ],
+            [
+              -72.5468981756865,
+              -38.7014890889143
+            ],
+            [
+              -72.54690424050624,
+              -38.70149235252077
+            ],
+            [
+              -72.5468998062907,
+              -38.70149694358953
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-11-column-1",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 11,
+        "part": "column-1",
+        "finish": "white",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54696563166752,
+          -38.7014860283189
+        ],
+        "baseMeters": 0,
+        "heightMeters": 4.1,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54693239778906,
+              -38.701463199219525
+            ],
+            [
+              -72.54692633296932,
+              -38.70145993561305
+            ],
+            [
+              -72.54693076718486,
+              -38.70145534454429
+            ],
+            [
+              -72.5469368320046,
+              -38.701458608150766
+            ],
+            [
+              -72.54693239778906,
+              -38.701463199219525
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-11-column-2",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 11,
+        "part": "column-2",
+        "finish": "white",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54696563166752,
+          -38.7014860283189
+        ],
+        "baseMeters": 0,
+        "heightMeters": 4.1,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54696498928743,
+              -38.70142945484952
+            ],
+            [
+              -72.54695892446769,
+              -38.701426191243044
+            ],
+            [
+              -72.54696335868323,
+              -38.701421600174285
+            ],
+            [
+              -72.54696942350297,
+              -38.70142486378076
+            ],
+            [
+              -72.54696498928743,
+              -38.70142945484952
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-11-column-3",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 11,
+        "part": "column-3",
+        "finish": "white",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54696563166752,
+          -38.7014860283189
+        ],
+        "baseMeters": 0,
+        "heightMeters": 4.1,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.5469975807858,
+              -38.70139571047951
+            ],
+            [
+              -72.54699151596604,
+              -38.70139244687303
+            ],
+            [
+              -72.54699595018158,
+              -38.70138785580428
+            ],
+            [
+              -72.54700201500134,
+              -38.70139111941075
+            ],
+            [
+              -72.5469975807858,
+              -38.70139571047951
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-11-column-4",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 11,
+        "part": "column-4",
+        "finish": "white",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54696563166752,
+          -38.7014860283189
+        ],
+        "baseMeters": 0,
+        "heightMeters": 4.1,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54703017228415,
+              -38.7013619661095
+            ],
+            [
+              -72.54702410746441,
+              -38.70135870250302
+            ],
+            [
+              -72.54702854167995,
+              -38.70135411143427
+            ],
+            [
+              -72.5470346064997,
+              -38.70135737504074
+            ],
+            [
+              -72.54703017228415,
+              -38.7013619661095
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-11-column-5",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 11,
+        "part": "column-5",
+        "finish": "white",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54696563166752,
+          -38.7014860283189
+        ],
+        "baseMeters": 0,
+        "heightMeters": 4.1,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144730",
+        "osmWayVersion": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54706276378252,
+              -38.701328221739494
+            ],
+            [
+              -72.54705669896278,
+              -38.701324958133014
+            ],
+            [
+              -72.54706113317832,
+              -38.701320367064255
+            ],
+            [
+              -72.54706719799806,
+              -38.701323630670736
+            ],
+            [
+              -72.54706276378252,
+              -38.701328221739494
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-13-body",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 13,
+        "part": "body",
+        "finish": "white",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54619149297623,
+          -38.70099381133558
+        ],
+        "baseMeters": 0,
+        "heightMeters": 8,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144731",
+        "osmWayVersion": 1
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.546477,
+              -38.7008898
+            ],
+            [
+              -72.5461834,
+              -38.701201
+            ],
+            [
+              -72.5459823,
+              -38.7010948
+            ],
+            [
+              -72.5459541,
+              -38.7010781
+            ],
+            [
+              -72.5462356,
+              -38.7007581
+            ],
+            [
+              -72.546477,
+              -38.7008898
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-13-roof-1",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 13,
+        "part": "roof-1",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54619149297623,
+          -38.70099381133558
+        ],
+        "baseMeters": 8.0,
+        "heightMeters": 8.55,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144731",
+        "osmWayVersion": 1
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54650069467432,
+              -38.70091328452682
+            ],
+            [
+              -72.54616150665625,
+              -38.70121359110787
+            ],
+            [
+              -72.54591800254546,
+              -38.70104608354542
+            ],
+            [
+              -72.54625719056354,
+              -38.700745776964375
+            ],
+            [
+              -72.54650069467432,
+              -38.70091328452682
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-13-roof-2",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 13,
+        "part": "roof-2",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54619149297623,
+          -38.70099381133558
+        ],
+        "baseMeters": 8.55,
+        "heightMeters": 9.1,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144731",
+        "osmWayVersion": 1
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54647025666047,
+              -38.70089234608152
+            ],
+            [
+              -72.54613106864241,
+              -38.70119265266256
+            ],
+            [
+              -72.54594844055931,
+              -38.701067021990724
+            ],
+            [
+              -72.54628762857739,
+              -38.70076671540968
+            ],
+            [
+              -72.54647025666047,
+              -38.70089234608152
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-13-roof-3",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 13,
+        "part": "roof-3",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54619149297623,
+          -38.70099381133558
+        ],
+        "baseMeters": 9.1,
+        "heightMeters": 9.65,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144731",
+        "osmWayVersion": 1
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54643981864662,
+              -38.70087140763621
+            ],
+            [
+              -72.54610063062856,
+              -38.70117171421726
+            ],
+            [
+              -72.54597887857317,
+              -38.701087960436034
+            ],
+            [
+              -72.54631806659123,
+              -38.70078765385498
+            ],
+            [
+              -72.54643981864662,
+              -38.70087140763621
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-13-roof-4",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 13,
+        "part": "roof-4",
+        "finish": "roofMetal",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54619149297623,
+          -38.70099381133558
+        ],
+        "baseMeters": 9.65,
+        "heightMeters": 10.2,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144731",
+        "osmWayVersion": 1
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54640938063278,
+              -38.700850469190904
+            ],
+            [
+              -72.5460701926147,
+              -38.70115077577195
+            ],
+            [
+              -72.546009316587,
+              -38.70110889888134
+            ],
+            [
+              -72.54634850460508,
+              -38.70080859230029
+            ],
+            [
+              -72.54640938063278,
+              -38.700850469190904
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-13-yellow-facade",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 13,
+        "part": "yellow-facade",
+        "finish": "yellowFacade",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54619149297623,
+          -38.70099381133558
+        ],
+        "baseMeters": 1.1,
+        "heightMeters": 6.8,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144731",
+        "osmWayVersion": 1
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54615853559828,
+              -38.70121214604176
+            ],
+            [
+              -72.54615320764324,
+              -38.70121686324837
+            ],
+            [
+              -72.54591488451196,
+              -38.7010529197048
+            ],
+            [
+              -72.545920212467,
+              -38.70104820249819
+            ],
+            [
+              -72.54615853559828,
+              -38.70121214604176
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-12-connector",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 12,
+        "part": "connector",
+        "finish": "white",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54642730645514,
+          -38.701308741128464
+        ],
+        "baseMeters": 0,
+        "heightMeters": 5.6,
+        "replaceBasemap": true,
+        "footprintSource": "https://www.openstreetmap.org/way/185144728",
+        "osmWayVersion": 1
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.546514198555,
+              -38.70121789924093
+            ],
+            [
+              -72.5462847144701,
+              -38.701086036680685
+            ],
+            [
+              -72.5463597865813,
+              -38.701006464333936
+            ],
+            [
+              -72.5465892706662,
+              -38.701138326894174
+            ],
+            [
+              -72.546514198555,
+              -38.70121789924093
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-14-body",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 14,
+        "part": "body",
+        "finish": "rukaWall",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54711339765161,
+          -38.70227139017296
+        ],
+        "baseMeters": 0,
+        "heightMeters": 3.2,
+        "visualOffsetMeters": {
+          "east": 0,
+          "north": 9
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54705008897177,
+              -38.70219054216721
+            ],
+            [
+              -72.5470686316548,
+              -38.702155606061424
+            ],
+            [
+              -72.54711339765161,
+              -38.702141135052585
+            ],
+            [
+              -72.54715816364843,
+              -38.702155606061424
+            ],
+            [
+              -72.54717670633146,
+              -38.70219054216721
+            ],
+            [
+              -72.54715816364843,
+              -38.702225478273
+            ],
+            [
+              -72.54711339765161,
+              -38.70223994928183
+            ],
+            [
+              -72.5470686316548,
+              -38.702225478273
+            ],
+            [
+              -72.54705008897177,
+              -38.70219054216721
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-14-roof-1",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 14,
+        "part": "roof-1",
+        "finish": "rukaRoof",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54711339765161,
+          -38.70227139017296
+        ],
+        "baseMeters": 3.2,
+        "heightMeters": 3.7,
+        "visualOffsetMeters": {
+          "east": 0,
+          "north": 9
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54704433363725,
+              -38.70219054216721
+            ],
+            [
+              -72.54706456201872,
+              -38.702152430051804
+            ],
+            [
+              -72.54711339765161,
+              -38.702136643496715
+            ],
+            [
+              -72.54716223328451,
+              -38.702152430051804
+            ],
+            [
+              -72.54718246166598,
+              -38.70219054216721
+            ],
+            [
+              -72.54716223328451,
+              -38.70222865428262
+            ],
+            [
+              -72.54711339765161,
+              -38.70224444083771
+            ],
+            [
+              -72.54706456201872,
+              -38.70222865428262
+            ],
+            [
+              -72.54704433363725,
+              -38.70219054216721
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-14-roof-2",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 14,
+        "part": "roof-2",
+        "finish": "rukaRoof",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54711339765161,
+          -38.70227139017296
+        ],
+        "baseMeters": 3.7,
+        "heightMeters": 4.2,
+        "visualOffsetMeters": {
+          "east": 0,
+          "north": 9
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54706159964084,
+              -38.70219054216721
+            ],
+            [
+              -72.54707677092695,
+              -38.70216195808066
+            ],
+            [
+              -72.54711339765161,
+              -38.70215011816433
+            ],
+            [
+              -72.54715002437628,
+              -38.70216195808066
+            ],
+            [
+              -72.54716519566239,
+              -38.70219054216721
+            ],
+            [
+              -72.54715002437628,
+              -38.702219126253766
+            ],
+            [
+              -72.54711339765161,
+              -38.702230966170085
+            ],
+            [
+              -72.54707677092695,
+              -38.702219126253766
+            ],
+            [
+              -72.54706159964084,
+              -38.70219054216721
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-14-roof-3",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 14,
+        "part": "roof-3",
+        "finish": "rukaRoof",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54711339765161,
+          -38.70227139017296
+        ],
+        "baseMeters": 4.2,
+        "heightMeters": 4.7,
+        "visualOffsetMeters": {
+          "east": 0,
+          "north": 9
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54707886564444,
+              -38.70219054216721
+            ],
+            [
+              -72.54708897983517,
+              -38.702171486109506
+            ],
+            [
+              -72.54711339765161,
+              -38.70216359283196
+            ],
+            [
+              -72.54713781546806,
+              -38.702171486109506
+            ],
+            [
+              -72.54714792965879,
+              -38.70219054216721
+            ],
+            [
+              -72.54713781546806,
+              -38.70220959822491
+            ],
+            [
+              -72.54711339765161,
+              -38.70221749150246
+            ],
+            [
+              -72.54708897983517,
+              -38.70220959822491
+            ],
+            [
+              -72.54707886564444,
+              -38.70219054216721
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "illustrative-complex-14-roof-4",
+      "properties": {
+        "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+        "kind": "illustrativeBuilding",
+        "number": 14,
+        "part": "roof-4",
+        "finish": "rukaRoof",
+        "source": "Reconstrucción visual aproximada solicitada por el usuario; proporciones y alturas estimadas a partir de sus referencias.",
+        "reviewedAt": "2026-11-30T01:38:33.193326+00:00",
+        "geometryVerified": false,
+        "illustrative": true,
+        "heightEstimated": true,
+        "anchorCoordinates": [
+          -72.54711339765161,
+          -38.70227139017296
+        ],
+        "baseMeters": 4.7,
+        "heightMeters": 5.2,
+        "visualOffsetMeters": {
+          "east": 0,
+          "north": 9
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -72.54709613164802,
+              -38.70219054216721
+            ],
+            [
+              -72.5471011887434,
+              -38.70218101413836
+            ],
+            [
+              -72.54711339765161,
+              -38.70217706749958
+            ],
+            [
+              -72.54712560655983,
+              -38.70218101413836
+            ],
+            [
+              -72.54713066365521,
+              -38.70219054216721
+            ],
+            [
+              -72.54712560655983,
+              -38.702200070196064
+            ],
+            [
+              -72.54711339765161,
+              -38.702204016834834
+            ],
+            [
+              -72.5471011887434,
+              -38.702200070196064
+            ],
+            [
+              -72.54709613164802,
+              -38.70219054216721
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
