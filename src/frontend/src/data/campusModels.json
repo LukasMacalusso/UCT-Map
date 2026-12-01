@@ -1,11 +1,11 @@
 [
   {
-    "id": "model-mx41j8w6",
-    "name": "Map csf",
+    "id": "model-mx4zav3w",
+    "name": "Map cjp",
     "file": "map_csf.glb",
     "coordinates": [
-      -72.6018881,
-      -38.7387673
+      -72.6015622,
+      -38.7378495
     ],
     "altitude": 0,
     "rotation": [
@@ -20,12 +20,72 @@
     ]
   },
   {
-    "id": "model-mx41kw4h",
-    "name": "Map csf",
-    "file": "map_csf.glb",
+    "id": "model-mx4zc4bk",
+    "name": "Map cjp",
+    "file": "map_cjp.glb",
     "coordinates": [
-      -72.604599,
-      -38.7382948
+      -72.5472827,
+      -38.7020632
+    ],
+    "altitude": 0,
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "id": "model-mx4zdelk",
+    "name": "Map cjp",
+    "file": "map_cml.glb",
+    "coordinates": [
+      -72.6075798,
+      -38.736178
+    ],
+    "altitude": 0,
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "id": "model-mx4zfabe",
+    "name": "Map cjp",
+    "file": "map_csc.glb",
+    "coordinates": [
+      -72.6043691,
+      -38.7358681
+    ],
+    "altitude": 0,
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "id": "model-mx4zj0bu",
+    "name": "Map cjp",
+    "file": "map_crc.glb",
+    "coordinates": [
+      -72.5483695,
+      -38.6999763
     ],
     "altitude": 0,
     "rotation": [
