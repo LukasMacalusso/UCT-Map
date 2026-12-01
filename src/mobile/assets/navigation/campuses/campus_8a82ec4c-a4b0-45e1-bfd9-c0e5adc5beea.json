@@ -1,0 +1,958 @@
+{
+  "formatVersion": 1,
+  "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+  "version": 1,
+  "nodes": [
+    {
+      "id": "node-1796093099244000-0",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73695673759281,
+      "longitude": -72.60150479173058,
+      "type": "campusEntrance",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093100498000-1",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73709400036739,
+      "longitude": -72.60155691808515,
+      "type": "buildingEntrance",
+      "buildingId": "ec7da897-4efc-451a-a025-25994f86794c",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093103238000-2",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73740907420547,
+      "longitude": -72.60121560296257,
+      "type": "buildingEntrance",
+      "buildingId": "9fb42633-ffe9-453b-9cd8-e95c6e6c384e",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093105572000-3",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73772700056911,
+      "longitude": -72.6014071793279,
+      "type": "buildingEntrance",
+      "buildingId": "83154270-9d68-40e3-843e-e2bd0a501ff1",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093106737000-4",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73747801104096,
+      "longitude": -72.60170535444459,
+      "type": "buildingEntrance",
+      "buildingId": "0baa8a67-7525-4764-bd0c-2b8ab226023d",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093108344000-5",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73769307582448,
+      "longitude": -72.60175723191392,
+      "type": "walkway"
+    },
+    {
+      "id": "node-1796093111115000-6",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.737669868546966,
+      "longitude": -72.60193134878138,
+      "type": "walkway"
+    },
+    {
+      "id": "node-1796093111888000-7",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73775497415764,
+      "longitude": -72.60195353229095,
+      "type": "buildingEntrance",
+      "buildingId": "2b4fc29e-8f38-480d-85ec-b565517b3b3b",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093115239000-9",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.7378540076031,
+      "longitude": -72.60220885386283,
+      "type": "buildingEntrance",
+      "buildingId": "3c6a1c3f-be2c-4907-a4b5-c9376446cfc0",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093118794000-10",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.738019818389276,
+      "longitude": -72.60216430890733,
+      "type": "buildingEntrance",
+      "buildingId": "dfaf87ea-93a4-4791-8264-12ac9bcd2794",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093119937000-11",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73807099747187,
+      "longitude": -72.6018650562994,
+      "type": "walkway"
+    },
+    {
+      "id": "node-1796093123922000-12",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73807041949695,
+      "longitude": -72.60152774509899,
+      "type": "buildingEntrance",
+      "buildingId": "9e3a8ebe-bd12-4477-ad71-12c380d43d17",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093126634000-13",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73826020051683,
+      "longitude": -72.6016634894053,
+      "type": "buildingEntrance",
+      "buildingId": "7dc04c04-dc77-457d-993f-ae347f7770d3",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093127469000-14",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.738109387661595,
+      "longitude": -72.60161916203647,
+      "type": "walkway"
+    },
+    {
+      "id": "node-1796093129661000-15",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.738509455831334,
+      "longitude": -72.60173634832857,
+      "type": "buildingEntrance",
+      "buildingId": "ac2ce2cd-f17a-48db-82b6-c6b6d73ceeba",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093130919000-16",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.738636068976994,
+      "longitude": -72.60178923013451,
+      "type": "buildingEntrance",
+      "buildingId": "c49ab488-38f8-4b1c-9f4f-21ae21985fba",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093133681000-18",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73860018218765,
+      "longitude": -72.60269639766756,
+      "type": "buildingEntrance",
+      "buildingId": "0cda331b-ef40-42e1-ba04-5dabc77e5f72",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093134839000-19",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.738082317968285,
+      "longitude": -72.60242271345399,
+      "type": "buildingEntrance",
+      "buildingId": "d0f71168-fc65-41fa-9981-b64b10131481",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093135653000-20",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.738323242260655,
+      "longitude": -72.60232514661267,
+      "type": "buildingEntrance",
+      "buildingId": "73e8974b-b82a-4999-89c0-ffd64cd0eb08",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093137406000-21",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.738391593252224,
+      "longitude": -72.60197790733855,
+      "type": "walkway"
+    },
+    {
+      "id": "node-1796093149998000-23",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73745859553221,
+      "longitude": -72.60235791146869,
+      "type": "buildingEntrance",
+      "buildingId": "2621f5d2-776f-431f-aa6f-8f21ddd4649a",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093162727000-24",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73790247964134,
+      "longitude": -72.60210293639031,
+      "type": "walkway"
+    },
+    {
+      "id": "node-1796093170176000-25",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73752594931881,
+      "longitude": -72.60188114047818,
+      "type": "buildingEntrance",
+      "buildingId": "ffe64a32-0831-4139-84e0-a6d1db3d1797",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093170942000-26",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73739412285802,
+      "longitude": -72.60190198653468,
+      "type": "buildingEntrance",
+      "buildingId": "135255fa-907e-4a81-935b-cb8c3c26002a",
+      "accessible": false
+    },
+    {
+      "id": "node-1796093263108000-27",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.738297192036754,
+      "longitude": -72.60248854791128,
+      "type": "walkway"
+    },
+    {
+      "id": "node-1796093264799000-28",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73853113748916,
+      "longitude": -72.60256145136651,
+      "type": "walkway"
+    },
+    {
+      "id": "node-1796093434007000-54",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73860283348262,
+      "longitude": -72.60204842454314,
+      "type": "walkway"
+    },
+    {
+      "id": "node-1796093458807000-63",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73815150329558,
+      "longitude": -72.602182941011,
+      "type": "walkway"
+    },
+    {
+      "id": "node-1796093549927000-69",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "latitude": -38.73765309591224,
+      "longitude": -72.6021304802867,
+      "type": "buildingEntrance",
+      "buildingId": "43528f3c-0a4b-4ec6-b1a5-d92dcfd41e49",
+      "accessible": false
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-1796093363016000-29",
+      "from": "node-1796093099244000-0",
+      "to": "node-1796093100498000-1",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 15.918476558655586
+    },
+    {
+      "id": "edge-1796093364617000-30",
+      "from": "node-1796093100498000-1",
+      "to": "node-1796093106737000-4",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 44.59874397093933
+    },
+    {
+      "id": "edge-1796093369102000-32",
+      "from": "node-1796093111115000-6",
+      "to": "node-1796093108344000-5",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 15.320767871112347
+    },
+    {
+      "id": "edge-1796093371379000-33",
+      "from": "node-1796093108344000-5",
+      "to": "node-1796093106737000-4",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 24.333737593871643
+    },
+    {
+      "id": "edge-1796093379046000-34",
+      "from": "node-1796093111888000-7",
+      "to": "node-1796093111115000-6",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 9.656930737945695
+    },
+    {
+      "id": "edge-1796093380469000-35",
+      "from": "node-1796093111115000-6",
+      "to": "node-1796093170176000-25",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 16.585021425155983
+    },
+    {
+      "id": "edge-1796093383228000-36",
+      "from": "node-1796093170942000-26",
+      "to": "node-1796093170176000-25",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 14.76952256196529
+    },
+    {
+      "id": "edge-1796093388300000-39",
+      "from": "node-1796093115239000-9",
+      "to": "node-1796093162727000-24",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 10.651043982070446
+    },
+    {
+      "id": "edge-1796093390031000-40",
+      "from": "node-1796093162727000-24",
+      "to": "node-1796093118794000-10",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 14.091545992951104
+    },
+    {
+      "id": "edge-1796093393516000-41",
+      "from": "node-1796093118794000-10",
+      "to": "node-1796093119937000-11",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 26.5718453576138
+    },
+    {
+      "id": "edge-1796093395283000-42",
+      "from": "node-1796093119937000-11",
+      "to": "node-1796093162727000-24",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 27.871388961371103
+    },
+    {
+      "id": "edge-1796093397419000-43",
+      "from": "node-1796093127469000-14",
+      "to": "node-1796093119937000-11",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 21.750327956415752
+    },
+    {
+      "id": "edge-1796093400093000-44",
+      "from": "node-1796093127469000-14",
+      "to": "node-1796093105572000-3",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [
+        [
+          -72.60152261110528,
+          -38.73805114337134
+        ]
+      ],
+      "costMeters": 47.9941342730707
+    },
+    {
+      "id": "edge-1796093401286000-45",
+      "from": "node-1796093105572000-3",
+      "to": "node-1796093108344000-5",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 30.594949138029875
+    },
+    {
+      "id": "edge-1796093402642000-46",
+      "from": "node-1796093127469000-14",
+      "to": "node-1796093126634000-13",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 17.20470252607498
+    },
+    {
+      "id": "edge-1796093404730000-47",
+      "from": "node-1796093126634000-13",
+      "to": "node-1796093129661000-15",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 28.427206499971422
+    },
+    {
+      "id": "edge-1796093407401000-48",
+      "from": "node-1796093129661000-15",
+      "to": "node-1796093137406000-21",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [
+        [
+          -72.60172093920936,
+          -38.738439049882544
+        ]
+      ],
+      "costMeters": 30.84590727870864
+    },
+    {
+      "id": "edge-1796093410085000-49",
+      "from": "node-1796093119937000-11",
+      "to": "node-1796093137406000-21",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 36.967941056023
+    },
+    {
+      "id": "edge-1796093415172000-50",
+      "from": "node-1796093119937000-11",
+      "to": "node-1796093108344000-5",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 43.05102186336326
+    },
+    {
+      "id": "edge-1796093421900000-51",
+      "from": "node-1796093103238000-2",
+      "to": "node-1796093099244000-0",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [
+        [
+          -72.6011480297118,
+          -38.73732743210647
+        ],
+        [
+          -72.60107425010138,
+          -38.7372233483005
+        ],
+        [
+          -72.60104299536607,
+          -38.73706530351228
+        ],
+        [
+          -72.6010415969939,
+          -38.73703755665972
+        ],
+        [
+          -72.60119532680427,
+          -38.7370066151076
+        ],
+        [
+          -72.60133179033437,
+          -38.7369893768731
+        ]
+      ],
+      "costMeters": 86.09878657168184
+    },
+    {
+      "id": "edge-1796093426467000-52",
+      "from": "node-1796093103238000-2",
+      "to": "node-1796093105572000-3",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [
+        [
+          -72.60132844386764,
+          -38.737738854123734
+        ]
+      ],
+      "costMeters": 44.9085676172091
+    },
+    {
+      "id": "edge-1796093431033000-53",
+      "from": "node-1796093129661000-15",
+      "to": "node-1796093130919000-16",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 14.807019283288724
+    },
+    {
+      "id": "edge-1796093437701000-55",
+      "from": "node-1796093434007000-54",
+      "to": "node-1796093130919000-16",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 22.782451495930715
+    },
+    {
+      "id": "edge-1796093439029000-56",
+      "from": "node-1796093434007000-54",
+      "to": "node-1796093137406000-21",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 24.272069551848944
+    },
+    {
+      "id": "edge-1796093440891000-57",
+      "from": "node-1796093434007000-54",
+      "to": "node-1796093264799000-28",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 45.204932942310364
+    },
+    {
+      "id": "edge-1796093444416000-58",
+      "from": "node-1796093133681000-18",
+      "to": "node-1796093264799000-28",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [
+        [
+          -72.6025756514834,
+          -38.73857963541704
+        ]
+      ],
+      "costMeters": 16.250579017885066
+    },
+    {
+      "id": "edge-1796093446100000-59",
+      "from": "node-1796093263108000-27",
+      "to": "node-1796093264799000-28",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 26.771009305631186
+    },
+    {
+      "id": "edge-1796093448139000-60",
+      "from": "node-1796093263108000-27",
+      "to": "node-1796093135653000-20",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [
+        [
+          -72.60234089669738,
+          -38.738319633350706
+        ]
+      ],
+      "costMeters": 14.470922783517587
+    },
+    {
+      "id": "edge-1796093450913000-61",
+      "from": "node-1796093135653000-20",
+      "to": "node-1796093137406000-21",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 31.061412505721723
+    },
+    {
+      "id": "edge-1796093453725000-62",
+      "from": "node-1796093263108000-27",
+      "to": "node-1796093134839000-19",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 24.565742541169875
+    },
+    {
+      "id": "edge-1796093461318000-64",
+      "from": "node-1796093135653000-20",
+      "to": "node-1796093458807000-63",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 22.73331516799157
+    },
+    {
+      "id": "edge-1796093463323000-65",
+      "from": "node-1796093458807000-63",
+      "to": "node-1796093118794000-10",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 14.731599644984028
+    },
+    {
+      "id": "edge-1796093465054000-66",
+      "from": "node-1796093458807000-63",
+      "to": "node-1796093134839000-19",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 22.17364795427397
+    },
+    {
+      "id": "edge-1796093476556000-67",
+      "from": "node-1796093162727000-24",
+      "to": "node-1796093149998000-23",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [
+        [
+          -72.60235192948193,
+          -38.7378522991821
+        ],
+        [
+          -72.60222075474543,
+          -38.737478979536604
+        ]
+      ],
+      "costMeters": 77.45770665790714
+    },
+    {
+      "id": "edge-1796093559339000-70",
+      "from": "node-1796093115239000-9",
+      "to": "node-1796093549927000-69",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 23.35165713218848
+    },
+    {
+      "id": "edge-1796093560819000-71",
+      "from": "node-1796093549927000-69",
+      "to": "node-1796093111115000-6",
+      "type": "walkway",
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "geometry": [],
+      "costMeters": 17.371912787763684
+    }
+  ],
+  "accesses": [
+    {
+      "name": "Acceso de Edificio 1",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093100498000-1",
+      "nodeId": "node-1796093100498000-1",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "ec7da897-4efc-451a-a025-25994f86794c",
+      "latitude": -38.73709400036739,
+      "longitude": -72.60155691808515
+    },
+    {
+      "name": "Acceso de Edificio 2",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093106737000-4",
+      "nodeId": "node-1796093106737000-4",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "0baa8a67-7525-4764-bd0c-2b8ab226023d",
+      "latitude": -38.73747801104096,
+      "longitude": -72.60170535444459
+    },
+    {
+      "name": "Acceso de Edificio 4",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093111888000-7",
+      "nodeId": "node-1796093111888000-7",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "2b4fc29e-8f38-480d-85ec-b565517b3b3b",
+      "latitude": -38.73775497415764,
+      "longitude": -72.60195353229095
+    },
+    {
+      "name": "Acceso de Edificio 5",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093170176000-25",
+      "nodeId": "node-1796093170176000-25",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "ffe64a32-0831-4139-84e0-a6d1db3d1797",
+      "latitude": -38.73752594931881,
+      "longitude": -72.60188114047818
+    },
+    {
+      "name": "Acceso de Edificio 6",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093115239000-9",
+      "nodeId": "node-1796093115239000-9",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "3c6a1c3f-be2c-4907-a4b5-c9376446cfc0",
+      "latitude": -38.7378540076031,
+      "longitude": -72.60220885386283
+    },
+    {
+      "name": "Acceso de Edificio 7",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093118794000-10",
+      "nodeId": "node-1796093118794000-10",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "dfaf87ea-93a4-4791-8264-12ac9bcd2794",
+      "latitude": -38.738019818389276,
+      "longitude": -72.60216430890733
+    },
+    {
+      "name": "Acceso de Edificio 8",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093134839000-19",
+      "nodeId": "node-1796093134839000-19",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "d0f71168-fc65-41fa-9981-b64b10131481",
+      "latitude": -38.738082317968285,
+      "longitude": -72.60242271345399
+    },
+    {
+      "name": "Acceso de Edificio 10",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093133681000-18",
+      "nodeId": "node-1796093133681000-18",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "0cda331b-ef40-42e1-ba04-5dabc77e5f72",
+      "latitude": -38.73860018218765,
+      "longitude": -72.60269639766756
+    },
+    {
+      "name": "Acceso de Cardenal Raúl Silva Henríquez",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093170942000-26",
+      "nodeId": "node-1796093170942000-26",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "135255fa-907e-4a81-935b-cb8c3c26002a",
+      "latitude": -38.73739412285802,
+      "longitude": -72.60190198653468
+    },
+    {
+      "name": "Acceso de Teresa Durán",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093130919000-16",
+      "nodeId": "node-1796093130919000-16",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "c49ab488-38f8-4b1c-9f4f-21ae21985fba",
+      "latitude": -38.738636068976994,
+      "longitude": -72.60178923013451
+    },
+    {
+      "name": "Acceso de Ronaldo Muñoz",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093129661000-15",
+      "nodeId": "node-1796093129661000-15",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "ac2ce2cd-f17a-48db-82b6-c6b6d73ceeba",
+      "latitude": -38.738509455831334,
+      "longitude": -72.60173634832857
+    },
+    {
+      "name": "Acceso de Pablo Andrés Arnaudon",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093126634000-13",
+      "nodeId": "node-1796093126634000-13",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "7dc04c04-dc77-457d-993f-ae347f7770d3",
+      "latitude": -38.73826020051683,
+      "longitude": -72.6016634894053
+    },
+    {
+      "name": "Acceso de Edificio 15",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093123922000-12",
+      "nodeId": "node-1796093123922000-12",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "9e3a8ebe-bd12-4477-ad71-12c380d43d17",
+      "latitude": -38.73807041949695,
+      "longitude": -72.60152774509899
+    },
+    {
+      "name": "Acceso de Clotario Blest",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093105572000-3",
+      "nodeId": "node-1796093105572000-3",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "83154270-9d68-40e3-843e-e2bd0a501ff1",
+      "latitude": -38.73772700056911,
+      "longitude": -72.6014071793279
+    },
+    {
+      "name": "Acceso de Edificio 17",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093103238000-2",
+      "nodeId": "node-1796093103238000-2",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "9fb42633-ffe9-453b-9cd8-e95c6e6c384e",
+      "latitude": -38.73740907420547,
+      "longitude": -72.60121560296257
+    },
+    {
+      "name": "Acceso de Edificio 21",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093149998000-23",
+      "nodeId": "node-1796093149998000-23",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "2621f5d2-776f-431f-aa6f-8f21ddd4649a",
+      "latitude": -38.73745859553221,
+      "longitude": -72.60235791146869
+    },
+    {
+      "name": "Acceso de Edificio 9",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093135653000-20",
+      "nodeId": "node-1796093135653000-20",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "73e8974b-b82a-4999-89c0-ffd64cd0eb08",
+      "latitude": -38.738323242260655,
+      "longitude": -72.60232514661267
+    },
+    {
+      "name": "Acceso de Edificio 3",
+      "kind": "secondary",
+      "canEnter": true,
+      "canExit": true,
+      "enabled": true,
+      "accessible": false,
+      "id": "access-node-1796093549927000-69",
+      "nodeId": "node-1796093549927000-69",
+      "campusId": "8a82ec4c-a4b0-45e1-bfd9-c0e5adc5beea",
+      "buildingId": "43528f3c-0a4b-4ec6-b1a5-d92dcfd41e49",
+      "latitude": -38.73765309591224,
+      "longitude": -72.6021304802867
+    }
+  ]
+}

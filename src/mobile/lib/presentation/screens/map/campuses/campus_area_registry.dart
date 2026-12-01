@@ -6,6 +6,19 @@ import 'luis_rivas_map.dart';
 import 'menchaca_lira_map.dart';
 import 'sergio_contreras_map.dart';
 
+/// Conserva una selección válida; en la primera carga prefiere Juan Pablo II.
+Campus? selectInitialCampus(List<Campus> campuses, {String? selectedId}) {
+  for (final campus in campuses) {
+    if (campus.id == selectedId) return campus;
+  }
+  for (final campus in campuses) {
+    if (campus.id == '855f802e-311d-418e-b1a3-80cc2c360625' ||
+        campus.name.toLowerCase().contains('juan pablo'))
+      return campus;
+  }
+  return campuses.isEmpty ? null : campuses.first;
+}
+
 /// El orquestador sigue recibiendo campus desde el backend.
 /// Estos archivos solo definen la zona navegable de cada uno.
 CampusMapArea areaForCampus(Campus campus) {

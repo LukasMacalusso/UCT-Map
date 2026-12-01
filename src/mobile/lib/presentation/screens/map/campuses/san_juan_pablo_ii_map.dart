@@ -4,11 +4,11 @@ import 'campus_map_area.dart';
 /// Los limites son rectangulares alrededor del centro del backend,
 /// NO el perimetro real marcado en rojo.
 const sanJuanPabloIIArea = CampusMapArea(
-  latitudeSpan: 0.0030,
-  longitudeSpan: 0.0046,
-  minZoom: 17.2,
+  latitudeSpan: 0.0058,
+  longitudeSpan: 0.0084,
+  minZoom: 17.0,
   maxZoom: 20,
-  initialZoom: 17.5,
+  initialZoom: 17.3,
   pitch: 50,
   bearing: -20,
 );
