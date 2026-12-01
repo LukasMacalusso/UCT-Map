@@ -1,13 +1,157 @@
-# =============================================================================
-# Archivos locales del stack con CREDENCIALES / SECRETOS.
-# No se suben al repositorio. Usa .env.example como plantilla.
-# =============================================================================
-# Los patrones llevan "/" al inicio para aplicar SOLO en la raiz del repo y
-# no afectar las reglas específicas de cada proyecto.
+## Ignore Visual Studio temporary files, build results, and IDE files
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+
+# Mono auto generated files
+mono_crash.*
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+
+# Visual Studio cache/options directory
+.vs/
+
+# Rider
+.idea/
+
+# VS Code
+.vscode/
+.vscode/*
+!.vscode/extensions.json
+
+# Mac / Linux / Windows OS files
+.DS_Store
+Thumbs.db
+
+# Testing
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+[Tt]est[Rr]esults/
+coverage-report/
+coveragereport/
+
+# NuGet Packages
+*.nupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nuget.props
+*.nuget.targets
+
+# Environments / Secrets (Root & Subprojects)
+appsettings.Development.json
+appsettings.local.json
 /postgres-init.sql
 /.env
 /.env.local
+.env
+.env.local
+.env.*.local
 
-# Overrides locales de Docker Compose
+# Docker Compose local overrides
 docker-compose.override.yml
 docker-compose.*.local.yml
+.dockerignore
+!.dockerignore
+
+# Frontend Web
+node_modules/
+node_modules
+dist/
+dist
+dist-ssr
+build/
+coverage/
+*.local
+.vitest/
+
+# .NET build files
+bin/
+obj/
+bin\\Debug/
+
+# Python / Tooling
+__pycache__/
+*.py[codz]
+*$py.class
+*.so
+.Python
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+*.manifest
+*.spec
+pip-log.txt
+pip-delete-this-directory.txt
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py.cover
+.hypothesis/
+.pytest_cache/
+cover/
+.envrc
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+cython_debug/
+.ruff_cache/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Misc IDE files
+.idea
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

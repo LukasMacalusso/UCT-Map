@@ -1,0 +1,738 @@
+{
+  "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+  "version": 1,
+  "nodes": [
+    {
+      "id": "osm-node-1957161296",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7010948,
+      "longitude": -72.5459823,
+      "type": "walkway"
+    },
+    {
+      "id": "osm-node-1957161330",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7013852,
+      "longitude": -72.5465286,
+      "type": "intersection"
+    },
+    {
+      "id": "osm-node-1957161335",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7015675,
+      "longitude": -72.5468736,
+      "type": "walkway"
+    },
+    {
+      "id": "osm-node-1957161364",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7018227,
+      "longitude": -72.5439697,
+      "type": "walkway"
+    },
+    {
+      "id": "osm-node-1957161385",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7020252,
+      "longitude": -72.5458667,
+      "type": "walkway"
+    },
+    {
+      "id": "osm-node-1957161398",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7021593,
+      "longitude": -72.5463776,
+      "type": "walkway"
+    },
+    {
+      "id": "osm-node-1957161451",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7023497,
+      "longitude": -72.5467129,
+      "type": "intersection"
+    },
+    {
+      "id": "osm-node-1957161500",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7025734,
+      "longitude": -72.5466407,
+      "type": "intersection"
+    },
+    {
+      "id": "osm-node-1957161523",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7026822,
+      "longitude": -72.5486347,
+      "type": "intersection"
+    },
+    {
+      "id": "osm-node-1957161530",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7027421,
+      "longitude": -72.5487931,
+      "type": "walkway"
+    },
+    {
+      "id": "osm-node-1957161552",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7027643,
+      "longitude": -72.5485711,
+      "type": "intersection"
+    },
+    {
+      "id": "osm-node-1957161555",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7027875,
+      "longitude": -72.5485542,
+      "type": "intersection"
+    },
+    {
+      "id": "osm-node-1957161562",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7028706,
+      "longitude": -72.5480615,
+      "type": "intersection"
+    },
+    {
+      "id": "osm-node-1957161566",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7028913,
+      "longitude": -72.5486871,
+      "type": "walkway"
+    },
+    {
+      "id": "osm-node-1957161591",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7031316,
+      "longitude": -72.548649,
+      "type": "walkway"
+    },
+    {
+      "id": "osm-node-1957161609",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7033623,
+      "longitude": -72.5479287,
+      "type": "intersection"
+    },
+    {
+      "id": "osm-node-1957161644",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7035079,
+      "longitude": -72.5480085,
+      "type": "walkway"
+    },
+    {
+      "id": "osm-node-1957161680",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7037471,
+      "longitude": -72.5482696,
+      "type": "walkway"
+    },
+    {
+      "id": "osm-node-1957161693",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.7037374,
+      "longitude": -72.548176,
+      "type": "intersection"
+    },
+    {
+      "id": "osm-node-5849666563",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.703445,
+      "longitude": -72.5494722,
+      "type": "walkway"
+    },
+    {
+      "id": "osm-node-5849666566",
+      "campusId": "855f802e-311d-418e-b1a3-80cc2c360625",
+      "latitude": -38.703954,
+      "longitude": -72.550425,
+      "type": "walkway"
+    }
+  ],
+  "edges": [
+    {
+      "from": "osm-node-1957161555",
+      "to": "osm-node-1957161591",
+      "costMeters": 39.511733,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": [
+        [
+          -72.5485873,
+          -38.7028636
+        ],
+        [
+          -72.5486219,
+          -38.7029893
+        ],
+        [
+          -72.5486504,
+          -38.7030476
+        ]
+      ]
+    },
+    {
+      "from": "osm-node-1957161552",
+      "to": "osm-node-1957161566",
+      "costMeters": 17.342138,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": []
+    },
+    {
+      "from": "osm-node-1957161523",
+      "to": "osm-node-1957161552",
+      "costMeters": 10.667699,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": []
+    },
+    {
+      "from": "osm-node-1957161552",
+      "to": "osm-node-1957161555",
+      "costMeters": 2.967433,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": []
+    },
+    {
+      "from": "osm-node-1957161555",
+      "to": "osm-node-1957161562",
+      "costMeters": 46.729206,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": [
+        [
+          -72.5484102,
+          -38.7027445
+        ]
+      ]
+    },
+    {
+      "from": "osm-node-1957161523",
+      "to": "osm-node-1957161530",
+      "costMeters": 15.274152,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": []
+    },
+    {
+      "from": "osm-node-1957161500",
+      "to": "osm-node-1957161364",
+      "costMeters": 280.341964,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": [
+        [
+          -72.5465907,
+          -38.7024931
+        ],
+        [
+          -72.5464843,
+          -38.70241
+        ],
+        [
+          -72.5463935,
+          -38.7023452
+        ],
+        [
+          -72.5462819,
+          -38.7022865
+        ],
+        [
+          -72.5461625,
+          -38.7022257
+        ],
+        [
+          -72.5459679,
+          -38.7021467
+        ],
+        [
+          -72.5457525,
+          -38.702084
+        ],
+        [
+          -72.5455189,
+          -38.7020414
+        ],
+        [
+          -72.5453165,
+          -38.7020232
+        ],
+        [
+          -72.5451478,
+          -38.702005
+        ],
+        [
+          -72.5450233,
+          -38.7019624
+        ],
+        [
+          -72.5448546,
+          -38.7018632
+        ],
+        [
+          -72.5447456,
+          -38.7017944
+        ],
+        [
+          -72.5446029,
+          -38.7017133
+        ],
+        [
+          -72.5444757,
+          -38.7016404
+        ],
+        [
+          -72.5443849,
+          -38.701604
+        ],
+        [
+          -72.5443096,
+          -38.7015756
+        ],
+        [
+          -72.544224,
+          -38.7015777
+        ],
+        [
+          -72.5441487,
+          -38.7016182
+        ],
+        [
+          -72.5440735,
+          -38.7016931
+        ]
+      ]
+    },
+    {
+      "from": "osm-node-1957161330",
+      "to": "osm-node-1957161385",
+      "costMeters": 92.775009,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": [
+        [
+          -72.5462404,
+          -38.7017214
+        ],
+        [
+          -72.5460899,
+          -38.7017863
+        ]
+      ]
+    },
+    {
+      "from": "osm-node-1957161335",
+      "to": "osm-node-1957161330",
+      "costMeters": 36.155462,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": []
+    },
+    {
+      "from": "osm-node-1957161330",
+      "to": "osm-node-1957161296",
+      "costMeters": 57.360179,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": [
+        [
+          -72.5463764,
+          -38.7013048
+        ],
+        [
+          -72.5461834,
+          -38.701201
+        ]
+      ]
+    },
+    {
+      "from": "osm-node-1957161644",
+      "to": "osm-node-1957161609",
+      "costMeters": 17.60872,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": []
+    },
+    {
+      "from": "osm-node-1957161609",
+      "to": "osm-node-1957161562",
+      "costMeters": 58.284302,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": [
+        [
+          -72.5479079,
+          -38.7032884
+        ],
+        [
+          -72.5479105,
+          -38.7032266
+        ],
+        [
+          -72.5479157,
+          -38.7031223
+        ],
+        [
+          -72.5479352,
+          -38.7030798
+        ],
+        [
+          -72.547978,
+          -38.703016
+        ],
+        [
+          -72.5480208,
+          -38.7029714
+        ],
+        [
+          -72.5480494,
+          -38.7029421
+        ],
+        [
+          -72.548061,
+          -38.7029046
+        ]
+      ]
+    },
+    {
+      "from": "osm-node-1957161562",
+      "to": "osm-node-1957161451",
+      "costMeters": 142.046426,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": [
+        [
+          -72.5480494,
+          -38.7028236
+        ],
+        [
+          -72.5480208,
+          -38.7027719
+        ],
+        [
+          -72.5479663,
+          -38.7027071
+        ],
+        [
+          -72.5478975,
+          -38.7026444
+        ],
+        [
+          -72.5478171,
+          -38.7025947
+        ],
+        [
+          -72.5477276,
+          -38.702534
+        ],
+        [
+          -72.5476432,
+          -38.7024874
+        ],
+        [
+          -72.5475329,
+          -38.7024489
+        ],
+        [
+          -72.5474473,
+          -38.7024236
+        ],
+        [
+          -72.5473552,
+          -38.7023902
+        ],
+        [
+          -72.5472033,
+          -38.7023416
+        ],
+        [
+          -72.5470541,
+          -38.7023203
+        ],
+        [
+          -72.5469802,
+          -38.7023213
+        ],
+        [
+          -72.5469062,
+          -38.7023254
+        ],
+        [
+          -72.5468128,
+          -38.7023355
+        ],
+        [
+          -72.5467349,
+          -38.7023466
+        ]
+      ]
+    },
+    {
+      "from": "osm-node-1957161451",
+      "to": "osm-node-1957161500",
+      "costMeters": 25.676827,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": [
+        [
+          -72.5466914,
+          -38.7024336
+        ],
+        [
+          -72.5466628,
+          -38.7025045
+        ]
+      ]
+    },
+    {
+      "from": "osm-node-1957161500",
+      "to": "osm-node-1957161693",
+      "costMeters": 212.571805,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": [
+        [
+          -72.5466083,
+          -38.7026493
+        ],
+        [
+          -72.546594,
+          -38.7027192
+        ],
+        [
+          -72.5465953,
+          -38.7027597
+        ],
+        [
+          -72.5466239,
+          -38.7028032
+        ],
+        [
+          -72.5466745,
+          -38.7028488
+        ],
+        [
+          -72.5467147,
+          -38.7028792
+        ],
+        [
+          -72.5467653,
+          -38.7029045
+        ],
+        [
+          -72.5468146,
+          -38.7029207
+        ],
+        [
+          -72.5469003,
+          -38.7029541
+        ],
+        [
+          -72.5469483,
+          -38.7029733
+        ],
+        [
+          -72.5469859,
+          -38.7029997
+        ],
+        [
+          -72.5470404,
+          -38.7030473
+        ],
+        [
+          -72.5471172,
+          -38.7031102
+        ],
+        [
+          -72.5471814,
+          -38.7031875
+        ],
+        [
+          -72.5472677,
+          -38.7032505
+        ],
+        [
+          -72.5473099,
+          -38.7033164
+        ],
+        [
+          -72.5473503,
+          -38.7033994
+        ],
+        [
+          -72.5474035,
+          -38.703461
+        ],
+        [
+          -72.5474769,
+          -38.7035441
+        ],
+        [
+          -72.5475411,
+          -38.7036071
+        ],
+        [
+          -72.5477099,
+          -38.7036815
+        ],
+        [
+          -72.5477907,
+          -38.703703
+        ],
+        [
+          -72.5478732,
+          -38.703736
+        ],
+        [
+          -72.5479742,
+          -38.7037832
+        ],
+        [
+          -72.5480292,
+          -38.7038033
+        ],
+        [
+          -72.5481026,
+          -38.7037961
+        ],
+        [
+          -72.5481411,
+          -38.7037675
+        ]
+      ]
+    },
+    {
+      "from": "osm-node-1957161693",
+      "to": "osm-node-1957161680",
+      "costMeters": 8.193477,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": []
+    },
+    {
+      "from": "osm-node-1957161451",
+      "to": "osm-node-1957161398",
+      "costMeters": 36.614923,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": [
+        [
+          -72.5466475,
+          -38.7023345
+        ],
+        [
+          -72.5466021,
+          -38.7023152
+        ],
+        [
+          -72.5465502,
+          -38.7022727
+        ],
+        [
+          -72.5465022,
+          -38.7022342
+        ],
+        [
+          -72.5464736,
+          -38.7022109
+        ],
+        [
+          -72.5464412,
+          -38.7021927
+        ],
+        [
+          -72.5464062,
+          -38.7021735
+        ]
+      ]
+    },
+    {
+      "from": "osm-node-5849666563",
+      "to": "osm-node-5849666566",
+      "costMeters": 104.905036,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": [
+        [
+          -72.5498491,
+          -38.7037378
+        ],
+        [
+          -72.549869,
+          -38.7037551
+        ],
+        [
+          -72.5499052,
+          -38.7037868
+        ],
+        [
+          -72.5500412,
+          -38.7039056
+        ]
+      ]
+    },
+    {
+      "from": "osm-node-1957161693",
+      "to": "osm-node-1957161609",
+      "costMeters": 48.065555,
+      "bidirectional": true,
+      "accessible": false,
+      "enabled": true,
+      "type": "walkway",
+      "geometry": [
+        [
+          -72.5481476,
+          -38.7036689
+        ],
+        [
+          -72.5480567,
+          -38.7035902
+        ],
+        [
+          -72.5479766,
+          -38.7035115
+        ]
+      ]
+    }
+  ],
+  "accesses": []
+}

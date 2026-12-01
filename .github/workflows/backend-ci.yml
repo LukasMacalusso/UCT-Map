@@ -2,14 +2,21 @@ name: Backend CI
 
 on:
   push:
-    branches: [ "main", "taller-2", "taller-4", "ti2", "ti4" ]
+    branches: [ "main" ]
     paths:
       - 'src/backend/**'
       - 'tests/postman/**'
       - 'docker-compose.yml'
+      - 'docker-compose.dev.yml'
       - '.github/workflows/backend-ci.yml'
   pull_request:
-    branches: [ "main", "taller-2", "taller-4", "ti2", "ti4" ]
+    branches: [ "main" ]
+    paths:
+      - 'src/backend/**'
+      - 'tests/postman/**'
+      - 'docker-compose.yml'
+      - 'docker-compose.dev.yml'
+      - '.github/workflows/backend-ci.yml'
   workflow_call:
   workflow_dispatch:
 
@@ -25,25 +32,12 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Check Backend Directory
-        id: check-backend
-        run: |
-          if [ -d "src/backend" ]; then
-            echo "exists=true" >> $GITHUB_OUTPUT
-            echo "Directorio src/backend detectado. Procediendo con verificacion de microservicios."
-          else
-            echo "exists=false" >> $GITHUB_OUTPUT
-            echo "Directorio src/backend no presente en esta rama. Omitiendo verificacion de backend."
-          fi
-
       - name: Setup .NET 10
-        if: steps.check-backend.outputs.exists == 'true'
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
       - name: Verify Code Formatting
-        if: steps.check-backend.outputs.exists == 'true'
         run: |
           dotnet format src/backend/Services/Campus/Campus.slnx --verify-no-changes
           dotnet format src/backend/Services/Identity/Identity.slnx --verify-no-changes
@@ -51,7 +45,6 @@ jobs:
           dotnet format src/backend/Services/Schedule/Schedule.slnx --verify-no-changes
 
       - name: Build All Microservices
-        if: steps.check-backend.outputs.exists == 'true'
         run: |
           dotnet build src/backend/Services/Campus/Campus.slnx -c Release
           dotnet build src/backend/Services/Identity/Identity.slnx -c Release
@@ -59,7 +52,6 @@ jobs:
           dotnet build src/backend/Services/Schedule/Schedule.slnx -c Release
 
       - name: Run Unit and Integration Tests
-        if: steps.check-backend.outputs.exists == 'true'
         run: |
           dotnet test src/backend/Services/Campus/Campus.slnx -c Release --no-build --collect:"XPlat Code Coverage"
           dotnet test src/backend/Services/Identity/Identity.slnx -c Release --no-build --collect:"XPlat Code Coverage"
@@ -67,7 +59,6 @@ jobs:
           dotnet test src/backend/Services/Schedule/Schedule.slnx -c Release --no-build --collect:"XPlat Code Coverage"
 
       - name: Code Coverage Summary Report
-        if: steps.check-backend.outputs.exists == 'true'
         uses: irongut/CodeCoverageSummary@v1.3.0
         with:
           filename: '**/coverage.cobertura.xml'
@@ -82,40 +73,31 @@ jobs:
 
   e2e-gateway-tests:
     runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: rootpassword
+      MONGO_PASSWORD: rootpassword
+      IDENTITY_ADMIN_PASSWORD: "Sprint2!"
+      UCT_JWT_KEY: 7d82f3a9b4e1c60d5f27a8b9c0d1e2f3a4b5c6d7e8f90a1b2c3d4e5f6a7b8c9d
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Check Backend and Compose Directory
-        id: check-backend-e2e
-        run: |
-          if [ -d "src/backend" ] && [ -f "docker-compose.yml" ]; then
-            echo "exists=true" >> $GITHUB_OUTPUT
-            echo "Directorio src/backend y docker-compose.yml detectados. Procediendo con pruebas E2E."
-          else
-            echo "exists=false" >> $GITHUB_OUTPUT
-            echo "Backend o docker-compose.yml no presentes. Omitiendo pruebas E2E de API Gateway."
-          fi
-
       - name: Setup Node.js 22.x
-        if: steps.check-backend-e2e.outputs.exists == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '22.x'
 
       - name: Start Backend and API Gateway Containers
-        if: steps.check-backend-e2e.outputs.exists == 'true'
         run: |
-          docker compose up -d --build postgres mongodb identity-api campus-api incident-api schedule-api api-gateway
+          docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build postgres mongodb identity-api campus-api incident-api schedule-api api-gateway
 
       - name: Wait for API Gateway and Seed E2E User
-        if: steps.check-backend-e2e.outputs.exists == 'true'
         run: |
           for i in {1..30}; do
             STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:5000/api/campus/campuses || true)
-            if [ "$STATUS" = "401" ]; then
-              echo "API Gateway is up and enforcing auth!"
+            if [ "$STATUS" = "200" ] || [ "$STATUS" = "401" ]; then
+              echo "API Gateway is up ($STATUS)!"
               break
             fi
             echo "Waiting for API Gateway... ($i/30)"
@@ -135,13 +117,12 @@ jobs:
           done
 
       - name: Run Newman E2E Tests
-        if: steps.check-backend-e2e.outputs.exists == 'true'
         run: make test-e2e
 
       - name: Dump Docker Logs on Failure
-        if: failure() && steps.check-backend-e2e.outputs.exists == 'true'
-        run: docker compose logs
+        if: failure()
+        run: docker compose -f docker-compose.yml -f docker-compose.dev.yml logs
 
       - name: Stop and Clean Containers
-        if: always() && steps.check-backend-e2e.outputs.exists == 'true'
-        run: docker compose down -v
+        if: always()
+        run: docker compose -f docker-compose.yml -f docker-compose.dev.yml down -v

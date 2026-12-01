@@ -1,0 +1,69 @@
+{
+  "stored_photo": {
+    "id": { "type": "ObjectId" },
+    "data": { "type": "binData", "description": "WebP bytes embedded in the parent document; base64 in detail API responses" },
+    "content_type": { "type": "string", "const": "image/webp" },
+    "width": { "type": "int" },
+    "height": { "type": "int" },
+    "size_bytes": { "type": "long" },
+    "created_at": { "type": "date-time" }
+  },
+  "incident_object": {
+    "_id": { "type": "ObjectId" },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": ["Pending", "In_Process", "Resolved", "Canceled"]
+    },
+    "date_lost_object": { "type": "date-time" },
+    "user_id": { "type": "string", "format": "uuid" },
+    "structure_id": { "type": "string", "format": "uuid" },
+    "photos": {
+      "type": "array",
+      "optional": true,
+      "items": { "$ref": "stored_photo" }
+    }
+  },
+  "incident_ticket": {
+    "_id": { "type": "ObjectId" },
+    "user_id": { "type": "string", "format": "uuid" },
+    "structure_id": { "type": "string", "format": "uuid" },
+    "ticket_type": {
+      "type": "string",
+      "enum": ["Pending", "In_Process", "Resolved", "Dismissed"]
+    },
+    "is_active": { "type": "bool" },
+    "date_ticket": { "type": "date-time" },
+    "location": {
+      "type": "object",
+      "optional": true,
+      "properties": {
+        "type": { "type": "string", "const": "Point" },
+        "coordinates": { "type": "array", "items": "number", "minItems": 2, "maxItems": 2 }
+      }
+    },
+    "object_id": {
+      "type": "ObjectId",
+      "optional": true,
+      "description": "MongoDB id of an independent incident_object"
+    },
+    "complaint_details": {
+      "type": "object",
+      "optional": true,
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["Claim", "Found", "Match", "Pickup"]
+        },
+        "photos": {
+          "type": "array",
+          "optional": true,
+          "items": { "$ref": "stored_photo" }
+        }
+      }
+    }
+  }
+}
