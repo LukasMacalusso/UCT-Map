@@ -50,7 +50,7 @@ let sharedMapInstance: MapboxMap | null = null;
 let sharedMapLoaded = false;
 let sharedMapError: string | null = null;
 const sharedMarkers = new Map<string, MarkerEntry>();
-const renderedModelIds = new Set<string>();
+const renderedModelMeta = new Map<string, { uri: string; lng: number; lat: number }>();
 const loadListeners = new Set<() => void>();
 const errorListeners = new Set<(err: string) => void>();
 let lastDragEndTimestamp = 0;
@@ -64,7 +64,7 @@ let activeCallbacks: {
 
 function syncCampusModelsToMap(map: MapboxMap, models: CampusModel3D[]) {
   if (
-    typeof map.addModel !== 'function' ||
+    typeof map.addSource !== 'function' ||
     typeof map.getSource !== 'function' ||
     typeof map.getLayer !== 'function'
   ) {
@@ -74,13 +74,13 @@ function syncCampusModelsToMap(map: MapboxMap, models: CampusModel3D[]) {
   try {
     const activeIds = new Set(models.map((m) => m.id));
 
-    renderedModelIds.forEach((id) => {
+    renderedModelMeta.forEach((_meta, id) => {
       if (!activeIds.has(id)) {
         const layerId = `campus-model-layer-${id}`;
         const sourceId = `campus-model-src-${id}`;
         if (map.getLayer(layerId)) map.removeLayer(layerId);
         if (map.getSource(sourceId)) map.removeSource(sourceId);
-        renderedModelIds.delete(id);
+        renderedModelMeta.delete(id);
       }
     });
 
@@ -88,42 +88,44 @@ function syncCampusModelsToMap(map: MapboxMap, models: CampusModel3D[]) {
       const modelUrl = resolveModelUrl(item.file);
       if (!modelUrl) return;
 
-      const modelKey = `uct-model-${item.file}`;
-      if (typeof map.hasModel === 'function' ? !map.hasModel(modelKey) : true) {
-        map.addModel(modelKey, modelUrl);
-      }
-
       const sourceId = `campus-model-src-${item.id}`;
       const layerId = `campus-model-layer-${item.id}`;
-      const feature = {
-        type: 'Feature' as const,
-        geometry: {
-          type: 'Point' as const,
-          coordinates: item.coordinates,
-        },
-        properties: {},
-      };
-
-      const existingSource = map.getSource(sourceId) as mapboxgl.GeoJSONSource | undefined;
-      if (!existingSource) {
-        map.addSource(sourceId, {
-          type: 'geojson',
-          data: feature,
-        });
-      } else if (typeof existingSource.setData === 'function') {
-        existingSource.setData(feature);
-      }
+      const [lng, lat] = item.coordinates;
+      const prevMeta = renderedModelMeta.get(item.id);
+      const needsSourceRebuild =
+        !prevMeta ||
+        !map.getSource(sourceId) ||
+        prevMeta.uri !== modelUrl ||
+        prevMeta.lng !== lng ||
+        prevMeta.lat !== lat;
 
       const visibility = item.visible === false ? 'none' : 'visible';
-      if (!map.getLayer(layerId)) {
+
+      if (needsSourceRebuild) {
+        if (map.getLayer(layerId)) map.removeLayer(layerId);
+        if (map.getSource(sourceId)) map.removeSource(sourceId);
+
+        // Untiled native 'model' source uses the actual 3D mesh bounds instead of a tiled GeoJSON point,
+        // preventing large multi-building campus models from disappearing when zooming in close.
+        map.addSource(sourceId, {
+          type: 'model',
+          models: {
+            [item.id]: {
+              uri: modelUrl,
+              position: [lng, lat],
+              orientation: [0, 0, 0],
+            },
+          },
+        });
+
         map.addLayer({
           id: layerId,
           type: 'model',
           slot: 'middle',
           source: sourceId,
           layout: {
-            'model-id': modelKey,
             visibility,
+            'model-allow-density-reduction': false,
           },
           paint: {
             'model-opacity': 1,
@@ -132,17 +134,20 @@ function syncCampusModelsToMap(map: MapboxMap, models: CampusModel3D[]) {
             'model-translation': [0, 0, item.altitude],
             'model-cast-shadows': true,
             'model-receive-shadows': true,
+            'model-ambient-occlusion-intensity': 0.6,
+            'model-roughness': 0.85,
+            'model-cutoff-fade-range': 0,
+            'model-front-cutoff': [0, 0, 1],
           },
         });
-      } else {
-        map.setLayoutProperty(layerId, 'model-id', modelKey);
+
+        renderedModelMeta.set(item.id, { uri: modelUrl, lng, lat });
+      } else if (map.getLayer(layerId)) {
         map.setLayoutProperty(layerId, 'visibility', visibility);
         map.setPaintProperty(layerId, 'model-rotation', item.rotation);
         map.setPaintProperty(layerId, 'model-scale', item.scale);
         map.setPaintProperty(layerId, 'model-translation', [0, 0, item.altitude]);
       }
-
-      renderedModelIds.add(item.id);
     });
   } catch (error) {
     console.warn('Error syncing 3D campus models:', error);
@@ -202,6 +207,30 @@ function ensureSharedMap(host: HTMLDivElement): {
           map.setConfigProperty('basemap', 'show3dFacades', false);
           map.setConfigProperty('basemap', 'showPointOfInterestLabels', false);
           map.setConfigProperty('basemap', 'lightPreset', 'day');
+          if (typeof map.setLights === 'function') {
+            map.setLights([
+              {
+                id: 'uct-ambient',
+                type: 'ambient',
+                properties: {
+                  color: 'rgba(255, 255, 255, 1)',
+                  intensity: 0.58,
+                },
+              },
+              {
+                id: 'uct-sun',
+                type: 'directional',
+                properties: {
+                  color: 'rgba(255, 252, 245, 1)',
+                  intensity: 0.9,
+                  direction: [215, 42],
+                  'cast-shadows': true,
+                  'shadow-intensity': 0.55,
+                  'shadow-quality': 1,
+                },
+              },
+            ]);
+          }
         } catch (error) {
           console.warn('Mapbox config error:', error);
         }
