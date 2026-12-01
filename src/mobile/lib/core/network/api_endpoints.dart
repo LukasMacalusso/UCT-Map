@@ -6,6 +6,7 @@ class ApiEndpoints {
   // Identity Service (SSO, Roles, JWT) -> /api/identity
   // -------------------------------------------------------------
   static const String identityLogin = '/api/identity/login';
+  static const String identityRegister = '/api/identity/register';
   static const String identityMe = '/api/identity/me';
 
   // -------------------------------------------------------------

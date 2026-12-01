@@ -72,6 +72,11 @@ class CustomDrawer extends StatelessWidget {
             ),
             (
               AppPermission.manageUsers,
+              'Editor de rutas (Beta)',
+              AppRoutes.navigationGraphEditor,
+            ),
+            (
+              AppPermission.manageUsers,
               'Administrar campus',
               AppRoutes.manageCampus,
             ),

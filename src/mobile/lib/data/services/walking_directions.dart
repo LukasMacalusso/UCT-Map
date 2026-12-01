@@ -16,7 +16,16 @@ class DirectionsException implements Exception {
   final String message;
 }
 
-class WalkingDirections {
+abstract interface class ExteriorWalkingRouter {
+  Future<WalkingRoute> routeBetweenCoordinates(
+    double latitude,
+    double longitude,
+    double destinationLatitude,
+    double destinationLongitude,
+  );
+}
+
+class WalkingDirections implements ExteriorWalkingRouter {
   WalkingDirections({http.Client? client, String? token})
     : _client = client ?? http.Client(),
       _token = token ?? const String.fromEnvironment('ACCESS_TOKEN');

@@ -92,3 +92,12 @@ Para ejecutar las pruebas de integración E2E de la aplicación móvil:
 cd src/mobile
 flutter test integration_test/app_integration_test.dart
 ```
+
+## Editor de rutas (Beta) — Sprint 3
+
+Con una sesión de Administrador, abrir **Menú → Editor de rutas (Beta)**.
+Permite construir y verificar la red de San Juan Pablo II, guardar borradores,
+importar/exportar JSON y activar una copia local para la navegación.
+No publica cambios en otros dispositivos.
+
+Ver la [guía de uso, arquitectura y limitaciones](docs/editor-rutas-beta.md).

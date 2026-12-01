@@ -1,0 +1,446 @@
+{
+  "status": "review-only-not-registered",
+  "source": "https://api.openstreetmap.org/api/0.6/map.json?bbox=-72.5515,-38.705,-72.543,-38.699",
+  "license": "OpenStreetMap contributors, ODbL 1.0; https://www.openstreetmap.org/copyright",
+  "retrievedAt": "2026-11-29T23:39:06.365588+00:00",
+  "rawResponseSha256": "025c54d14c3bc3c846f18b6de11eee3cf22d92c4df9862155ec228b4abc1fdbc",
+  "campusBoundaryWayId": 140002915,
+  "includedWayIds": [
+    185144733,
+    185144734,
+    185144735,
+    185144736,
+    185144737,
+    185144738,
+    185144739,
+    185144740,
+    185144744,
+    618957242,
+    618957246
+  ],
+  "excludedFootways": [],
+  "edges": [
+    {
+      "edgeIndex": 0,
+      "osmWayId": 185144733,
+      "osmWayVersion": 3,
+      "osmNodeIds": [
+        1957161555,
+        7192726970,
+        7192726971,
+        7192726969,
+        1957161591
+      ],
+      "tags": {
+        "access": "permissive",
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 1,
+      "osmWayId": 185144734,
+      "osmWayVersion": 2,
+      "osmNodeIds": [
+        1957161552,
+        1957161566
+      ],
+      "tags": {
+        "access": "permissive",
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 2,
+      "osmWayId": 185144735,
+      "osmWayVersion": 3,
+      "osmNodeIds": [
+        1957161523,
+        1957161552
+      ],
+      "tags": {
+        "access": "permissive",
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 3,
+      "osmWayId": 185144735,
+      "osmWayVersion": 3,
+      "osmNodeIds": [
+        1957161552,
+        1957161555
+      ],
+      "tags": {
+        "access": "permissive",
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 4,
+      "osmWayId": 185144735,
+      "osmWayVersion": 3,
+      "osmNodeIds": [
+        1957161555,
+        1957161528,
+        1957161562
+      ],
+      "tags": {
+        "access": "permissive",
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 5,
+      "osmWayId": 185144736,
+      "osmWayVersion": 2,
+      "osmNodeIds": [
+        1957161523,
+        1957161530
+      ],
+      "tags": {
+        "access": "permissive",
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 6,
+      "osmWayId": 185144737,
+      "osmWayVersion": 2,
+      "osmNodeIds": [
+        1957161500,
+        1957161471,
+        1957161460,
+        1957161445,
+        1957161416,
+        1957161411,
+        1957161396,
+        1957161391,
+        1957161388,
+        1957161383,
+        1957161380,
+        1957161377,
+        1957161375,
+        1957161363,
+        1957161356,
+        1957161351,
+        1957161344,
+        1957161339,
+        1957161342,
+        1957161347,
+        1957161353,
+        1957161364
+      ],
+      "tags": {
+        "access": "permissive",
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 7,
+      "osmWayId": 185144738,
+      "osmWayVersion": 1,
+      "osmNodeIds": [
+        1957161330,
+        1957161359,
+        1957161362,
+        1957161385
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 8,
+      "osmWayId": 185144739,
+      "osmWayVersion": 2,
+      "osmNodeIds": [
+        1957161335,
+        1957161330
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 9,
+      "osmWayId": 185144739,
+      "osmWayVersion": 2,
+      "osmNodeIds": [
+        1957161330,
+        1957161327,
+        1957161319,
+        1957161296
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 10,
+      "osmWayId": 185144740,
+      "osmWayVersion": 3,
+      "osmNodeIds": [
+        1957161644,
+        1957161609
+      ],
+      "tags": {
+        "access": "permissive",
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 11,
+      "osmWayId": 185144740,
+      "osmWayVersion": 3,
+      "osmNodeIds": [
+        1957161609,
+        1957161602,
+        1957161598,
+        1957161594,
+        1957161588,
+        1957161581,
+        1957161576,
+        1957161573,
+        1957161569,
+        1957161562
+      ],
+      "tags": {
+        "access": "permissive",
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 12,
+      "osmWayId": 185144740,
+      "osmWayVersion": 3,
+      "osmNodeIds": [
+        1957161562,
+        1957161558,
+        1957161553,
+        1957161526,
+        1957161513,
+        1957161505,
+        1957161495,
+        1957161469,
+        1957161466,
+        1957161463,
+        1957161457,
+        1957161443,
+        1957161419,
+        1957161434,
+        1957161436,
+        1957161441,
+        1957161447,
+        1957161451
+      ],
+      "tags": {
+        "access": "permissive",
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 13,
+      "osmWayId": 185144740,
+      "osmWayVersion": 3,
+      "osmNodeIds": [
+        1957161451,
+        1957161464,
+        1957161472,
+        1957161500
+      ],
+      "tags": {
+        "access": "permissive",
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 14,
+      "osmWayId": 185144740,
+      "osmWayVersion": 3,
+      "osmNodeIds": [
+        1957161500,
+        1957161515,
+        1957161527,
+        1957161532,
+        1957161557,
+        1957161561,
+        1957161564,
+        1957161567,
+        1957161570,
+        1957161575,
+        1957161578,
+        1957161579,
+        1957161583,
+        1957161593,
+        1957161596,
+        1957161599,
+        1957161604,
+        1957161613,
+        1957161648,
+        1957161663,
+        1957161670,
+        1957161677,
+        1957161684,
+        1957161690,
+        1957161731,
+        1957161740,
+        1957161737,
+        1957161723,
+        1957161693
+      ],
+      "tags": {
+        "access": "permissive",
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 15,
+      "osmWayId": 185144740,
+      "osmWayVersion": 3,
+      "osmNodeIds": [
+        1957161693,
+        1957161680
+      ],
+      "tags": {
+        "access": "permissive",
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 16,
+      "osmWayId": 185144744,
+      "osmWayVersion": 2,
+      "osmNodeIds": [
+        1957161451,
+        1957161438,
+        1957161417,
+        1957161414,
+        1957161412,
+        1957161408,
+        1957161406,
+        1957161401,
+        1957161398
+      ],
+      "tags": {
+        "access": "permissive",
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 17,
+      "osmWayId": 618957242,
+      "osmWayVersion": 3,
+      "osmNodeIds": [
+        5849666563,
+        5849666564,
+        5853752041,
+        5849666574,
+        5849666565,
+        5849666566
+      ],
+      "tags": {
+        "access": "permissive",
+        "footway": "sidewalk",
+        "highway": "footway"
+      }
+    },
+    {
+      "edgeIndex": 18,
+      "osmWayId": 618957246,
+      "osmWayVersion": 1,
+      "osmNodeIds": [
+        1957161693,
+        5849666579,
+        5849666580,
+        5849666581,
+        1957161609
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    }
+  ],
+  "components": [
+    [
+      "osm-node-1957161296",
+      "osm-node-1957161330",
+      "osm-node-1957161335",
+      "osm-node-1957161385"
+    ],
+    [
+      "osm-node-1957161364",
+      "osm-node-1957161398",
+      "osm-node-1957161451",
+      "osm-node-1957161500",
+      "osm-node-1957161523",
+      "osm-node-1957161530",
+      "osm-node-1957161552",
+      "osm-node-1957161555",
+      "osm-node-1957161562",
+      "osm-node-1957161566",
+      "osm-node-1957161591",
+      "osm-node-1957161609",
+      "osm-node-1957161644",
+      "osm-node-1957161680",
+      "osm-node-1957161693"
+    ],
+    [
+      "osm-node-5849666563",
+      "osm-node-5849666566"
+    ]
+  ],
+  "pending": [
+    "Entradas y salidas reales de edificios 3, 7, 8, 10",
+    "Atajos y senderos verdes de la imagen no cartografiados en OSM",
+    "Accesibilidad, horarios y circulación actual",
+    "Edificio 4 sin ID en el servicio local; punto no equivale a contorno",
+    "Validación en terreno y aprobación antes de registrar"
+  ],
+  "campusServiceReview": {
+    "endpoint": "http://localhost:5000/api/campus/buildings/locations",
+    "reviewedAt": "2026-11-29T23:42:05.388839+00:00",
+    "buildingReferences": [
+      {
+        "numberInReferencePlan": 7,
+        "buildingId": "39aea6f6-6cbf-4e6e-b437-7c4e4f6f0067",
+        "name": "Ricardo Ferrando",
+        "location": {
+          "latitude": -38.703081071947835,
+          "longitude": -72.54920466606366
+        },
+        "entranceVerified": false
+      },
+      {
+        "numberInReferencePlan": 3,
+        "buildingId": "380dd6fc-d784-4c76-a197-c1bf7abc89d9",
+        "name": "Agustina Hidalgo",
+        "location": {
+          "latitude": -38.70387809540409,
+          "longitude": -72.54874104840168
+        },
+        "entranceVerified": false
+      },
+      {
+        "numberInReferencePlan": 8,
+        "buildingId": "1519ce41-b8c9-4772-bd6a-7b4d6bcd5019",
+        "name": "Adalberto Salas",
+        "location": {
+          "latitude": -38.70238907106198,
+          "longitude": -72.54821132359
+        },
+        "entranceVerified": false
+      },
+      {
+        "numberInReferencePlan": 10,
+        "buildingId": "70744be3-c795-4a40-813f-07b5121efb39",
+        "name": "WaldoMerchant",
+        "location": {
+          "latitude": -38.701950859757154,
+          "longitude": -72.54752910719351
+        },
+        "entranceVerified": false
+      }
+    ],
+    "building4HasMatchingRecord": false
+  }
+}

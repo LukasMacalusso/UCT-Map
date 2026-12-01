@@ -11,6 +11,19 @@ class Building {
   final List<Room> rooms;
   final String schedule;
   final List<String> services;
+  final String? categoryId,
+      categoryName,
+      categoryIcon,
+      openTime,
+      closeTime,
+      photoUrl;
+  String get displaySchedule => schedule.isNotEmpty
+      ? schedule
+      : openTime != null && closeTime != null
+      ? '${_hour(openTime!)} – ${_hour(closeTime!)}'
+      : '';
+  static String _hour(String value) =>
+      RegExp(r'^\d{2}:\d{2}').firstMatch(value)?.group(0) ?? value;
 
   const Building({
     required this.id,
@@ -22,6 +35,12 @@ class Building {
     this.rooms = const [],
     this.schedule = '',
     this.services = const [],
+    this.categoryId,
+    this.categoryName,
+    this.categoryIcon,
+    this.openTime,
+    this.closeTime,
+    this.photoUrl,
   });
 
   factory Building.fromJson(Map<String, dynamic> json) {
@@ -57,6 +76,12 @@ class Building {
                   0.0)
               .toDouble(),
       rooms: rooms,
+      categoryId: json['categoryId'] as String?,
+      categoryName: json['categoryName'] as String?,
+      categoryIcon: json['categoryIcon'] as String?,
+      openTime: json['openTime'] as String?,
+      closeTime: json['closeTime'] as String?,
+      photoUrl: json['photoUrl'] as String?,
       schedule: (json['schedule'] ?? json['Schedule'] ?? '').toString(),
       services: ((json['services'] ?? json['Services']) as List? ?? const [])
           .map((e) => e.toString())
@@ -73,5 +98,11 @@ class Building {
     'rooms': rooms.map((room) => room.toJson()).toList(),
     'schedule': schedule,
     'services': services,
+    if (categoryId != null) 'categoryId': categoryId,
+    if (categoryName != null) 'categoryName': categoryName,
+    if (categoryIcon != null) 'categoryIcon': categoryIcon,
+    if (openTime != null) 'openTime': openTime,
+    if (closeTime != null) 'closeTime': closeTime,
+    if (photoUrl != null) 'photoUrl': photoUrl,
   };
 }

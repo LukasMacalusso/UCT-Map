@@ -1,0 +1,1982 @@
+{
+  "formatVersion": 1,
+  "source": {
+    "commit": "c81480211d87d1ce7c1c71147b5615e394e8bfd6",
+    "path": "src/backend/Services/Campus/Campus.Infrastructure/Persistence/CampusDbContextSeed.cs",
+    "sha256": "07216047a87703ad34def923f4b2b163fe8e14d4b72913080f7f5a09adc11798"
+  },
+  "categories": [
+    {
+      "key": "catAula",
+      "name": "Aula",
+      "icon": "book",
+      "description": "Edificio de aulas académicas y salas de clases",
+      "order": 1
+    },
+    {
+      "key": "catAdministracion",
+      "name": "Administración y Oficinas",
+      "icon": "building",
+      "description": "Dependencias administrativas, oficinas y servicios institucionales",
+      "order": 2
+    },
+    {
+      "key": "catBiblioteca",
+      "name": "Biblioteca y Estudio",
+      "icon": "study",
+      "description": "Bibliotecas y salas de estudio",
+      "order": 3
+    },
+    {
+      "key": "catLaboratorio",
+      "name": "Laboratorios",
+      "icon": "computer",
+      "description": "Laboratorios tecnológicos y de investigación",
+      "order": 4
+    },
+    {
+      "key": "catAlimentacion",
+      "name": "Cafetería y Casino",
+      "icon": "coffee",
+      "description": "Casinos, comedores y cafeterías",
+      "order": 5
+    },
+    {
+      "key": "catDeportes",
+      "name": "Deportes y Áreas Verdes",
+      "icon": "users",
+      "description": "Canchas deportivas, gimnasios y áreas recreativas",
+      "order": 6
+    },
+    {
+      "key": "catEstacionamiento",
+      "name": "Estacionamiento",
+      "icon": "door",
+      "description": "Zonas de estacionamiento vehicular y bicicletas",
+      "order": 7
+    }
+  ],
+  "campuses": [
+    {
+      "key": "campusSanJuanPablo",
+      "name": "Campus San Juan Pablo II",
+      "address": "Rudecindo Ortega 02950, Temuco",
+      "latitude": -38.70258705210351,
+      "longitude": -72.54796766306328
+    },
+    {
+      "key": "campusSanFrancisco",
+      "name": "Campus San Francisco",
+      "address": "Manuel Montt 56, Temuco",
+      "latitude": -38.737842,
+      "longitude": -72.6017836
+    },
+    {
+      "key": "campusLuisRivas",
+      "name": "Campus Dr. Luis Rivas del Canto",
+      "address": "Rudecindo Ortega 03690, Temuco",
+      "latitude": -38.698095921143256,
+      "longitude": -72.54603098119483
+    },
+    {
+      "key": "campusMenchacaLira",
+      "name": "Campus Mons. Alejandro Menchaca Lira",
+      "address": "Av. Alemania 0422, Temuco",
+      "latitude": -38.735977541264724,
+      "longitude": -72.60753510927255
+    },
+    {
+      "key": "campusContrerasNavia",
+      "name": "Campus Mons. Sergio Contreras Navia",
+      "address": "Av. Alemania 0211, Temuco",
+      "latitude": -38.735988043073604,
+      "longitude": -72.60445793831946
+    }
+  ],
+  "buildings": [
+    {
+      "key": "faad",
+      "name": "FAAD",
+      "floorsCount": 5,
+      "latitude": -38.70420284285198,
+      "longitude": -72.54970950229118,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catAula",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "diseno",
+      "name": "Diseño",
+      "floorsCount": 2,
+      "latitude": -38.70381721809167,
+      "longitude": -72.54934703011469,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catAula",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "agustinaHidalgo",
+      "name": "Agustina Hidalgo",
+      "floorsCount": 3,
+      "latitude": -38.70387809540409,
+      "longitude": -72.54874104840168,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catAula",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "cjpEdificio4",
+      "name": "Edificio 4",
+      "floorsCount": 2,
+      "latitude": -38.70351125683998,
+      "longitude": -72.5489697631166,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "cjpEdificio5",
+      "name": "Edificio 5",
+      "floorsCount": 2,
+      "latitude": -38.70356658941413,
+      "longitude": -72.54826212251005,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "cjpEdificio6",
+      "name": "Edificio 6",
+      "floorsCount": 1,
+      "latitude": -38.70345590018973,
+      "longitude": -72.54978899371268,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "ricardoFerrando",
+      "name": "Ricardo Ferrando",
+      "floorsCount": 5,
+      "latitude": -38.703081071947835,
+      "longitude": -72.54920466606366,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catAula",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "adalbertoSalas",
+      "name": "Adalberto Salas",
+      "floorsCount": 4,
+      "latitude": -38.70238907106198,
+      "longitude": -72.54821132359,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catAula",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "cjpEdificio9",
+      "name": "Edificio 9",
+      "floorsCount": 2,
+      "latitude": -38.702375419657315,
+      "longitude": -72.54764280993957,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "waldoMerchant",
+      "name": "WaldoMerchant",
+      "floorsCount": 4,
+      "latitude": -38.701950859757154,
+      "longitude": -72.54752910719351,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catAula",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "cjpEdificio11",
+      "name": "Edificio 11",
+      "floorsCount": 2,
+      "latitude": -38.7014860283189,
+      "longitude": -72.54696563166752,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "complejoDeportivo",
+      "name": "Complejo Deportivo",
+      "floorsCount": 2,
+      "latitude": -38.701308741128464,
+      "longitude": -72.54642730645514,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catDeportes",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "cjpEdificio13",
+      "name": "Edificio 13",
+      "floorsCount": 2,
+      "latitude": -38.70099381133558,
+      "longitude": -72.54619149297623,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "cjpEdificio14",
+      "name": "Edificio 14",
+      "floorsCount": 2,
+      "latitude": -38.70227139017296,
+      "longitude": -72.54711339765161,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "cjpEdificio15",
+      "name": "Edificio 15",
+      "floorsCount": 2,
+      "latitude": -38.70333176948504,
+      "longitude": -72.5483076939775,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "cjpEdificio16",
+      "name": "Edificio 16",
+      "floorsCount": 2,
+      "latitude": -38.702421443347234,
+      "longitude": -72.54563664952443,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "cjpEdificio17",
+      "name": "Edificio 17",
+      "floorsCount": 2,
+      "latitude": -38.70215285928244,
+      "longitude": -72.5466874024637,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "csfEdificio1",
+      "name": "Edificio 1",
+      "floorsCount": 1,
+      "latitude": -38.737068,
+      "longitude": -72.601638,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "csfEdificio2",
+      "name": "Edificio 2",
+      "floorsCount": 3,
+      "latitude": -38.73747,
+      "longitude": -72.601848,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "csfEdificio3",
+      "name": "Edificio 3",
+      "floorsCount": 4,
+      "latitude": -38.737638,
+      "longitude": -72.602202,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAula",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "csfEdificio4",
+      "name": "Edificio 4",
+      "floorsCount": 2,
+      "latitude": -38.737731,
+      "longitude": -72.601946,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catBiblioteca",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "csfEdificio5",
+      "name": "Edificio 5",
+      "floorsCount": 2,
+      "latitude": -38.737504,
+      "longitude": -72.601874,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "csfEdificio6",
+      "name": "Edificio 6",
+      "floorsCount": 1,
+      "latitude": -38.737849,
+      "longitude": -72.602315,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "csfEdificio7",
+      "name": "Edificio 7",
+      "floorsCount": 3,
+      "latitude": -38.737954,
+      "longitude": -72.602218,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "csfEdificio8",
+      "name": "Edificio 8",
+      "floorsCount": 2,
+      "latitude": -38.738116,
+      "longitude": -72.60244,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAula",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "csfEdificio9",
+      "name": "Edificio 9",
+      "floorsCount": 2,
+      "latitude": -38.738349,
+      "longitude": -72.602359,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "csfEdificio10",
+      "name": "Edificio 10",
+      "floorsCount": 1,
+      "latitude": -38.738614,
+      "longitude": -72.602729,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "cardenalRaulSilvaHenriquez",
+      "name": "Cardenal Raúl Silva Henríquez",
+      "floorsCount": 3,
+      "latitude": -38.737417,
+      "longitude": -72.601904,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catBiblioteca",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "teresaDuran",
+      "name": "Teresa Durán",
+      "floorsCount": 4,
+      "latitude": -38.738735,
+      "longitude": -72.601843,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAula",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "ronaldoMunoz",
+      "name": "Ronaldo Muñoz",
+      "floorsCount": 3,
+      "latitude": -38.738507,
+      "longitude": -72.60176,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catLaboratorio",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "pabloAndresArnaudon",
+      "name": "Pablo Andrés Arnaudon",
+      "floorsCount": 4,
+      "latitude": -38.738281,
+      "longitude": -72.601565,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAula",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "csfEdificio15",
+      "name": "Edificio 15",
+      "floorsCount": 3,
+      "latitude": -38.738082,
+      "longitude": -72.601469,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAula",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "clotarioBlest",
+      "name": "Clotario Blest",
+      "floorsCount": 5,
+      "latitude": -38.73775,
+      "longitude": -72.601341,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAula",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "csfEdificio17",
+      "name": "Edificio 17",
+      "floorsCount": 1,
+      "latitude": -38.737372,
+      "longitude": -72.601313,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "csfEdificio21",
+      "name": "Edificio 21",
+      "floorsCount": 3,
+      "latitude": -38.737407,
+      "longitude": -72.60247,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAula",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "lrModuloAcademico",
+      "name": "Módulo Académico",
+      "floorsCount": 3,
+      "latitude": -38.69799592114325,
+      "longitude": -72.54593098119483,
+      "campusKey": "campusLuisRivas",
+      "categoryKey": "catAula",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "mlCasonaMalmus",
+      "name": "Casona Malmus",
+      "floorsCount": 2,
+      "latitude": -38.73587754126472,
+      "longitude": -72.60743510927254,
+      "campusKey": "campusMenchacaLira",
+      "categoryKey": "catAdministracion",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    },
+    {
+      "key": "cnSalas",
+      "name": "Edificio 3: Salas",
+      "floorsCount": 1,
+      "latitude": -38.7358880430736,
+      "longitude": -72.60435793831945,
+      "campusKey": "campusContrerasNavia",
+      "categoryKey": "catAula",
+      "openTime": "08:00:00",
+      "closeTime": "21:00:00"
+    }
+  ],
+  "rooms": [
+    {
+      "name": "CJP01_115",
+      "floor": 1,
+      "buildingKey": "faad"
+    },
+    {
+      "name": "CJP01_120",
+      "floor": 1,
+      "buildingKey": "faad"
+    },
+    {
+      "name": "CJP01_125",
+      "floor": 1,
+      "buildingKey": "faad"
+    },
+    {
+      "name": "CJP01_130",
+      "floor": 1,
+      "buildingKey": "faad"
+    },
+    {
+      "name": "CJP01_135",
+      "floor": 1,
+      "buildingKey": "faad"
+    },
+    {
+      "name": "CJP01_150",
+      "floor": 1,
+      "buildingKey": "faad"
+    },
+    {
+      "name": "CJP01_310",
+      "floor": 3,
+      "buildingKey": "faad"
+    },
+    {
+      "name": "CJP01_330",
+      "floor": 3,
+      "buildingKey": "faad"
+    },
+    {
+      "name": "CJP01_350",
+      "floor": 3,
+      "buildingKey": "faad"
+    },
+    {
+      "name": "CJP01_410",
+      "floor": 4,
+      "buildingKey": "faad"
+    },
+    {
+      "name": "CJP01_420",
+      "floor": 4,
+      "buildingKey": "faad"
+    },
+    {
+      "name": "CJP01_430",
+      "floor": 4,
+      "buildingKey": "faad"
+    },
+    {
+      "name": "CJP01_450",
+      "floor": 4,
+      "buildingKey": "faad"
+    },
+    {
+      "name": "CJP01_510",
+      "floor": 5,
+      "buildingKey": "faad"
+    },
+    {
+      "name": "CJP01_550",
+      "floor": 5,
+      "buildingKey": "faad"
+    },
+    {
+      "name": "CJP02_105",
+      "floor": 1,
+      "buildingKey": "diseno"
+    },
+    {
+      "name": "CJP02_110",
+      "floor": 1,
+      "buildingKey": "diseno"
+    },
+    {
+      "name": "CJP02_115",
+      "floor": 1,
+      "buildingKey": "diseno"
+    },
+    {
+      "name": "CJP02_120",
+      "floor": 1,
+      "buildingKey": "diseno"
+    },
+    {
+      "name": "CJP02_125",
+      "floor": 1,
+      "buildingKey": "diseno"
+    },
+    {
+      "name": "CJP02_130",
+      "floor": 1,
+      "buildingKey": "diseno"
+    },
+    {
+      "name": "CJP02_150",
+      "floor": 1,
+      "buildingKey": "diseno"
+    },
+    {
+      "name": "CJP02_210",
+      "floor": 2,
+      "buildingKey": "diseno"
+    },
+    {
+      "name": "CJP02_212",
+      "floor": 2,
+      "buildingKey": "diseno"
+    },
+    {
+      "name": "CJP02_214",
+      "floor": 2,
+      "buildingKey": "diseno"
+    },
+    {
+      "name": "CJP02_216",
+      "floor": 2,
+      "buildingKey": "diseno"
+    },
+    {
+      "name": "CJP02_218",
+      "floor": 2,
+      "buildingKey": "diseno"
+    },
+    {
+      "name": "CJP03_103",
+      "floor": 1,
+      "buildingKey": "agustinaHidalgo"
+    },
+    {
+      "name": "CJP03_105",
+      "floor": 1,
+      "buildingKey": "agustinaHidalgo"
+    },
+    {
+      "name": "CJP03_107",
+      "floor": 1,
+      "buildingKey": "agustinaHidalgo"
+    },
+    {
+      "name": "CJP03_109",
+      "floor": 1,
+      "buildingKey": "agustinaHidalgo"
+    },
+    {
+      "name": "CJP03_301",
+      "floor": 3,
+      "buildingKey": "agustinaHidalgo"
+    },
+    {
+      "name": "CJP03_302",
+      "floor": 3,
+      "buildingKey": "agustinaHidalgo"
+    },
+    {
+      "name": "CJP03_303",
+      "floor": 3,
+      "buildingKey": "agustinaHidalgo"
+    },
+    {
+      "name": "CJP03_304",
+      "floor": 3,
+      "buildingKey": "agustinaHidalgo"
+    },
+    {
+      "name": "CJP07_101",
+      "floor": 1,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_103",
+      "floor": 1,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_107",
+      "floor": 1,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_117",
+      "floor": 1,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_132",
+      "floor": 1,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_134",
+      "floor": 1,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_175",
+      "floor": 1,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_201",
+      "floor": 2,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_203",
+      "floor": 2,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_215",
+      "floor": 2,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_217",
+      "floor": 2,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_232",
+      "floor": 2,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_234",
+      "floor": 2,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_236",
+      "floor": 2,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_238",
+      "floor": 2,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_261",
+      "floor": 2,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_263",
+      "floor": 2,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_265",
+      "floor": 2,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_275",
+      "floor": 2,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_301",
+      "floor": 3,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_317",
+      "floor": 3,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_325",
+      "floor": 3,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_332",
+      "floor": 3,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_334",
+      "floor": 3,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_350",
+      "floor": 3,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_361",
+      "floor": 3,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_363",
+      "floor": 3,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_365",
+      "floor": 3,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_375",
+      "floor": 3,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_432",
+      "floor": 4,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_461",
+      "floor": 4,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_463",
+      "floor": 4,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_465",
+      "floor": 4,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_475",
+      "floor": 4,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP07_590",
+      "floor": 5,
+      "buildingKey": "ricardoFerrando"
+    },
+    {
+      "name": "CJP08_102",
+      "floor": 1,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_105",
+      "floor": 1,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_108",
+      "floor": 1,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_125",
+      "floor": 1,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_135",
+      "floor": 1,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_136",
+      "floor": 1,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_139",
+      "floor": 1,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_146",
+      "floor": 1,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_162",
+      "floor": 1,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_165",
+      "floor": 1,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_170",
+      "floor": 1,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_175",
+      "floor": 1,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_180",
+      "floor": 1,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_185",
+      "floor": 1,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_190",
+      "floor": 1,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_195",
+      "floor": 1,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_260",
+      "floor": 2,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_262",
+      "floor": 2,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_268",
+      "floor": 2,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_270",
+      "floor": 2,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_275",
+      "floor": 2,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_280",
+      "floor": 2,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_285",
+      "floor": 2,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_290",
+      "floor": 2,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_362",
+      "floor": 3,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_365",
+      "floor": 3,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_370",
+      "floor": 3,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_375",
+      "floor": 3,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_380",
+      "floor": 3,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_385",
+      "floor": 3,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_390",
+      "floor": 3,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_462",
+      "floor": 4,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_465",
+      "floor": 4,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_470",
+      "floor": 4,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_475",
+      "floor": 4,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_480",
+      "floor": 4,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_485",
+      "floor": 4,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP08_490",
+      "floor": 4,
+      "buildingKey": "adalbertoSalas"
+    },
+    {
+      "name": "CJP10_110",
+      "floor": 1,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_120",
+      "floor": 1,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_125",
+      "floor": 1,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_155",
+      "floor": 1,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_165",
+      "floor": 1,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_203",
+      "floor": 2,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_205",
+      "floor": 2,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_210",
+      "floor": 2,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_225",
+      "floor": 2,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_230",
+      "floor": 2,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_305",
+      "floor": 3,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_307",
+      "floor": 3,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_310",
+      "floor": 3,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_315",
+      "floor": 3,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_320",
+      "floor": 3,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_325",
+      "floor": 3,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_330",
+      "floor": 3,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_403",
+      "floor": 4,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_405",
+      "floor": 4,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_410",
+      "floor": 4,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_415",
+      "floor": 4,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_420",
+      "floor": 4,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_425",
+      "floor": 4,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_430",
+      "floor": 4,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP10_435",
+      "floor": 4,
+      "buildingKey": "waldoMerchant"
+    },
+    {
+      "name": "CJP12_100",
+      "floor": 1,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_150",
+      "floor": 1,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_155",
+      "floor": 1,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_160",
+      "floor": 1,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_165",
+      "floor": 1,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_180",
+      "floor": 1,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_190",
+      "floor": 1,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_205",
+      "floor": 2,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_210",
+      "floor": 2,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_215",
+      "floor": 2,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_220",
+      "floor": 2,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_225",
+      "floor": 2,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_244",
+      "floor": 2,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_246",
+      "floor": 2,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_250",
+      "floor": 2,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_255",
+      "floor": 2,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_260",
+      "floor": 2,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CJP12_265",
+      "floor": 2,
+      "buildingKey": "complejoDeportivo"
+    },
+    {
+      "name": "CSF03_130",
+      "floor": 1,
+      "buildingKey": "csfEdificio3"
+    },
+    {
+      "name": "CSF03_110",
+      "floor": 1,
+      "buildingKey": "csfEdificio3"
+    },
+    {
+      "name": "CSF03_120",
+      "floor": 1,
+      "buildingKey": "csfEdificio3"
+    },
+    {
+      "name": "CSF03_210",
+      "floor": 2,
+      "buildingKey": "csfEdificio3"
+    },
+    {
+      "name": "CSF03_220",
+      "floor": 2,
+      "buildingKey": "csfEdificio3"
+    },
+    {
+      "name": "CSF03_230",
+      "floor": 2,
+      "buildingKey": "csfEdificio3"
+    },
+    {
+      "name": "CSF03_310",
+      "floor": 3,
+      "buildingKey": "csfEdificio3"
+    },
+    {
+      "name": "CSF03_320",
+      "floor": 3,
+      "buildingKey": "csfEdificio3"
+    },
+    {
+      "name": "CSF03_330",
+      "floor": 3,
+      "buildingKey": "csfEdificio3"
+    },
+    {
+      "name": "CSF03_410",
+      "floor": 4,
+      "buildingKey": "csfEdificio3"
+    },
+    {
+      "name": "CSF03_420",
+      "floor": 4,
+      "buildingKey": "csfEdificio3"
+    },
+    {
+      "name": "CSF11_215",
+      "floor": 2,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF11_220",
+      "floor": 2,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF11_225",
+      "floor": 2,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF11_235",
+      "floor": 2,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF11_240",
+      "floor": 2,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF11_245",
+      "floor": 2,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF11_250",
+      "floor": 2,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF11_260",
+      "floor": 2,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF11_315",
+      "floor": 3,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF11_320",
+      "floor": 3,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF11_325",
+      "floor": 3,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF11_330",
+      "floor": 3,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF11_335",
+      "floor": 3,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF11_340",
+      "floor": 3,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF11_345",
+      "floor": 3,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF11_350",
+      "floor": 3,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF11_360",
+      "floor": 3,
+      "buildingKey": "cardenalRaulSilvaHenriquez"
+    },
+    {
+      "name": "CSF12_111",
+      "floor": 1,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_112",
+      "floor": 1,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_151",
+      "floor": 1,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_154",
+      "floor": 1,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_155",
+      "floor": 1,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_156",
+      "floor": 1,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_157",
+      "floor": 1,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_161",
+      "floor": 1,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_162",
+      "floor": 1,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_251",
+      "floor": 2,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_254",
+      "floor": 2,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_255",
+      "floor": 2,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_256",
+      "floor": 2,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_257",
+      "floor": 2,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_258",
+      "floor": 2,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_259",
+      "floor": 2,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_260",
+      "floor": 2,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_311",
+      "floor": 3,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_312",
+      "floor": 3,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_353",
+      "floor": 3,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_354",
+      "floor": 3,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_355",
+      "floor": 3,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_356",
+      "floor": 3,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_357",
+      "floor": 3,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_411",
+      "floor": 4,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_412",
+      "floor": 4,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_453",
+      "floor": 4,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_454",
+      "floor": 4,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_455",
+      "floor": 4,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_456",
+      "floor": 4,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF12_457",
+      "floor": 4,
+      "buildingKey": "teresaDuran"
+    },
+    {
+      "name": "CSF13_301",
+      "floor": 3,
+      "buildingKey": "ronaldoMunoz"
+    },
+    {
+      "name": "CSF13_302",
+      "floor": 3,
+      "buildingKey": "ronaldoMunoz"
+    },
+    {
+      "name": "CSF14_110",
+      "floor": 1,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_120",
+      "floor": 1,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_130",
+      "floor": 1,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_135",
+      "floor": 1,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_140",
+      "floor": 1,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_150",
+      "floor": 1,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_160",
+      "floor": 1,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_180",
+      "floor": 1,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_211",
+      "floor": 2,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_212",
+      "floor": 2,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_213",
+      "floor": 2,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_214",
+      "floor": 2,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_216",
+      "floor": 2,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_220",
+      "floor": 2,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_221",
+      "floor": 2,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_310",
+      "floor": 3,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_313",
+      "floor": 3,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_314",
+      "floor": 3,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_315",
+      "floor": 3,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_316",
+      "floor": 3,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_320",
+      "floor": 3,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_334",
+      "floor": 3,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_410",
+      "floor": 4,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_420",
+      "floor": 4,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_451",
+      "floor": 4,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_457",
+      "floor": 4,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF14_458",
+      "floor": 4,
+      "buildingKey": "pabloAndresArnaudon"
+    },
+    {
+      "name": "CSF16_110",
+      "floor": 1,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_120",
+      "floor": 1,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_131",
+      "floor": 1,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_140",
+      "floor": 1,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_150",
+      "floor": 1,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_170",
+      "floor": 1,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_175",
+      "floor": 1,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_180",
+      "floor": 1,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_185",
+      "floor": 1,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_210",
+      "floor": 2,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_220",
+      "floor": 2,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_230",
+      "floor": 2,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_240",
+      "floor": 2,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_285",
+      "floor": 2,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_310",
+      "floor": 3,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_360",
+      "floor": 3,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_375",
+      "floor": 3,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_385",
+      "floor": 3,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_460",
+      "floor": 4,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_470",
+      "floor": 4,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_480",
+      "floor": 4,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CSF16_561",
+      "floor": 5,
+      "buildingKey": "clotarioBlest"
+    },
+    {
+      "name": "CRC03_101",
+      "floor": 1,
+      "buildingKey": "lrModuloAcademico"
+    },
+    {
+      "name": "CRC03_120",
+      "floor": 1,
+      "buildingKey": "lrModuloAcademico"
+    },
+    {
+      "name": "CRC03_130",
+      "floor": 1,
+      "buildingKey": "lrModuloAcademico"
+    },
+    {
+      "name": "CRC03_202",
+      "floor": 2,
+      "buildingKey": "lrModuloAcademico"
+    },
+    {
+      "name": "CRC03_225",
+      "floor": 2,
+      "buildingKey": "lrModuloAcademico"
+    },
+    {
+      "name": "CRC03_220",
+      "floor": 2,
+      "buildingKey": "lrModuloAcademico"
+    },
+    {
+      "name": "CRC03_230",
+      "floor": 2,
+      "buildingKey": "lrModuloAcademico"
+    },
+    {
+      "name": "CRC03_301",
+      "floor": 3,
+      "buildingKey": "lrModuloAcademico"
+    },
+    {
+      "name": "CRC03_302",
+      "floor": 3,
+      "buildingKey": "lrModuloAcademico"
+    },
+    {
+      "name": "CRC03_320",
+      "floor": 3,
+      "buildingKey": "lrModuloAcademico"
+    },
+    {
+      "name": "CRC03_325",
+      "floor": 3,
+      "buildingKey": "lrModuloAcademico"
+    },
+    {
+      "name": "CRC03_330",
+      "floor": 3,
+      "buildingKey": "lrModuloAcademico"
+    },
+    {
+      "name": "CSC03_106",
+      "floor": 1,
+      "buildingKey": "cnSalas"
+    },
+    {
+      "name": "CSC03_116",
+      "floor": 1,
+      "buildingKey": "cnSalas"
+    },
+    {
+      "name": "CSC03_118",
+      "floor": 1,
+      "buildingKey": "cnSalas"
+    },
+    {
+      "name": "CSC03_135",
+      "floor": 1,
+      "buildingKey": "cnSalas"
+    }
+  ],
+  "structures": [
+    {
+      "name": "Estacionamiento Principal",
+      "latitude": -38.701793,
+      "longitude": -72.547041,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catEstacionamiento"
+    },
+    {
+      "name": "Estacionamiento Acceso Poniente",
+      "latitude": -38.702695,
+      "longitude": -72.549005,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catEstacionamiento"
+    },
+    {
+      "name": "Estacionamiento Oriente",
+      "latitude": -38.702079,
+      "longitude": -72.545935,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catEstacionamiento"
+    },
+    {
+      "name": "Cancha de Fútbol",
+      "latitude": -38.701434,
+      "longitude": -72.545118,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catDeportes"
+    },
+    {
+      "name": "Canchas de Básquetbol",
+      "latitude": -38.701743,
+      "longitude": -72.546398,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catDeportes"
+    },
+    {
+      "name": "Canchas de Tenis",
+      "latitude": -38.702051,
+      "longitude": -72.546168,
+      "campusKey": "campusSanJuanPablo",
+      "categoryKey": "catDeportes"
+    },
+    {
+      "name": "Estacionamiento Principal",
+      "latitude": -38.738504,
+      "longitude": -72.602637,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catEstacionamiento"
+    },
+    {
+      "name": "Casino y Comedor Central",
+      "latitude": -38.738403,
+      "longitude": -72.602382,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAlimentacion"
+    },
+    {
+      "name": "Cafetería Patio Central",
+      "latitude": -38.737805,
+      "longitude": -72.60229,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catAlimentacion"
+    },
+    {
+      "name": "Área de Calistenia",
+      "latitude": -38.737974,
+      "longitude": -72.602255,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catDeportes"
+    },
+    {
+      "name": "Áreas Verdes Centrales",
+      "latitude": -38.737292,
+      "longitude": -72.601302,
+      "campusKey": "campusSanFrancisco",
+      "categoryKey": "catDeportes"
+    }
+  ]
+}
