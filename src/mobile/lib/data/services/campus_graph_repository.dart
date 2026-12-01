@@ -31,14 +31,25 @@ class CampusGraphRepository {
     final registry = jsonDecode(
       await assets.loadString('assets/navigation/campuses/registry.json'),
     ) as Map<String, dynamic>;
-    final file = (registry['campuses'] as Map<String, dynamic>)[campusId];
-    if (file == null) return null;
+    if (!RegExp(r'^[a-zA-Z0-9_-]{1,120}$').hasMatch(campusId)) {
+      throw const FormatException('Campus inválido');
+    }
+    final configuredFile =
+        (registry['campuses'] as Map<String, dynamic>)[campusId];
+    // El nombre convencional permite agregar un campus copiando su JSON a
+    // assets/navigation/campuses, sin tener que editar el motor ni el registro.
+    final file = configuredFile ?? 'campus_$campusId.json';
     if (file is! String || !RegExp(r'^[a-zA-Z0-9_-]+\.json$').hasMatch(file)) {
       throw const FormatException('Archivo de grafo inválido');
     }
-    final graph = CampusNavigationData.decode(
-      await assets.loadString('assets/navigation/campuses/$file'),
-    );
+    String source;
+    try {
+      source = await assets.loadString('assets/navigation/campuses/$file');
+    } catch (_) {
+      if (configuredFile == null) return null;
+      rethrow;
+    }
+    final graph = CampusNavigationData.decode(source);
     return _validate(graph, campusId);
   }
 

@@ -1,3 +1,4 @@
+import '../../../data/services/recent_position.dart';
 import '../../../data/services/campus_arrival_planner.dart';
 import '../../../data/services/navigation_survey.dart';
 import '../../../data/services/local_navigation_graph_store.dart';
@@ -87,6 +88,36 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   int _selectedAlternative = 0;
   bool _alternativesTruncated = false;
   bool _loadingRoute = false;
+  String _routeLoadingLabel = "Buscando ruta...";
+  final _recentPosition = RecentPosition();
+  final _graphLoads = <String, Future<CampusNavigationData?>>{};
+  Future<CampusNavigationData?> _loadGraph(String campusId) async {
+    final pending = _graphLoads.putIfAbsent(
+      campusId,
+      () => (widget.graphRepository ?? const CampusGraphRepository())
+          .load(campusId)
+          .timeout(const Duration(seconds: 4)),
+    );
+    try {
+      return await pending;
+    } catch (_) {
+      if (identical(_graphLoads[campusId], pending))
+        _graphLoads.remove(campusId);
+      rethrow;
+    }
+  }
+
+  /// Precarga el grafo activo del campus sin bloquear la apertura del mapa.
+  /// Si todavía no hay uno activado ni distribuido como asset, la navegación
+  /// conserva su comportamiento actual y podrá reintentar al solicitar ruta.
+  Future<void> _preloadGraph(String campusId) async {
+    try {
+      await _loadGraph(campusId);
+    } catch (_) {
+      // La carga anticipada es oportunista; el error se informa al pedir ruta.
+    }
+  }
+
   bool _locating = false;
   int _routeRequest = 0;
   StreamSubscription<Position>? _positionSubscription;
@@ -112,7 +143,13 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   }
 
   void _localGraphChanged() {
-    if (mounted) _clearRoute(restoreCamera: false);
+    final campusId = LocalNavigationGraphStore.updates.campusId;
+    if (campusId == null) return;
+    _graphLoads.remove(campusId);
+    if (_selectedCampus?.id == campusId && mounted) {
+      _clearRoute(restoreCamera: false);
+      unawaited(_preloadGraph(campusId));
+    }
   }
 
   void _clearRoute({bool restoreCamera = true}) {
@@ -231,10 +268,7 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       _alternativesTruncated = false;
     });
     try {
-      final graph =
-          await (widget.graphRepository ?? const CampusGraphRepository()).load(
-            selected[0].campusId,
-          );
+      final graph = await _loadGraph(selected[0].campusId);
       if (!mounted || request != _routeRequest) return;
       WalkingRoute route;
       if (graph == null) {
@@ -327,10 +361,8 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       'shortcut': 'atajo',
       'plaza': 'plaza',
     };
-    return [
-      if (route.campusEntrance != null) 'exterior (Mapbox)',
-      ...route.segmentTypes.map((t) => labels[t] ?? 'tramo registrado'),
-    ].join(' → ');
+    return [...route.segmentTypes.map((t) => labels[t] ?? 'tramo registrado')]
+        .join(' → ');
   }
 
   Future<bool> _confirmGraphStart(double distance) async =>
@@ -390,9 +422,10 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     );
   }
 
-  Future<Position> _currentPosition() async {
-    if (widget.positionProvider != null) return widget.positionProvider!();
+  Future<void> _ensureLocationAccess() async {
+    if (widget.positionProvider != null) return;
     if (!await Geolocator.isLocationServiceEnabled()) {
+      _recentPosition.clear();
       throw const DirectionsException('Activa la ubicación del dispositivo.');
     }
     var permission = await Geolocator.checkPermission();
@@ -400,28 +433,70 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       _permissionRequested = true;
       permission = await Geolocator.requestPermission();
     }
-    if (permission == LocationPermission.deniedForever) {
-      throw const DirectionsException(
-        'Activa el permiso de ubicación en los ajustes del dispositivo o del navegador.',
+    if (permission != LocationPermission.always &&
+        permission != LocationPermission.whileInUse) {
+      _recentPosition.clear();
+      throw DirectionsException(
+        permission == LocationPermission.deniedForever
+            ? 'Activa el permiso de ubicación en los ajustes del dispositivo o del navegador.'
+            : 'Necesitamos permiso de ubicación para continuar.',
       );
     }
-    if (permission == LocationPermission.denied) {
-      throw const DirectionsException(
-        'Necesitamos permiso de ubicación para continuar.',
+  }
+
+  Future<Position> _currentPosition() {
+    Future<Position> acquire() async {
+      await _ensureLocationAccess();
+      return _recentPosition.get(
+        widget.positionProvider ??
+            () => Geolocator.getCurrentPosition(
+              locationSettings: const LocationSettings(
+                timeLimit: Duration(seconds: 8),
+              ),
+            ),
       );
     }
-    return Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        timeLimit: Duration(seconds: 15),
-      ),
-    );
+
+    return acquire().timeout(const Duration(seconds: 8));
   }
 
   Future<void> _locateMe() async {
     if (_locating) return;
     setState(() => _locating = true);
     try {
-      final position = await _currentPosition();
+      await _ensureLocationAccess();
+      final last = _recentPosition.cached(
+        maximumAge: const Duration(seconds: 60),
+      );
+      final fresh = _recentPosition.cached();
+      final position = last ?? await _currentPosition();
+      if (last != null && fresh == null && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Mostrando última ubicación; actualizando GPS…'),
+          ),
+        );
+        unawaited(
+          _currentPosition()
+              .then((updated) {
+                if (mounted)
+                  _mapKey.currentState?.updateUserLocation(
+                    updated.latitude,
+                    updated.longitude,
+                  );
+              })
+              .catchError((Object error) {
+                if (mounted)
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'No se pudo actualizar el GPS. La última ubicación no se usará para iniciar una ruta.',
+                      ),
+                    ),
+                  );
+              }),
+        );
+      }
       if (!mounted) return;
       _trackingRequested = true;
       _startPositionTracking();
@@ -450,6 +525,7 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                 ))
             .listen(
               (position) {
+                _recentPosition.record(position);
                 if (mounted) {
                   _mapKey.currentState?.updateUserLocation(
                     position.latitude,
@@ -459,6 +535,7 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                 }
               },
               onError: (Object error) {
+                _recentPosition.clear();
                 _positionSubscription?.cancel();
                 _positionSubscription = null;
                 if (mounted) {
@@ -500,6 +577,9 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         return;
       }
     }
+    if (_routeAlternatives.isNotEmpty &&
+        _routeAlternatives[_selectedAlternative].startsAtEntrance)
+      return;
     final distance = distanceToPolylineMeters(
       position.latitude,
       position.longitude,
@@ -517,6 +597,7 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         destination.latitude,
         destination.longitude,
         building: destination,
+        originPosition: position,
         roomId: _routeRoomId,
         roomName: _routeRoomName,
         roomFloor: _routeRoomFloor,
@@ -527,6 +608,7 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && _trackingRequested) {
+      _recentPosition.clear();
       _resumeTracking();
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
@@ -552,6 +634,94 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     destination.longitude,
     building: destination,
   );
+
+  Future<void> _chooseEntranceOrigin({CampusNavigationData? graph}) async {
+    final destination = _routeDestination;
+    if (destination == null) return;
+    final request = ++_routeRequest;
+    setState(() {
+      _loadingRoute = true;
+      _routeLoadingLabel = 'Cargando entradas…';
+    });
+    try {
+      final data = graph ?? await _loadGraph(destination.campusId);
+      if (!mounted || request != _routeRequest) return;
+      if (data == null)
+        throw const DirectionsException(
+          'Activa un grafo del campus para elegir una entrada.',
+        );
+      final entrances = data.graph.nodes.values
+          .where((n) => n.type.toLowerCase() == 'campusentrance')
+          .toList();
+      if (entrances.isEmpty)
+        throw const DirectionsException(
+          'El grafo no tiene nodos de entrada al campus.',
+        );
+      setState(() => _loadingRoute = false);
+      final selected = await showDialog<GraphNode>(
+        context: context,
+        builder: (ctx) => SimpleDialog(
+          title: const Text('Elegir entrada del campus'),
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'El recorrido comienza en esta entrada. No necesitas GPS para ver la ruta interior.',
+              ),
+            ),
+            for (var i = 0; i < entrances.length; i++)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(ctx, entrances[i]),
+                child: Text(entrances[i].name ?? 'Entrada ${i + 1}'),
+              ),
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancelar'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || request != _routeRequest) return;
+      if (selected == null) {
+        _clearRoute();
+        return;
+      }
+      final result = data.alternativesFromCampusEntrance(
+        selected.id,
+        destination.id,
+        roomId: _routeRoomId,
+      );
+      if (result.routes.isEmpty)
+        throw const DirectionsException(
+          'Esta entrada no tiene una ruta conectada con el destino. Prueba otra entrada.',
+        );
+      final choices = result.routes.map(_MapRouteChoice.fromEntrance).toList();
+      setState(() {
+        _routeAlternatives = choices;
+        _selectedAlternative = 0;
+        _route = choices.first.route;
+        _activeRouteGraph = data;
+        _routeUsesGraph = true;
+        _loadingRoute = false;
+        _alternativesTruncated = result.truncated;
+        _entranceTransitionPrompted = false;
+        _routeAccessDescription = _describeChoice(choices.first);
+      });
+      _mapKey.currentState?.fitRoute(choices.first.route.coordinates);
+    } catch (error) {
+      if (!mounted || request != _routeRequest) return;
+      setState(() => _loadingRoute = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error is DirectionsException
+                ? error.message
+                : 'No se pudo cargar la red del campus. Vuelve a intentarlo.',
+          ),
+        ),
+      );
+    }
+  }
 
   Future<void> _routeToLocation(
     String name,
@@ -583,20 +753,46 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       _alternativesTruncated = false;
     });
     try {
-      final position = originPosition ?? await _currentPosition();
+      setState(() => _routeLoadingLabel = 'Cargando red del campus…');
+      final graph = building == null
+          ? null
+          : await _loadGraph(building.campusId);
+      if (!mounted || request != _routeRequest) return;
+      setState(() {
+        _activeRouteGraph = graph;
+        _routeLoadingLabel = 'Obteniendo ubicación…';
+      });
+      Position position;
+      try {
+        position = originPosition ?? await _currentPosition();
+      } catch (error) {
+        if (mounted && request == _routeRequest && graph != null) {
+          await _chooseEntranceOrigin(graph: graph);
+          return;
+        }
+        if (error is DirectionsException) rethrow;
+        throw DirectionsException(
+          error is TimeoutException
+              ? 'El GPS no respondió a tiempo. Reintenta o activa un grafo para elegir una entrada sin GPS.'
+              : 'No se pudo obtener la ubicación. Activa un grafo para elegir una entrada sin GPS.',
+        );
+      }
       if (!mounted || request != _routeRequest) return;
       _trackingRequested = true;
       _startPositionTracking();
-      await _mapKey.currentState?.updateUserLocation(
+      final update = _mapKey.currentState?.updateUserLocation(
         position.latitude,
         position.longitude,
       );
-      if (!mounted || request != _routeRequest) return;
-      final graph = building == null
-          ? null
-          : await (widget.graphRepository ?? const CampusGraphRepository())
-                .load(building.campusId);
-      if (!mounted || request != _routeRequest) return;
+      if (update != null)
+        unawaited(
+          update.timeout(const Duration(seconds: 2)).catchError((Object error) {
+            debugPrint(
+              '[UCT Navigation] No se pudo actualizar el marcador de ubicación.',
+            );
+          }),
+        );
+      setState(() => _routeLoadingLabel = 'Calculando recorrido del campus…');
       WalkingRoute route;
       if (graph == null) {
         route = await _directions.routeBetweenCoordinates(
@@ -609,76 +805,77 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
           _routeAccessDescription =
               'Destino: ${roomName ?? "Sala seleccionada"}${roomFloor == null ? "" : " · piso $roomFloor"}. El proveedor aproxima la llegada al edificio; la navegación interior no está disponible.';
       } else {
-        if (!position.accuracy.isFinite ||
-            position.accuracy < 0 ||
-            position.accuracy > 20) {
-          throw const DirectionsException(
-            'Tu ubicación es demasiado imprecisa. Espera una mejor señal GPS y vuelve a intentarlo.',
+        final survey = await NavigationSurvey.load(building!.campusId);
+        if (!mounted || request != _routeRequest) return;
+        final outside =
+            !segmentConfirmed &&
+            survey.boundary.isNotEmpty &&
+            !survey.contains(position.latitude, position.longitude);
+        if (outside) {
+          final result = graph.routesFromNearestEntrance(
+            position.latitude,
+            position.longitude,
+            building.id,
+            roomId: roomId,
           );
-        }
-        final candidate = graph.alternativesFromLocation(
-          position.latitude,
-          position.longitude,
-          building!.id,
-          accuracyMeters: position.accuracy,
-          segmentAccessConfirmed: true,
-          roomId: roomId,
-        );
-        if (candidate != null) {
-          if (candidate.result.routes.isEmpty ||
-              candidate
-                      .result
-                      .routes
-                      .first
-                      .accessRoute
-                      .route
-                      .coordinates
-                      .length <
-                  2) {
+          if (result.routes.isEmpty)
             throw const DirectionsException(
-              'El camino cercano no tiene una ruta interna completa hasta el destino. Revisa las conexiones del grafo.',
+              'No hay una entrada del campus conectada con este destino. Revisa los nodos de entrada y sus caminos.',
             );
-          }
-          final confirmed =
-              segmentConfirmed ||
-              await _confirmGraphStart(candidate.projection.distanceMeters);
-          if (!mounted || request != _routeRequest) return;
-          if (!confirmed) {
-            setState(() => _loadingRoute = false);
-            return;
-          }
-          _routeAlternatives = candidate.result.routes
-              .map(_MapRouteChoice.fromGraph)
+          _routeAlternatives = result.routes
+              .map(_MapRouteChoice.fromEntrance)
               .toList();
-          _alternativesTruncated = candidate.result.truncated;
+          _alternativesTruncated = result.truncated;
         } else {
-          final survey = await NavigationSurvey.load(building.campusId);
-          if (!mounted || request != _routeRequest) return;
-          if (survey.boundary.isEmpty ||
-              survey.contains(position.latitude, position.longitude)) {
+          if (!position.accuracy.isFinite ||
+              position.accuracy < 0 ||
+              position.accuracy > 20) {
             throw const DirectionsException(
-              'Estás fuera de la red de caminos registrada. Acércate a un camino verificado o selecciona un origen de edificio.',
+              'Tu ubicación es demasiado imprecisa. Espera una mejor señal GPS y vuelve a intentarlo.',
             );
           }
-          final arrival = await CampusArrivalPlanner(_directions).plan(
-            graph,
+          final candidate = graph.alternativesFromLocation(
             position.latitude,
             position.longitude,
             building.id,
             accuracyMeters: position.accuracy,
+            segmentAccessConfirmed: true,
             roomId: roomId,
           );
-          if (!mounted || request != _routeRequest) return;
-          _routeAlternatives = arrival.routes
-              .map(_MapRouteChoice.fromArrival)
-              .toList();
-          _alternativesTruncated = arrival.truncated;
-          if (arrival.notices.isNotEmpty) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(arrival.notices.join(' '))));
+          if (candidate != null) {
+            if (candidate.result.routes.isEmpty ||
+                candidate
+                        .result
+                        .routes
+                        .first
+                        .accessRoute
+                        .route
+                        .coordinates
+                        .length <
+                    2) {
+              throw const DirectionsException(
+                'El camino cercano no tiene una ruta interna completa hasta el destino. Revisa las conexiones del grafo.',
+              );
+            }
+            final confirmed =
+                segmentConfirmed ||
+                await _confirmGraphStart(candidate.projection.distanceMeters);
+            if (!mounted || request != _routeRequest) return;
+            if (!confirmed) {
+              setState(() => _loadingRoute = false);
+              return;
+            }
+            _routeAlternatives = candidate.result.routes
+                .map(_MapRouteChoice.fromGraph)
+                .toList();
+            _alternativesTruncated = candidate.result.truncated;
+          } else {
+            throw const DirectionsException(
+              'Estás fuera de la red de caminos registrada. Acércate a un camino verificado o selecciona un origen de edificio.',
+            );
           }
         }
+
         route = _routeAlternatives.first.route;
         _activeRouteGraph = graph;
         _routeUsesGraph = true;
@@ -692,7 +889,9 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       _mapKey.currentState?.fitRoute(route.coordinates);
     } catch (error) {
       if (!mounted || request != _routeRequest) return;
-      setState(() => _loadingRoute = false);
+      setState(() {
+        _loadingRoute = false;
+      });
       final message = error is DirectionsException
           ? error.message
           : 'No se pudo obtener la ubicación o calcular la ruta. Revisa permisos y conexión.';
@@ -802,6 +1001,7 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     });
     if (selected != null) {
       widget.selectedCampus?.value = selected;
+      unawaited(_preloadGraph(selected.id));
       _loadStructures(
         selected.id,
         preserve: quiet && previous?.id == selected.id,
@@ -951,6 +1151,7 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       _is3D = (campus.pitch ?? areaForCampus(campus).pitch) > 0;
       _buildings = [];
     });
+    unawaited(_preloadGraph(campus.id));
     _loadBuildings(campus.id);
     _loadStructures(campus.id);
     widget.selectedCampus?.value = campus;
@@ -970,6 +1171,8 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
               structures: _structures,
               onStructureTap: _showStructureDetail,
               routeCoordinates: _route?.coordinates,
+              routeOriginBuildingId: _routeOrigin?.id,
+              routeDestinationBuildingId: _routeDestination?.id,
               alternativeRouteCoordinates: [
                 for (var i = 0; i < _routeAlternatives.length; i++)
                   if (i != _selectedAlternative)
@@ -980,6 +1183,7 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                 context,
                 number,
                 building,
+                campusId: _selectedCampus?.id,
                 onDirections: () => _routeFromLocation(building),
               ),
             );
@@ -1172,17 +1376,25 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (_loadingRoute) ...[
-                      const Row(
+                      Row(
                         children: [
-                          SizedBox(
+                          const SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                           SizedBox(width: 12),
-                          Text('Buscando ruta...'),
+                          Flexible(child: Text(_routeLoadingLabel)),
                         ],
                       ),
+                      if (_activeRouteGraph != null &&
+                          _routeDestination != null)
+                        TextButton.icon(
+                          onPressed: () =>
+                              _chooseEntranceOrigin(graph: _activeRouteGraph),
+                          icon: const Icon(Icons.door_front_door_outlined),
+                          label: const Text('Elegir entrada sin GPS'),
+                        ),
                       const SizedBox(height: 12),
                     ],
                     if (_route != null) ...[
@@ -1222,7 +1434,7 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                       ),
                       const Divider(height: 24),
                       Text(
-                        '${_routeOrigin?.name ?? 'Mi ubicación'} → ${_routeDestinationName ?? ''}',
+                        '${_routeOrigin?.name ?? (_routeAlternatives.isNotEmpty && _routeAlternatives[_selectedAlternative].startsAtEntrance ? (_routeAlternatives[_selectedAlternative].campusEntrance?.name ?? 'Entrada del campus') : 'Mi ubicación')} → ${_routeDestinationName ?? ''}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1383,6 +1595,7 @@ class _MapRouteChoice {
     this.originLabel,
     this.segmentTypes, {
     this.campusEntrance,
+    this.startsAtEntrance = false,
   });
   final WalkingRoute route;
   final BuildingAccess destination;
@@ -1390,6 +1603,7 @@ class _MapRouteChoice {
   final String originLabel;
   final List<String> segmentTypes;
   final GraphNode? campusEntrance;
+  final bool startsAtEntrance;
   factory _MapRouteChoice.fromGraph(RouteAlternative source) => _MapRouteChoice(
     WalkingRoute(
       source.accessRoute.route.coordinates,
@@ -1401,14 +1615,19 @@ class _MapRouteChoice {
     '${source.accessRoute.origin.name} → ${source.accessRoute.destination.name}',
     source.segmentTypes,
   );
-  factory _MapRouteChoice.fromArrival(
-    CampusArrivalRoute source,
+  factory _MapRouteChoice.fromEntrance(
+    NodeRouteAlternative source,
   ) => _MapRouteChoice(
-    source.route,
-    source.interior.destination,
-    source.interior.interiorAvailable,
-    'Exterior a pie (Mapbox) → ${source.entranceName} → red local del campus',
-    source.interior.segmentTypes,
-    campusEntrance: source.entrance,
+    WalkingRoute(
+      source.route.coordinates,
+      source.route.distanceMeters,
+      source.durationSeconds,
+    ),
+    source.destination,
+    source.interiorAvailable,
+    'Recorrido desde ${source.originNode.name ?? "la entrada del campus"}; no incluye el trayecto desde tu ubicación',
+    source.segmentTypes,
+    campusEntrance: source.originNode,
+    startsAtEntrance: true,
   );
 }

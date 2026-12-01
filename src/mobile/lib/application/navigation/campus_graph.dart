@@ -369,3 +369,63 @@ double haversineMeters(double lat1, double lon1, double lat2, double lon2) {
           math.pow(math.sin(dLon / 2), 2);
   return 12742000 * math.asin(math.sqrt(a.clamp(0.0, 1.0)));
 }
+
+bool equivalentPolylines(
+  List<List<double>> a,
+  List<List<double>> b, {
+  double toleranceMeters = 1,
+}) {
+  if (a.length < 2 || b.length < 2) return false;
+  double length(List<List<double>> line) {
+    var total = 0.0;
+    for (var i = 1; i < line.length; i++) {
+      total += haversineMeters(
+        line[i - 1][1],
+        line[i - 1][0],
+        line[i][1],
+        line[i][0],
+      );
+    }
+    return total;
+  }
+
+  if ((length(a) - length(b)).abs() >
+      math.max(toleranceMeters, math.min(length(a), length(b)) * .01))
+    return false;
+  bool near(List<List<double>> line, List<List<double>> other) {
+    for (var i = 1; i < line.length; i++) {
+      final start = line[i - 1], end = line[i];
+      final steps = math.max(
+        1,
+        (haversineMeters(start[1], start[0], end[1], end[0]) / 1).ceil(),
+      );
+      for (var j = 0; j <= steps; j++) {
+        final t = j / steps;
+        if (distanceToPolylineMeters(
+              start[1] + (end[1] - start[1]) * t,
+              start[0] + (end[0] - start[0]) * t,
+              other,
+            ) >
+            toleranceMeters)
+          return false;
+      }
+    }
+    return true;
+  }
+
+  return near(a, b) && near(b, a);
+}
+
+List<List<double>> edgeCoordinates(CampusGraph graph, GraphEdge edge) => [
+  [graph.nodes[edge.from]!.longitude, graph.nodes[edge.from]!.latitude],
+  ...edge.geometry,
+  [graph.nodes[edge.to]!.longitude, graph.nodes[edge.to]!.latitude],
+];
+
+/// Duplicado solo si comparte trazado y sentido transitable.
+bool duplicatePhysicalDirection(CampusGraph graph, GraphEdge a, GraphEdge b) {
+  final same = a.from == b.from && a.to == b.to;
+  final reverse = a.from == b.to && a.to == b.from;
+  return (same || (reverse && (a.bidirectional || b.bidirectional))) &&
+      equivalentPolylines(edgeCoordinates(graph, a), edgeCoordinates(graph, b));
+}

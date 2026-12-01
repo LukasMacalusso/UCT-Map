@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'campus_graph.dart';
+import 'yen_paths.dart';
 
 class BuildingAccess {
   const BuildingAccess({
@@ -164,73 +165,29 @@ class NodeAlternativesResult {
   final bool truncated;
 }
 
+class GraphAlternative {
+  const GraphAlternative(
+    this.route,
+    this.durationSeconds,
+    this.edgeIndexes,
+    this.segmentTypes,
+  );
+  final GraphRoute route;
+  final double durationSeconds;
+  final List<int> edgeIndexes;
+  final List<String> segmentTypes;
+}
+
+class GraphAlternativesResult {
+  const GraphAlternativesResult(this.routes, {this.truncated = false});
+  final List<GraphAlternative> routes;
+  final bool truncated;
+}
+
 class _RouteStart {
   const _RouteStart(this.node, [this.access]);
   final GraphNode node;
   final BuildingAccess? access;
-}
-
-class _RouteCandidate {
-  const _RouteCandidate(
-    this.origin,
-    this.nodes,
-    this.edgeIndexes,
-    this.distance,
-    this.seconds,
-  );
-  final _RouteStart origin;
-  final List<GraphNode> nodes;
-  final List<int> edgeIndexes;
-  final double distance, seconds;
-}
-
-/// Cola mínima estable: evita ordenar todos los candidatos en cada expansión.
-class _RouteQueue {
-  _RouteQueue(Iterable<_RouteCandidate> initial) {
-    for (final p in initial) {
-      add(p);
-    }
-  }
-  final _items = <(_RouteCandidate, int)>[];
-  int _serial = 0;
-  bool get isNotEmpty => _items.isNotEmpty;
-  bool _before((_RouteCandidate, int) a, (_RouteCandidate, int) b) =>
-      a.$1.seconds < b.$1.seconds ||
-      (a.$1.seconds == b.$1.seconds && a.$2 < b.$2);
-  void add(_RouteCandidate value) {
-    _items.add((value, _serial++));
-    var i = _items.length - 1;
-    while (i > 0) {
-      final parent = (i - 1) ~/ 2;
-      if (!_before(_items[i], _items[parent])) break;
-      final previous = _items[parent];
-      _items[parent] = _items[i];
-      _items[i] = previous;
-      i = parent;
-    }
-  }
-
-  _RouteCandidate removeFirst() {
-    final first = _items.first.$1, last = _items.removeLast();
-    if (_items.isEmpty) return first;
-    _items[0] = last;
-    var i = 0;
-    while (true) {
-      final left = i * 2 + 1;
-      if (left >= _items.length) break;
-      final right = left + 1;
-      final child =
-          right < _items.length && _before(_items[right], _items[left])
-          ? right
-          : left;
-      if (!_before(_items[child], _items[i])) break;
-      final previous = _items[i];
-      _items[i] = _items[child];
-      _items[child] = previous;
-      i = child;
-    }
-    return first;
-  }
 }
 
 /// Archivo local explícito: no se publica ni sincroniza con otros dispositivos.
@@ -254,7 +211,18 @@ class CampusNavigationData {
       'elevator',
       'indoor',
     };
+    final references = <String>{};
     for (final node in graph.nodes.values) {
+      if (node.type == 'buildingReference' &&
+          (node.buildingId == null ||
+              node.buildingId!.isEmpty ||
+              node.roomId != null ||
+              node.floor != null ||
+              !references.add(node.buildingId!))) {
+        throw const FormatException(
+          'Referencia de edificio inválida o duplicada',
+        );
+      }
       if (indoorTypes.contains(node.type.toLowerCase()) &&
           (node.buildingId == null || node.buildingId!.isEmpty)) {
         throw const FormatException('Nodo interior sin edificio asociado');
@@ -262,6 +230,12 @@ class CampusNavigationData {
     }
     for (final edge in graph.edges) {
       final from = graph.nodes[edge.from]!, to = graph.nodes[edge.to]!;
+      if (from.type == 'buildingReference' || to.type == 'buildingReference') {
+        throw const FormatException(
+          'Una referencia de edificio no es un camino: asocia entradas reales al edificio.',
+        );
+      }
+
       final fromIndoor = indoorTypes.contains(from.type.toLowerCase());
       final toIndoor = indoorTypes.contains(to.type.toLowerCase());
       if ({'corridor', 'indoor'}.contains(edge.type.toLowerCase()) &&
@@ -313,6 +287,7 @@ class CampusNavigationData {
   }
   final String campusId;
   final int version;
+  final _searchCache = <String, GraphAlternativesResult>{};
   final CampusGraph graph;
   final List<BuildingAccess> accesses;
 
@@ -447,7 +422,7 @@ class CampusNavigationData {
     return bestRoom ?? bestEntry;
   }
 
-  /// Búsqueda de costo uniforme de caminos simples, limitada para redes grandes.
+  /// Dijkstra + Yen: caminos simples por tiempo, con presupuesto compartido.
   /// Nunca crea aristas; solo usa conexiones registradas y autorizadas.
   AlternativesResult alternativesBetweenBuildings(
     String fromBuilding,
@@ -493,6 +468,56 @@ class CampusNavigationData {
       ),
       truncated: result.truncated,
     );
+  }
+
+  /// Vista previa desde la entrada más cercana que conecta con el destino.
+  /// La ubicación exterior solo ordena las entradas; nunca crea un tramo GPS.
+  NodeAlternativesResult routesFromNearestEntrance(
+    double latitude,
+    double longitude,
+    String buildingId, {
+    String? roomId,
+    bool accessibleOnly = false,
+  }) {
+    if (!latitude.isFinite ||
+        !longitude.isFinite ||
+        latitude.abs() > 90 ||
+        longitude.abs() > 180) {
+      throw ArgumentError('Coordenadas inválidas');
+    }
+    final entrances =
+        graph.nodes.values
+            .where((n) => n.type.toLowerCase() == 'campusentrance')
+            .toList()
+          ..sort((a, b) {
+            final distance =
+                haversineMeters(
+                  latitude,
+                  longitude,
+                  a.latitude,
+                  a.longitude,
+                ).compareTo(
+                  haversineMeters(latitude, longitude, b.latitude, b.longitude),
+                );
+            return distance != 0 ? distance : a.id.compareTo(b.id);
+          });
+    for (final entrance in entrances) {
+      final first = alternativesFromCampusEntrance(
+        entrance.id,
+        buildingId,
+        roomId: roomId,
+        accessibleOnly: accessibleOnly,
+        limit: 1,
+      );
+      if (first.routes.isNotEmpty)
+        return alternativesFromCampusEntrance(
+          entrance.id,
+          buildingId,
+          roomId: roomId,
+          accessibleOnly: accessibleOnly,
+        );
+    }
+    return const NodeAlternativesResult([]);
   }
 
   NodeAlternativesResult alternativesFromCampusEntrance(
@@ -555,129 +580,17 @@ class CampusNavigationData {
         : graph.nodes.values
               .where((n) => n.roomId == roomId && n.buildingId == toBuilding)
               .toList();
-    final queue = _RouteQueue(<_RouteCandidate>[
-      for (final a in origins)
-        if (!accessibleOnly || a.node.accessible != false)
-          _RouteCandidate(a, [a.node], [], 0, 0),
-    ]);
-    final results = <NodeRouteAlternative>[];
-    var expansions = 0;
-    while (queue.isNotEmpty &&
-        results.length < limit &&
-        expansions < options.maxExpansions) {
-      final path = queue.removeFirst();
-      expansions++;
-      final current = path.nodes.last;
-      final matching =
-          destinations
-              .where(
-                (a) => roomTargets.isEmpty
-                    ? a.nodeId == current.id
-                    : path.nodes.any((n) => n.id == a.nodeId),
-              )
-              .toList()
-            ..sort(
-              (a, b) => path.nodes
-                  .indexWhere((n) => n.id == b.nodeId)
-                  .compareTo(path.nodes.indexWhere((n) => n.id == a.nodeId)),
-            );
-      final reached =
-          roomTargets.isEmpty || roomTargets.any((n) => n.id == current.id);
-      if (path.edgeIndexes.isNotEmpty && matching.isNotEmpty && reached) {
-        final coordinates = <List<double>>[
-          [path.nodes.first.longitude, path.nodes.first.latitude],
-        ];
-        for (var i = 0; i < path.edgeIndexes.length; i++) {
-          final edge = graph.edges[path.edgeIndexes[i]];
-          coordinates.addAll(
-            edge.from == path.nodes[i].id
-                ? edge.geometry
-                : edge.geometry.reversed,
-          );
-          coordinates.add([
-            path.nodes[i + 1].longitude,
-            path.nodes[i + 1].latitude,
-          ]);
-        }
-        final edgeSet = path.edgeIndexes.toSet();
-        final similar = results.any((other) {
-          final shared = other.edgeIndexes
-              .toSet()
-              .intersection(edgeSet)
-              .fold<double>(0, (sum, i) => sum + graph.edges[i].costMeters);
-          final denominator = math.min(
-            path.distance,
-            other.route.distanceMeters,
-          );
-          return denominator == 0
-              ? other.edgeIndexes.join(',') == path.edgeIndexes.join(',')
-              : shared / denominator >= options.maximumSharedFraction;
-        });
-        if (!similar) {
-          final route = GraphRoute(
-            path.nodes,
-            path.distance,
-            coordinates: removeRepeatedPoints(coordinates),
-          );
-          final kinds = <String>[];
-          for (final i in path.edgeIndexes) {
-            final kind = graph.edges[i].type.toLowerCase();
-            if (kinds.isEmpty || kinds.last != kind) kinds.add(kind);
-          }
-          results.add(
-            NodeRouteAlternative(
-              route,
-              path.origin.node,
-              matching.first,
-              path.seconds,
-              List.unmodifiable(path.edgeIndexes),
-              List.unmodifiable(kinds),
-              interiorAvailable: roomTargets.isNotEmpty,
-              originAccess: path.origin.access,
-            ),
-          );
-        }
-        continue;
-      }
-      for (var i = 0; i < graph.edges.length; i++) {
-        final edge = graph.edges[i];
-        if (!edge.enabled || (accessibleOnly && !edge.accessible)) continue;
-        final nextId = edge.from == current.id
-            ? edge.to
-            : edge.bidirectional && edge.to == current.id
-            ? edge.from
-            : null;
-        if (nextId == null || path.nodes.any((n) => n.id == nextId)) continue;
-        final next = graph.nodes[nextId]!;
-        if (accessibleOnly &&
-            (current.accessible == false || next.accessible == false))
-          continue;
-        if (!_canTraverse(current, next, edge, accessibleOnly: accessibleOnly))
-          continue;
-        final isStairs = {
-          'stairs',
-          'staircase',
-        }.contains(edge.type.toLowerCase());
-        final floorDifference = current.floor != null && next.floor != null
-            ? (current.floor! - next.floor!).abs()
-            : 0;
-        final seconds =
-            edge.costMeters / options.speedMetersPerSecond +
-            edge.penaltySeconds +
-            (isStairs ? options.stairsPenaltySeconds : 0) +
-            floorDifference * options.floorPenaltySeconds;
-        queue.add(
-          _RouteCandidate(
-            path.origin,
-            [...path.nodes, next],
-            [...path.edgeIndexes, i],
-            path.distance + edge.costMeters,
-            path.seconds + seconds,
-          ),
-        );
-      }
-    }
-    if (results.isEmpty && roomTargets.isNotEmpty) {
+    final targets = roomTargets.isNotEmpty
+        ? roomTargets
+        : destinations.map((a) => graph.nodes[a.nodeId]!).toList();
+    final result = _search(
+      origins.map((a) => a.node).toList(),
+      targets,
+      accessibleOnly: accessibleOnly,
+      limit: limit,
+      options: options,
+    );
+    if (result.routes.isEmpty && roomTargets.isNotEmpty) {
       final fallback = _alternatives(
         origins,
         toBuilding,
@@ -687,16 +600,224 @@ class CampusNavigationData {
       );
       return NodeAlternativesResult(
         fallback.routes,
-        truncated: fallback.truncated || expansions >= options.maxExpansions,
+        truncated: result.truncated || fallback.truncated,
+      );
+    }
+    final routes = <NodeRouteAlternative>[];
+    for (final path in result.routes) {
+      final matching =
+          destinations
+              .where((a) => path.route.nodes.any((n) => n.id == a.nodeId))
+              .toList()
+            ..sort(
+              (a, b) => path.route.nodes
+                  .indexWhere((n) => n.id == b.nodeId)
+                  .compareTo(
+                    path.route.nodes.indexWhere((n) => n.id == a.nodeId),
+                  ),
+            );
+      if (matching.isEmpty) continue;
+      final start = origins.firstWhere(
+        (a) => a.node.id == path.route.nodes.first.id,
+      );
+      routes.add(
+        NodeRouteAlternative(
+          path.route,
+          start.node,
+          matching.first,
+          path.durationSeconds,
+          path.edgeIndexes,
+          path.segmentTypes,
+          originAccess: start.access,
+          interiorAvailable: roomTargets.isNotEmpty,
+        ),
       );
     }
     return NodeAlternativesResult(
-      List.unmodifiable(results),
-      truncated:
-          queue.isNotEmpty &&
-          results.length < limit &&
-          expansions >= options.maxExpansions,
+      List.unmodifiable(routes),
+      truncated: result.truncated,
     );
+  }
+
+  NodeAlternativesResult alternativesFromNode(
+    String nodeId,
+    String buildingId, {
+    bool accessibleOnly = false,
+    String? roomId,
+    int limit = 3,
+    WalkingOptions options = const WalkingOptions(),
+  }) {
+    final node = graph.nodes[nodeId];
+    if (node == null || node.type == 'buildingReference')
+      throw ArgumentError('Selecciona un nodo transitable');
+    return _alternatives(
+      [_RouteStart(node)],
+      buildingId,
+      accessibleOnly: accessibleOnly,
+      roomId: roomId,
+      limit: limit,
+      options: options,
+    );
+  }
+
+  /// Las referencias seleccionan edificios; nunca se dibujan radios ficticios.
+  GraphAlternativesResult previewNodeRoutes(
+    String fromId,
+    String toId, {
+    bool accessibleOnly = false,
+    WalkingOptions options = const WalkingOptions(),
+  }) {
+    final from = graph.nodes[fromId], to = graph.nodes[toId];
+    if (from == null || to == null) return const GraphAlternativesResult([]);
+    List<GraphNode> resolve(GraphNode node, bool origin) =>
+        node.type != 'buildingReference'
+        ? [node]
+        : [
+            for (final a in accesses)
+              if (a.buildingId == node.buildingId &&
+                  a.enabled &&
+                  (origin ? a.canExit : a.canEnter) &&
+                  (!accessibleOnly || a.accessible))
+                graph.nodes[a.nodeId]!,
+          ];
+    return _search(
+      resolve(from, true),
+      resolve(to, false),
+      accessibleOnly: accessibleOnly,
+      limit: 3,
+      options: options,
+    );
+  }
+
+  GraphAlternativesResult _search(
+    List<GraphNode> origins,
+    List<GraphNode> targets, {
+    required bool accessibleOnly,
+    required int limit,
+    required WalkingOptions options,
+  }) {
+    if (!options.speedMetersPerSecond.isFinite ||
+        options.speedMetersPerSecond <= 0 ||
+        !options.stairsPenaltySeconds.isFinite ||
+        options.stairsPenaltySeconds < 0 ||
+        !options.floorPenaltySeconds.isFinite ||
+        options.floorPenaltySeconds < 0 ||
+        !options.maximumSharedFraction.isFinite ||
+        options.maximumSharedFraction <= 0 ||
+        options.maximumSharedFraction > 1 ||
+        options.maxExpansions < 1 ||
+        limit < 1 ||
+        limit > 3)
+      throw ArgumentError('Opciones de navegación inválidas');
+    final cacheKey = jsonEncode([
+      origins.map((n) => n.id).toList(),
+      targets.map((n) => n.id).toList(),
+      accessibleOnly,
+      limit,
+      options.speedMetersPerSecond,
+      options.stairsPenaltySeconds,
+      options.floorPenaltySeconds,
+      options.maximumSharedFraction,
+      options.maxExpansions,
+    ]);
+    final cached = _searchCache[cacheKey];
+    if (cached != null) return cached;
+    final source = Object(), sink = Object();
+    var arcId = 0;
+    final arcs = <RouteArc>[];
+    for (var i = 0; i < graph.edges.length; i++) {
+      final e = graph.edges[i];
+      if (!e.enabled || (accessibleOnly && !e.accessible)) continue;
+      final a = graph.nodes[e.from]!, b = graph.nodes[e.to]!;
+      if (accessibleOnly && (a.accessible == false || b.accessible == false))
+        continue;
+      final floors = a.floor != null && b.floor != null
+          ? (a.floor! - b.floor!).abs()
+          : 0;
+      final seconds =
+          e.costMeters / options.speedMetersPerSecond +
+          e.penaltySeconds +
+          ({'stairs', 'staircase'}.contains(e.type.toLowerCase())
+              ? options.stairsPenaltySeconds
+              : 0) +
+          floors * options.floorPenaltySeconds;
+      if (_canTraverse(a, b, e, accessibleOnly: accessibleOnly))
+        arcs.add(RouteArc(arcId++, a.id, b.id, seconds, i));
+      if (e.bidirectional &&
+          _canTraverse(b, a, e, accessibleOnly: accessibleOnly))
+        arcs.add(RouteArc(arcId++, b.id, a.id, seconds, i));
+    }
+    for (final n in origins)
+      if (n.type != 'buildingReference' &&
+          (!accessibleOnly || n.accessible != false))
+        arcs.add(RouteArc(arcId++, source, n.id, 0, -1));
+    for (final n in targets)
+      if (n.type != 'buildingReference' &&
+          (!accessibleOnly || n.accessible != false))
+        arcs.add(RouteArc(arcId++, n.id, sink, 0, -1));
+    GraphAlternative convert(WeightedPath p) {
+      final nodes = p.nodes
+          .whereType<String>()
+          .map((id) => graph.nodes[id]!)
+          .toList();
+      final physical = p.arcs.where((a) => a.edgeIndex >= 0).toList();
+      final coordinates = <List<double>>[
+        if (nodes.isNotEmpty) [nodes.first.longitude, nodes.first.latitude],
+      ];
+      var meters = 0.0;
+      final kinds = <String>[];
+      for (final arc in physical) {
+        final edge = graph.edges[arc.edgeIndex];
+        meters += edge.costMeters;
+        coordinates.addAll(
+          arc.from == edge.from ? edge.geometry : edge.geometry.reversed,
+        );
+        final next = graph.nodes[arc.to]!;
+        coordinates.add([next.longitude, next.latitude]);
+        if (kinds.isEmpty || kinds.last != edge.type) kinds.add(edge.type);
+      }
+      return GraphAlternative(
+        GraphRoute(
+          nodes,
+          meters,
+          coordinates: removeRepeatedPoints(coordinates),
+        ),
+        p.seconds,
+        List.unmodifiable(physical.map((a) => a.edgeIndex)),
+        List.unmodifiable(kinds),
+      );
+    }
+
+    final result = yenPaths(
+      arcs,
+      source,
+      sink,
+      limit: limit,
+      maxExpansions: options.maxExpansions,
+      distinct: (candidate, others) {
+        final path = convert(candidate);
+        return !others.any((other) {
+          final previous = convert(other), indexes = path.edgeIndexes.toSet();
+          final shared = previous.edgeIndexes
+              .toSet()
+              .intersection(indexes)
+              .fold(0.0, (sum, i) => sum + graph.edges[i].costMeters);
+          final denominator = math.min(
+            path.route.distanceMeters,
+            previous.route.distanceMeters,
+          );
+          return (denominator > 0 &&
+              shared / denominator >= options.maximumSharedFraction);
+        });
+      },
+    );
+    final output = GraphAlternativesResult(
+      List.unmodifiable(result.paths.map(convert)),
+      truncated: result.truncated,
+    );
+    if (_searchCache.length >= 32) _searchCache.remove(_searchCache.keys.first);
+    _searchCache[cacheKey] = output;
+    return output;
   }
 
   /// La confirmación indica que el usuario comprobó el acceso físico al camino.

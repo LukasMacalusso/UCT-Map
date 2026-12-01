@@ -3,12 +3,14 @@ import '../../../widgets/report_location_actions.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/network/api_client_provider.dart';
+import '../../../../application/campus/campus_building_photos.dart';
 import '../../../../domain/entities/building.dart';
 
 void showBuildingDetailSheet(
   BuildContext context,
   int? number,
   Building building, {
+  String? campusId,
   VoidCallback? onDirections,
   ValueChanged<Map<String, dynamic>>? onRoomDirections,
   void Function(Map<String, dynamic>? room)? onShowMap,
@@ -57,6 +59,17 @@ void showBuildingDetailSheet(
                 }
 
                 final floorNumbers = roomsByFloor.keys.toList()..sort();
+                final officialPhoto =
+                    CampusBuildingPhotos.officialAssetForBuilding(
+                      building,
+                      displayNumber: number,
+                      campusId: campusId,
+                    );
+                final photoUrl = CampusBuildingPhotos.forBuilding(
+                  building,
+                  displayNumber: number,
+                  campusId: campusId,
+                );
 
                 return Column(
                   children: [
@@ -75,19 +88,10 @@ void showBuildingDetailSheet(
                       child: ListView(
                         padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
                         children: [
-                          Container(
-                            height: 180,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFDCE6EF),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: const Center(
-                              child: Icon(
-                                Icons.apartment_rounded,
-                                size: 76,
-                                color: blue,
-                              ),
-                            ),
+                          _BuildingPhoto(
+                            name: building.name,
+                            photoUrl: photoUrl,
+                            fallbackAsset: officialPhoto,
                           ),
                           const SizedBox(height: 18),
                           // Encabezado
@@ -131,6 +135,11 @@ void showBuildingDetailSheet(
 
                           const SizedBox(height: 18),
 
+                          if (building.categoryName?.trim().isNotEmpty == true)
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Chip(label: Text(building.categoryName!)),
+                            ),
                           // Horario
                           Container(
                             padding: const EdgeInsets.all(14),
@@ -162,9 +171,9 @@ void showBuildingDetailSheet(
                                       ),
                                       const SizedBox(height: 3),
                                       Text(
-                                        building.schedule.isEmpty
+                                        building.displaySchedule.isEmpty
                                             ? 'Horario no disponible'
-                                            : building.schedule,
+                                            : building.displaySchedule,
                                         style: const TextStyle(
                                           fontSize: 12,
                                           color: Colors.black54,
@@ -357,6 +366,7 @@ void showBuildingDetailSheet(
                                                 ? onDirections
                                                 : () => onRoomDirections(room),
                                             closeBuildingSheet: true,
+                                            campusId: campusId,
                                             onShowMap: onShowMap == null
                                                 ? null
                                                 : () => onShowMap(room),
@@ -449,6 +459,68 @@ void showBuildingDetailSheet(
   );
 }
 
+class _BuildingPhoto extends StatelessWidget {
+  const _BuildingPhoto({
+    required this.name,
+    required this.photoUrl,
+    required this.fallbackAsset,
+  });
+
+  final String name;
+  final String? photoUrl;
+  final String? fallbackAsset;
+
+  @override
+  Widget build(BuildContext context) {
+    final uri = Uri.tryParse(photoUrl?.trim() ?? '');
+    final validUrl =
+        uri != null &&
+        uri.hasAuthority &&
+        (uri.scheme == 'http' || uri.scheme == 'https');
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: SizedBox(
+        height: 180,
+        width: double.infinity,
+        child: photoUrl?.startsWith('assets/images/') == true
+            ? Image.asset(
+                photoUrl!,
+                fit: BoxFit.cover,
+                semanticLabel: 'Fotografía de $name',
+                errorBuilder: (context, error, stackTrace) => _placeholder(),
+              )
+            : validUrl
+            ? Image.network(
+                uri.toString(),
+                fit: BoxFit.cover,
+                semanticLabel: 'Fotografía de $name',
+                loadingBuilder: (context, child, progress) =>
+                    progress == null ? child : _fallback(),
+                errorBuilder: (context, error, stackTrace) => _fallback(),
+              )
+            : _fallback(),
+      ),
+    );
+  }
+
+  Widget _fallback() => fallbackAsset == null
+      ? _placeholder()
+      : Image.asset(
+          fallbackAsset!,
+          fit: BoxFit.cover,
+          semanticLabel: 'Fotografía de $name',
+          errorBuilder: (context, error, stackTrace) => _placeholder(),
+        );
+
+  Widget _placeholder() => ColoredBox(
+    color: const Color(0xFFDCE6EF),
+    child: const Center(
+      child: Icon(Icons.apartment_rounded, size: 76, color: Color(0xFF003865)),
+    ),
+  );
+}
+
 void showRoomDetail(
   BuildContext buildingContext,
   Building building,
@@ -456,11 +528,15 @@ void showRoomDetail(
   VoidCallback? onDirections, {
   VoidCallback? onShowMap,
   bool closeBuildingSheet = false,
+  String? campusId,
 }) {
   const blue = Color(0xFF003865);
   final name = (room['name'] ?? room['Name'] ?? room['number'] ?? 'Sala')
       .toString();
   final floor = room['floor'] ?? room['Floor'];
+  final classroomPhoto = CampusBuildingPhotos.classroomAssetForCampus(
+    campusId ?? building.campusId,
+  );
   showModalBottomSheet<void>(
     context: buildingContext,
     isScrollControlled: true,
@@ -471,17 +547,25 @@ void showRoomDetail(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              height: 150,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: const Color(0xFFDCE6EF),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: const Icon(
-                Icons.meeting_room_outlined,
-                size: 64,
-                color: blue,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: SizedBox(
+                height: 150,
+                width: double.infinity,
+                child: classroomPhoto == null
+                    ? const ColoredBox(
+                        color: Color(0xFFDCE6EF),
+                        child: Icon(
+                          Icons.meeting_room_outlined,
+                          size: 64,
+                          color: blue,
+                        ),
+                      )
+                    : Image.asset(
+                        classroomPhoto,
+                        fit: BoxFit.cover,
+                        semanticLabel: 'Sala de clases de ${building.name}',
+                      ),
               ),
             ),
             const SizedBox(height: 18),

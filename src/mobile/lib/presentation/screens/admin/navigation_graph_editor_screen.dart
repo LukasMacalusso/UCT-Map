@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../../application/navigation/graph_editor_draft.dart';
@@ -87,6 +89,20 @@ class _EditorState extends State<_Editor> {
       AppPermission.manageUsers.allows(
         ApiClientProvider.session.currentUser?.role,
       );
+
+  String? _campusAssetsDirectory() {
+    if (kIsWeb) return null;
+    final current = Directory.current.path;
+    final candidates = [
+      '$current/assets/navigation/campuses',
+      '$current/src/mobile/assets/navigation/campuses',
+    ];
+    for (final path in candidates) {
+      if (Directory(path).existsSync()) return path;
+    }
+    return null;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -368,10 +384,40 @@ class _EditorState extends State<_Editor> {
     return jsonEncode({'type': 'FeatureCollection', 'features': features});
   }
 
+  Future<void> _addBuildingReference() async {
+    final building = await showDialog<Building>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Referencia central del edificio'),
+        children: [
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text(
+              'Usa las coordenadas de Campus. La referencia selecciona sus accesos reales; no es un camino interior.',
+            ),
+          ),
+          for (final b in _buildings)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, b),
+              child: Text(b.name),
+            ),
+        ],
+      ),
+    );
+    if (building == null || !_authorized) return;
+    _change(() => _node = _draft!.addBuildingReference(building));
+  }
+
   Future<void> _editNode() async {
     final id = _node;
     if (id == null) return;
     final node = _draft!.navigation.graph.nodes[id]!;
+    if (node.type == 'buildingReference') {
+      _message(
+        'Referencia de Campus: conserva su posición. Crea nodos en cada puerta, edítalos como Acceso de edificio y selecciona este mismo edificio. Para probar la ruta puedes elegir la referencia como origen o destino.',
+      );
+      return;
+    }
     final access = _draft!.navigation.accesses
         .where((a) => a.nodeId == id)
         .firstOrNull;
@@ -410,6 +456,7 @@ class _EditorState extends State<_Editor> {
                     ),
                     isExpanded: true,
                     items: editorNodeTypes.entries
+                        .where((e) => e.key != 'buildingReference')
                         .map(
                           (e) => DropdownMenuItem(
                             value: e.key,
@@ -783,13 +830,24 @@ class _EditorState extends State<_Editor> {
         _message('Borrador guardado localmente.');
       }
     } else if (action == 'export') {
+      final snapshot = draft.encode();
       final result = await FilePicker.saveFile(
-        fileName: 'campus_${campusId}_graph.json',
-        bytes: Uint8List.fromList(utf8.encode(draft.encode())),
+        dialogTitle:
+            'Guardar grafo del campus (reemplaza el archivo existente)',
+        initialDirectory: _campusAssetsDirectory(),
+        fileName: 'campus_$campusId.json',
+        bytes: Uint8List.fromList(utf8.encode(snapshot)),
         mimeType: 'application/json',
       );
-      if (result != null)
-        _message('JSON exportado. Esto no activa ni publica la red.');
+      if (result != null) {
+        await widget.store.saveDraft(campusId, snapshot);
+        if (_authorized && identical(draft, _draft)) {
+          setState(draft.markSaved);
+        }
+        _message(
+          'Grafo guardado como campus_$campusId.json. Si elegiste assets/navigation/campuses, reemplaza el grafo del proyecto; reinicia Flutter para cargar el asset actualizado.',
+        );
+      }
     } else if (action == 'import') {
       if (!await _leave() || !_authorized) return;
       final files = await FilePicker.pickFiles(
@@ -940,19 +998,21 @@ class _EditorState extends State<_Editor> {
             'Búsqueda limitada: las alternativas encontradas pueden no ser exhaustivas.',
           );
       } else {
-        final route = data.graph.shortestPath(
+        final result = data.previewNodeRoutes(
           from!,
           to!,
-          canTraverse: (a, b, e) =>
-              data.canTraverse(a, b, e, accessibleOnly: accessible),
+          accessibleOnly: accessible,
         );
-        if (route != null)
+        for (final route in result.routes) {
           routes.add((
-            coordinates: route.coordinates,
-            meters: route.distanceMeters,
-            seconds: route.distanceMeters / 1.3,
-            detail: 'Ruta entre nodos seleccionados · estimación peatonal a 1,3 m/s',
+            coordinates: route.route.coordinates,
+            meters: route.route.distanceMeters,
+            seconds: route.durationSeconds,
+            detail: 'Camino verificado entre nodos o accesos reales; la referencia no agrega un tramo interior.',
           ));
+        }
+        if (result.truncated)
+          _message('Se alcanzó el límite de búsqueda de alternativas.');
       }
       setState(() {
         _routes = routes;
@@ -996,10 +1056,10 @@ class _EditorState extends State<_Editor> {
                 ListTile(
                   leading: const Icon(Icons.timeline),
                   title: Text(
-                    '${editorEdgeTypes[e.type]} · ${e.costMeters.toStringAsFixed(1)} m',
+                    '${e.description?.trim().isNotEmpty == true ? e.description : editorEdgeTypes[e.type]} · ${e.costMeters.toStringAsFixed(1)} m',
                   ),
                   subtitle: Text(
-                    '${e.enabled ? 'Habilitado' : 'Inactivo'} · ${e.bidirectional ? '↔' : '→'}',
+                    '${_draft!.navigation.graph.nodes[e.from]!.name ?? e.from} ${e.bidirectional ? '↔' : '→'} ${_draft!.navigation.graph.nodes[e.to]!.name ?? e.to} · ${e.enabled ? 'Habilitado' : 'Inactivo'}',
                   ),
                   onTap: () => Navigator.pop(ctx, (node: false, id: e.id!)),
                 ),
@@ -1068,6 +1128,8 @@ class _EditorState extends State<_Editor> {
               onSelected: (action) {
                 if ({'save', 'import', 'export'}.contains(action)) {
                   _files(action);
+                } else if (action == 'reference') {
+                  _addBuildingReference();
                 } else if (action == 'validate') {
                   _validation();
                 } else if (action == 'activate') {
@@ -1088,6 +1150,10 @@ class _EditorState extends State<_Editor> {
               },
               itemBuilder: (_) => [
                 const PopupMenuItem(
+                  value: 'reference',
+                  child: Text('Añadir referencia de edificio'),
+                ),
+                const PopupMenuItem(
                   value: 'save',
                   child: Text('Guardar borrador'),
                 ),
@@ -1097,7 +1163,7 @@ class _EditorState extends State<_Editor> {
                 ),
                 const PopupMenuItem(
                   value: 'export',
-                  child: Text('Exportar JSON'),
+                  child: Text('Exportar grafo a JSON'),
                 ),
                 const PopupMenuItem(
                   value: 'list',

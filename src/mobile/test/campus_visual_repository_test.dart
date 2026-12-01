@@ -44,6 +44,43 @@ Map<String, String> realAssets() => {
 };
 
 void main() {
+  test('cargar entidades nuevas mantiene los modelos ilustrativos actuales del mapa', () async {
+    final repository = CampusVisualRepository(
+      bundle: FootprintBundle(realAssets()),
+    );
+    const campus = '855f802e-311d-418e-b1a3-80cc2c360625';
+    final before = jsonDecode(await repository.load(campus)) as Map;
+    final after = jsonDecode(
+      await repository.load(
+        campus,
+        preserveIllustrativeBuildings: true,
+        occupiedReferenceNumbers: {4, 5, 15},
+        occupiedLocations: [
+          [-72.5489697631166, -38.70351125683998],
+        ],
+      ),
+    ) as Map;
+    List<dynamic> volumes(Map source) => (source['features'] as List)
+        .where((f) => f['properties']['kind'] == 'illustrativeBuilding')
+        .toList();
+    expect(volumes(after), volumes(before));
+    expect(
+      (after['features'] as List).any(
+        (f) =>
+            f['properties']['kind'] == 'buildingReference' &&
+            {4, 5, 15}.contains(f['properties']['number']),
+      ),
+      isFalse,
+    );
+  });
+
+  test('número real de Campus reemplaza referencia editorial distante sin borrar volúmenes', () async {
+    final result = jsonDecode(
+      await repo([reference()]).load('campus', occupiedReferenceNumbers: {6}),
+    );
+    expect(result['features'], isEmpty);
+  });
+
   test('un campus sin datos no hereda referencias de otro campus', () async {
     final result = jsonDecode(await repo([reference()]).load('other')) as Map;
     expect(result['features'], isEmpty);

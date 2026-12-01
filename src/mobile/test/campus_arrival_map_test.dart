@@ -42,11 +42,11 @@ class _Directions extends WalkingDirections {
   }
 }
 
-Position position(double lat, double lon) => Position(
+Position position(double lat, double lon, {double accuracy = 5}) => Position(
   latitude: lat,
   longitude: lon,
   timestamp: DateTime.now(),
-  accuracy: 5,
+  accuracy: accuracy,
   altitude: 0,
   altitudeAccuracy: 0,
   heading: 0,
@@ -57,9 +57,7 @@ Position position(double lat, double lon) => Position(
 void main() {
   for (final fail in [false, true]) {
     testWidgets(
-      fail
-          ? 'fallo exterior no presenta una ruta interna inventada'
-          : 'exterior → entrada → grafo, alternativas y cancelación',
+      fail ? 'fuera del campus no depende del proveedor exterior' : 'fuera del campus comienza en entrada, transición GPS y cancelación',
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(1000, 1200));
         const campus = '855f802e-311d-418e-b1a3-80cc2c360625';
@@ -116,7 +114,8 @@ void main() {
               body: MapScreen(
                 directions: directions,
                 graphRepository: CampusGraphRepository(localStore: store),
-                positionProvider: () async => position(-.01, 0),
+                positionProvider: () async =>
+                    position(-.01, 0, accuracy: fail ? 500 : 5),
                 positionStreamProvider: () => stream.stream,
                 mapBuilder: (value) {
                   map = value;
@@ -132,45 +131,30 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('CÓMO LLEGAR'));
         await tester.pumpAndSettle();
-        expect(directions.calls, 2);
-        if (fail) {
-          expect(map!.routeCoordinates, isNull);
-          expect(
-            find.textContaining(
-              'No se encontró una ruta exterior e interior continua',
-            ),
-            findsOneWidget,
-          );
-        } else {
-          expect(map!.routeCoordinates!.first, [0.0, -.01]);
-          expect(map!.routeCoordinates![1], [.002, 0.0]);
-          expect(
-            find.textContaining('Exterior a pie (Mapbox)'),
-            findsOneWidget,
-          );
-          expect(map!.alternativeRouteCoordinates, hasLength(1));
-          await tester.tap(find.textContaining('Ruta 2:'));
-          await tester.pump();
-          expect(map!.routeCoordinates![1], [.001, 0.0]);
-          await tester.tap(find.textContaining('Ruta 1:'));
-          await tester.pump();
-          // El seguimiento ofrece la transición una vez al llegar a la puerta elegida.
-          stream.add(position(0, .002));
-          await tester.pumpAndSettle();
-          expect(find.text('Confirmar acceso al camino'), findsOneWidget);
-          stream.add(position(0, .002));
-          await tester.pump();
-          expect(find.text('Confirmar acceso al camino'), findsOneWidget);
-          await tester.tap(find.text('Sí'));
-          await tester.pumpAndSettle();
-          expect(find.textContaining('Exterior a pie (Mapbox)'), findsNothing);
-          expect(map!.routeCoordinates!.last, [.0021, 0.0]);
-          expect(directions.calls, 2);
-          await tester.tap(find.text('Cancelar ruta'));
-          await tester.pumpAndSettle();
-          expect(map!.routeCoordinates, isNull);
-          expect(map!.alternativeRouteCoordinates, isEmpty);
-        }
+        expect(directions.calls, 0);
+        expect(map!.routeCoordinates!.first, [.001, 0.0]);
+        expect(map!.routeCoordinates!.last, [.0021, 0.0]);
+        expect(map!.routeCoordinates, isNot(contains([0.0, -.01])));
+        expect(
+          find.textContaining('no incluye el trayecto desde tu ubicación'),
+          findsOneWidget,
+        );
+        expect(find.text('Comparando alternativas…'), findsNothing);
+        stream.add(position(-.01, 0));
+        await tester.pumpAndSettle();
+        expect(directions.calls, 0);
+        stream.add(position(0, .001));
+        await tester.pumpAndSettle();
+        expect(find.text('Confirmar acceso al camino'), findsOneWidget);
+        await tester.tap(find.text('Sí'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Estás fuera del campus.'), findsNothing);
+        expect(map!.routeCoordinates!.last, [.0021, 0.0]);
+        expect(directions.calls, 0);
+        await tester.tap(find.text('Cancelar ruta'));
+        await tester.pumpAndSettle();
+        expect(map!.routeCoordinates, isNull);
+        expect(map!.alternativeRouteCoordinates, isEmpty);
         await tester.pumpWidget(const SizedBox());
         await stream.close();
         directions.dispose();

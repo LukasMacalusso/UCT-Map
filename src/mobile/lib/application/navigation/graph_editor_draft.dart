@@ -5,10 +5,12 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import '../../domain/entities/room.dart';
+import '../../domain/entities/building.dart';
 import 'campus_graph.dart';
 import 'campus_navigation.dart';
 
 const editorNodeTypes = <String, String>{
+  'buildingReference': 'Referencia de edificio (no transitable)',
   'walkway': 'Camino peatonal',
   'intersection': 'Intersección',
   'campusEntrance': 'Entrada al campus',
@@ -221,10 +223,37 @@ class GraphEditorDraft {
     return id;
   }
 
+  String addBuildingReference(Building building) {
+    if (building.campusId != campusId)
+      throw const FormatException('Edificio de otro campus');
+    if (nodes.any(
+      (n) => n['type'] == 'buildingReference' && n['buildingId'] == building.id,
+    )) {
+      throw const FormatException('Este edificio ya tiene una referencia');
+    }
+    final id = _id('building');
+    _commit(
+      (d) => (d['nodes'] as List).add({
+        'id': id,
+        'campusId': campusId,
+        'latitude': building.latitude,
+        'longitude': building.longitude,
+        'type': 'buildingReference',
+        'name': building.name,
+        'buildingId': building.id,
+      }),
+    );
+    return id;
+  }
+
   void moveNode(String id, double latitude, double longitude) => _commit((d) {
     final n = (d['nodes'] as List).cast<Map<String, dynamic>>().firstWhere(
       (n) => n['id'] == id,
     );
+    if (n['type'] == 'buildingReference')
+      throw const FormatException(
+        'La referencia conserva las coordenadas de Campus. Mueve un acceso real.',
+      );
     n['latitude'] = latitude;
     n['longitude'] = longitude;
     for (final a in (d['accesses'] as List).cast<Map<String, dynamic>>().where(
@@ -287,13 +316,23 @@ class GraphEditorDraft {
   }) {
     if (from == to)
       throw const FormatException('Selecciona dos nodos distintos');
-    if (edges.any(
-      (e) =>
-          (e['from'] == from && e['to'] == to) ||
-          (e['bidirectional'] != false && e['from'] == to && e['to'] == from),
+    final graph = navigation.graph;
+    if ([from, to].any((id) => graph.nodes[id]?.type == 'buildingReference')) {
+      throw const FormatException(
+        'Conecta entradas reales; el centro solo representa al edificio.',
+      );
+    }
+    final candidate = GraphEdge(
+      from: from,
+      to: to,
+      costMeters: 0,
+      geometry: geometry,
+    );
+    if (graph.edges.any(
+      (e) => duplicatePhysicalDirection(graph, e, candidate),
     )) {
       throw const FormatException(
-        'Ya existe ese sentido de conexión. Usa nodos intermedios para otro recorrido.',
+        'Ya existe ese trazado. Para otro camino, añade puntos intermedios al conectar.',
       );
     }
     final id = _id('edge');
@@ -426,11 +465,22 @@ class GraphEditorDraft {
       errors.add('Se necesitan al menos dos nodos y una arista.');
     if (!data.graph.edges.any((e) => e.enabled))
       errors.add('No hay caminos habilitados.');
-    final arcs = <String>{};
-    final adjacency = {for (final n in nodes) n['id'] as String: <String>{}};
+    final checked = <GraphEdge>[];
+    final adjacency = {
+      for (final n in nodes)
+        if (n['type'] != 'buildingReference') n['id'] as String: <String>{},
+    };
+    final references = <String>{};
     for (final n in data.graph.nodes.values) {
       if (!editorNodeTypes.containsKey(n.type))
         errors.add('Tipo de nodo no admitido: ${n.id}');
+      if (n.type == 'buildingReference') {
+        if (n.buildingId == null ||
+            !buildingIds.contains(n.buildingId) ||
+            !references.add(n.buildingId!))
+          errors.add('Referencia sin edificio válido o duplicada: ${n.id}');
+        continue;
+      }
       if (boundary.isNotEmpty &&
           !pointInPolygon([n.longitude, n.latitude], boundary))
         errors.add('Nodo fuera del campus: ${n.name ?? n.id}');
@@ -456,9 +506,12 @@ class GraphEditorDraft {
     for (final e in data.graph.edges) {
       if (!editorEdgeTypes.containsKey(e.type))
         errors.add('Tipo de arista no admitido: ${e.id}');
-      if (!arcs.add('${e.from}>${e.to}') ||
-          (e.bidirectional && !arcs.add('${e.to}>${e.from}')))
-        errors.add('Sentido de arista duplicado: ${e.id}');
+      if (checked.any(
+        (other) => duplicatePhysicalDirection(data.graph, e, other),
+      )) {
+        errors.add('Trazado y sentido de arista duplicados: ${e.id}');
+      }
+      checked.add(e);
       final length = edgeGeometryLengthMeters(data.graph, e);
       if ((length - e.costMeters).abs() > math.max(.5, length * .01))
         errors.add('Distancia desactualizada: ${e.id}');

@@ -1,3 +1,5 @@
+import '../../../../application/navigation/building_reference_number.dart';
+
 import 'dart:math' as math;
 import 'dart:convert';
 
@@ -28,6 +30,8 @@ class CampusMapView extends StatefulWidget {
     required this.onStructureTap,
     this.routeCoordinates,
     this.alternativeRouteCoordinates = const [],
+    this.routeOriginBuildingId,
+    this.routeDestinationBuildingId,
     this.onReady,
     this.focusLocation,
     this.editorGeoJson,
@@ -52,6 +56,8 @@ class CampusMapView extends StatefulWidget {
   final void Function(int number, Building building) onBuildingTap;
   final List<List<double>>? routeCoordinates;
   final List<List<List<double>>> alternativeRouteCoordinates;
+  final String? routeOriginBuildingId;
+  final String? routeDestinationBuildingId;
 
   @override
   State<CampusMapView> createState() => CampusMapViewState();
@@ -155,23 +161,7 @@ class CampusMapViewState extends State<CampusMapView> {
       Point(coordinates: Position(longitude, latitude));
 
   int _buildingNumber(int index, Building building) {
-    const jp2Buildings = <String, int>{
-      'faad': 1,
-      'diseño': 2,
-      'agustina hidalgo': 3,
-      'ricardo ferrando': 7,
-      'adalberto salas': 8,
-      'waldomerchant': 10,
-      'waldo merchant': 10,
-      'complejo deportivo': 12,
-    };
-
-    if (widget.campus?.id == '855f802e-311d-418e-b1a3-80cc2c360625') {
-      final name = building.name.trim().toLowerCase();
-      return jp2Buildings[name] ?? index + 1;
-    }
-
-    return index + 1;
+    return campusBuildingNumber(building) ?? index + 1;
   }
 
   String _campusGeoJson() {
@@ -207,27 +197,39 @@ class CampusMapViewState extends State<CampusMapView> {
             'properties': {
               'buildingId': entry.value.id,
               'number': '${_buildingNumber(entry.key, entry.value)}',
+              'routeOrigin': entry.value.id == widget.routeOriginBuildingId,
+              'routeDestination':
+                  entry.value.id == widget.routeDestinationBuildingId,
             },
           },
       ],
     });
   }
 
-  String _routeGeoJson() => jsonEncode({
-    'type': 'FeatureCollection',
-    'features': widget.routeCoordinates == null
-        ? []
-        : [
-            {
-              'type': 'Feature',
-              'properties': <String, dynamic>{},
-              'geometry': {
-                'type': 'LineString',
-                'coordinates': widget.routeCoordinates,
-              },
-            },
-          ],
-  });
+  String _routeGeoJson() {
+    final coordinates = widget.routeCoordinates;
+    final features = <Map<String, dynamic>>[];
+    if (coordinates != null && coordinates.length >= 2) {
+      features.add({
+        'type': 'Feature',
+        'properties': {'kind': 'route'},
+        'geometry': {'type': 'LineString', 'coordinates': coordinates},
+      });
+      if (widget.routeOriginBuildingId == null) {
+        features.add(_routeEndpoint('start', coordinates.first));
+      }
+      if (widget.routeDestinationBuildingId == null) {
+        features.add(_routeEndpoint('end', coordinates.last));
+      }
+    }
+    return jsonEncode({'type': 'FeatureCollection', 'features': features});
+  }
+
+  Map<String, dynamic> _routeEndpoint(String kind, List<double> coordinate) => {
+    'type': 'Feature',
+    'properties': {'kind': kind},
+    'geometry': {'type': 'Point', 'coordinates': coordinate},
+  };
 
   String _alternativeRoutesGeoJson() => jsonEncode({
     'type': 'FeatureCollection',
@@ -424,7 +426,7 @@ class CampusMapViewState extends State<CampusMapView> {
     if (map == null || !_styleReady) return Future<void>.value();
     final revision = _revision;
     final campusId = widget.campus?.id;
-    final illustrated = usesJuanPabloAppearance(widget.campus);
+    final illustrated = usesEnhancedCampusAppearance(widget.campus);
     final properties = mapAppearanceFor(widget.campus);
     bool current() =>
         mounted &&
@@ -628,18 +630,18 @@ class CampusMapViewState extends State<CampusMapView> {
             'match',
             ['get', 'kind'],
             'grass',
-            '#70AD55',
+            '#68B34E',
             'garden',
-            '#8FC26A',
+            '#91C968',
             'wood',
-            '#3F7845',
+            '#3E7A48',
             'paving',
-            '#E8E2D3',
+            '#D7D8D2',
             'parking',
-            '#B9B9AF',
+            '#AEB3B0',
             '#E8EBD7',
           ],
-          fillOpacity: 0.9,
+          fillOpacity: 0.96,
         ),
       );
       await map.addLayer(
@@ -655,9 +657,17 @@ class CampusMapViewState extends State<CampusMapView> {
               ['grass', 'garden', 'wood', 'paving', 'parking'],
             ],
           ],
-          lineColor: 0xFF5D914E,
+          lineColorExpression: [
+            'match',
+            ['get', 'kind'],
+            'paving',
+            '#A7ADA9',
+            'parking',
+            '#8E9692',
+            '#4E8A4A',
+          ],
           lineWidth: 1,
-          lineOpacity: 0.65,
+          lineOpacity: 0.78,
         ),
       );
       // Limita el recorte al mapa base y a las superficies deportivas OSM.
@@ -871,6 +881,7 @@ class CampusMapViewState extends State<CampusMapView> {
           lineColor: _blue,
           lineWidth: 4,
           lineOpacity: 0.4,
+          lineDasharray: [2, 2],
         ),
       );
       await map.addLayer(
@@ -880,6 +891,31 @@ class CampusMapViewState extends State<CampusMapView> {
           lineColor: _blue,
           lineWidth: 6,
           lineOpacity: 0.9,
+          lineDasharray: [2, 2],
+        ),
+      );
+      await map.addLayer(
+        CircleLayer(
+          id: 'uct-route-endpoints',
+          sourceId: _routeSourceId,
+          filter: [
+            'in',
+            ['get', 'kind'],
+            [
+              'literal',
+              ['start', 'end'],
+            ],
+          ],
+          circleRadius: 8,
+          circleColorExpression: [
+            'match',
+            ['get', 'kind'],
+            'start',
+            '#EAA221',
+            '#1684F8',
+          ],
+          circleStrokeColor: 0xFFFFFFFF,
+          circleStrokeWidth: 2.5,
         ),
       );
       await map.addLayer(
@@ -922,6 +958,40 @@ class CampusMapViewState extends State<CampusMapView> {
           textSize: 14,
           textAllowOverlap: true,
           textIgnorePlacement: true,
+        ),
+      );
+      await map.addLayer(
+        CircleLayer(
+          id: 'uct-building-route-highlight',
+          sourceId: _buildingSourceId,
+          filter: [
+            'any',
+            [
+              '==',
+              ['get', 'routeOrigin'],
+              true,
+            ],
+            [
+              '==',
+              ['get', 'routeDestination'],
+              true,
+            ],
+          ],
+          circleRadius: 24,
+          // El círculo base se dibuja encima; este relleno blanco solo amplía
+          // su borde y permite que el anillo de color quede visible.
+          circleColor: 0xFFFFFFFF,
+          circleStrokeColorExpression: [
+            'case',
+            [
+              '==',
+              ['get', 'routeOrigin'],
+              true,
+            ],
+            '#EAA221',
+            '#1684F8',
+          ],
+          circleStrokeWidth: 4,
         ),
       );
       await map.addLayer(
@@ -1317,16 +1387,26 @@ class CampusMapViewState extends State<CampusMapView> {
       for (final s in widget.structures)
         [s.location.longitude, s.location.latitude],
     ];
-    final key = jsonEncode([campus?.id, occupied]);
+    final key = jsonEncode([
+      campus?.id,
+      occupied,
+      widget.buildings.map(campusBuildingNumber).toList(),
+    ]);
     if (_visualKey == key) return;
     _visualKey = key;
     final request = ++_visualRequest;
     try {
       await _visualSource?.updateGeoJSON(CampusVisualRepository.empty);
       if (campus == null) return;
-      final data = await const CampusVisualRepository().load(
+      final repository = const CampusVisualRepository();
+      final data = await repository.load(
         campus.id,
         occupiedLocations: occupied,
+        preserveIllustrativeBuildings: true,
+        occupiedReferenceNumbers: widget.buildings
+            .map(campusBuildingNumber)
+            .whereType<int>()
+            .toSet(),
       );
       if (!mounted ||
           request != _visualRequest ||

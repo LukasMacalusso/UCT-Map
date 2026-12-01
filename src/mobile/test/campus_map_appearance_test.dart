@@ -12,6 +12,13 @@ void main() {
     latitude: -38.702,
     longitude: -72.547,
   );
+  const sf = Campus(
+    id: 'campus-san-francisco',
+    name: 'Campus San Francisco',
+    address: '',
+    latitude: -38.737842,
+    longitude: -72.601784,
+  );
 
   test('restaura todas las propiedades al salir de Juan Pablo II', () async {
     final nativeState = <String, Object>{};
@@ -25,8 +32,17 @@ void main() {
     final previous = Map<String, Object>.of(nativeState);
     await apply(jp);
     expect(nativeState, isNot(equals(previous)));
+    expect(nativeState['colorRoads'], '#D5D8D4');
+    expect(nativeState['colorGreenspace'], '#75AE55');
     await apply(null);
     expect(nativeState, previous);
+  });
+
+  test('San Francisco recibe tonos verdes y pavimento cemento', () {
+    final appearance = mapAppearanceFor(sf);
+    expect(appearance['colorGreenspace'], '#75AE55');
+    expect(appearance['colorRoads'], '#D5D8D4');
+    expect(appearance['colorBuildings'], '#FCFCFA');
   });
 
   test('una propiedad no soportada no impide las siguientes', () async {

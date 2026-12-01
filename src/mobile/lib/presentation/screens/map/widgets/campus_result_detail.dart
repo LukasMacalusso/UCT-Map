@@ -27,6 +27,7 @@ void showCampusResultDetail(
           if (result.roomFloor != null) 'floor': result.roomFloor,
         },
         onDirections == null ? null : () => onDirections(result),
+        campusId: building.campusId,
         onShowMap: () => openMap(
           CampusMapTarget.building(building.id, roomId: result.roomId),
         ),
@@ -36,6 +37,7 @@ void showCampusResultDetail(
         context,
         null,
         building,
+        campusId: building.campusId,
         onDirections: onDirections == null ? null : () => onDirections(result),
         onRoomDirections: onDirections == null
             ? null

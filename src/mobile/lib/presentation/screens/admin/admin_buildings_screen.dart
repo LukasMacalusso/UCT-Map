@@ -264,6 +264,7 @@ class _BuildingEditorState extends State<_BuildingEditor> {
   late final _fields = <String, TextEditingController>{
     for (final key in [
       'name',
+      'photoUrl',
       'floorsCount',
       'latitude',
       'longitude',
@@ -308,6 +309,19 @@ class _BuildingEditorState extends State<_BuildingEditor> {
     return null;
   }
 
+  String? _validPhotoUrl(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return null;
+    if (text.length > 500) return 'Máximo 500 caracteres';
+    final uri = Uri.tryParse(text);
+    if (uri == null ||
+        !uri.hasAuthority ||
+        (uri.scheme != 'https' && uri.scheme != 'http')) {
+      return 'Ingresa una URL pública que comience con https:// o http://';
+    }
+    return null;
+  }
+
   double _seconds(String time) {
     final parts = time.split(':');
     return int.parse(parts[0]) * 3600 +
@@ -334,6 +348,9 @@ class _BuildingEditorState extends State<_BuildingEditor> {
       final payload = <String, Object?>{
         'campusId': widget.campusId,
         'name': _fields['name']!.text.trim(),
+        'photoUrl': _fields['photoUrl']!.text.trim().isEmpty
+            ? null
+            : _fields['photoUrl']!.text.trim(),
         'floorsCount': int.parse(_fields['floorsCount']!.text.trim()),
         'latitude': double.parse(_fields['latitude']!.text.trim()),
         'longitude': double.parse(_fields['longitude']!.text.trim()),
@@ -437,6 +454,18 @@ class _BuildingEditorState extends State<_BuildingEditor> {
                     : v.trim().length > 100
                     ? 'Máximo 100 caracteres'
                     : null,
+              ),
+              TextFormField(
+                controller: _fields['photoUrl'],
+                keyboardType: TextInputType.url,
+                textCapitalization: TextCapitalization.none,
+                maxLength: 500,
+                decoration: const InputDecoration(
+                  labelText: 'URL de imagen del edificio (opcional)',
+                  hintText: 'https://…',
+                  helperText: 'Usa una imagen pública accesible por URL.',
+                ),
+                validator: _validPhotoUrl,
               ),
               TextFormField(
                 controller: _fields['floorsCount'],

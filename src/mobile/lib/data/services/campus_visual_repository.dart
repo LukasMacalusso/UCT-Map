@@ -12,6 +12,8 @@ class CampusVisualRepository {
   Future<String> load(
     String campusId, {
     List<List<double>> occupiedLocations = const [],
+    Set<int> occupiedReferenceNumbers = const {},
+    bool preserveIllustrativeBuildings = false,
   }) async {
     final assets = bundle ?? rootBundle;
     final registry = jsonDecode(
@@ -77,7 +79,8 @@ class CampusVisualRepository {
           final point = _point(geometry['coordinates']);
           // Si Campus incorpora la entidad, prevalece su marcador y su ficha.
           // 15 m es una tolerancia de deduplicación, no una asociación de IDs.
-          if (occupiedLocations.any((other) => _distance(point, other) <= 15)) {
+          if (occupiedReferenceNumbers.contains(p['number']) ||
+              occupiedLocations.any((other) => _distance(point, other) <= 15)) {
             continue;
           }
         case 'illustrativeBuilding':
@@ -104,7 +107,8 @@ class CampusVisualRepository {
             throw const FormatException('Reemplazo visual sin procedencia');
           }
           final anchor = _point(p['anchorCoordinates']);
-          if (replacement != true &&
+          if (!preserveIllustrativeBuildings &&
+              replacement != true &&
               occupiedLocations.any(
                 (other) => _distance(anchor, other) <= 15,
               )) {

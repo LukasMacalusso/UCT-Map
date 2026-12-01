@@ -164,7 +164,7 @@ void main() {
             expect(find.text('Edificios'), findsNothing);
             if (allowed)
               expect(
-                find.text('No hay registros con ubicación en este campus.'),
+                find.text('No hay registros con ubicación para este campus.'),
                 findsOneWidget,
               );
             if (role != 'Admin')
