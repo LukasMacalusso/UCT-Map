@@ -122,4 +122,43 @@ describe('IncidentsView', () => {
     fireEvent.change(searchInput, { target: { value: 'Proyector' } });
     expect(screen.getByText('Proyector dañado')).toBeInTheDocument();
   });
+
+  it.each([Role.Admin, Role.ComplaintsOfficer])(
+    'shows the visibility filter for %s',
+    (role) => {
+      useAuthState.getState().mockLoginAs(role);
+      renderWithQueryClient(
+        <MemoryRouter>
+          <IncidentsView />
+        </MemoryRouter>,
+      );
+
+      expect(screen.getByText('Visibilidad')).toBeInTheDocument();
+    },
+  );
+
+  it.each([Role.Student, Role.Teacher, Role.ObjectsOfficer])(
+    'hides the visibility filter for %s',
+    (role) => {
+      useAuthState.getState().mockLoginAs(role);
+      renderWithQueryClient(
+        <MemoryRouter>
+          <IncidentsView />
+        </MemoryRouter>,
+      );
+
+      expect(screen.queryByText('Visibilidad')).not.toBeInTheDocument();
+    },
+  );
+
+  it('hides the visibility filter for unauthenticated guests', () => {
+    useAuthState.getState().logout();
+    renderWithQueryClient(
+      <MemoryRouter>
+        <IncidentsView />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByText('Visibilidad')).not.toBeInTheDocument();
+  });
 });

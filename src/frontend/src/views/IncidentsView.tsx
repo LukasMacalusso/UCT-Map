@@ -129,13 +129,13 @@ export const IncidentsView = () => {
   const params = useMemo<ReportSearchParams>(
     () => ({
       structureRefId: structureId || undefined,
-      isActive: archiveFilter === 'activos',
+      isActive: canArchiveReport ? archiveFilter === 'activos' : true,
       sortBy: 'ReportedAt',
       descending: sortOrder === 'reciente',
       page,
       pageSize: PAGE_SIZE,
     }),
-    [structureId, archiveFilter, sortOrder, page],
+    [structureId, canArchiveReport, archiveFilter, sortOrder, page],
   );
 
   const { data, isLoading, isError, error } = useReports(params);
@@ -250,7 +250,7 @@ export const IncidentsView = () => {
 
   const hasActiveFilters =
     sortOrder !== 'reciente' ||
-    archiveFilter !== 'activos' ||
+    (canArchiveReport && archiveFilter !== 'activos') ||
     Boolean(campusId) ||
     Boolean(structureId);
 
@@ -466,14 +466,16 @@ export const IncidentsView = () => {
                 icon={<SortIcon className="w-5 h-5 text-gray-700" />}
               />
 
-              <Select
-                label="Visibilidad"
-                labelColor="text-gray-700"
-                options={archiveOptions}
-                value={archiveFilter}
-                onChange={handleArchiveFilterChange}
-                icon={<FilterIcon className="w-5 h-5 text-gray-700" />}
-              />
+              <RoleGuard allowedRoles={[Role.Admin, Role.ComplaintsOfficer]}>
+                <Select
+                  label="Visibilidad"
+                  labelColor="text-gray-700"
+                  options={archiveOptions}
+                  value={archiveFilter}
+                  onChange={handleArchiveFilterChange}
+                  icon={<FilterIcon className="w-5 h-5 text-gray-700" />}
+                />
+              </RoleGuard>
 
               <Select
                 label="Campus"
