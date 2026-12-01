@@ -116,7 +116,7 @@ describe('Map Views', () => {
     expect(screen.getByTitle('Cerrar panel')).toBeInTheDocument();
 
     // Select marker via search input
-    selectMarker('Central', /Edificio Central \(Edificio\)/i);
+    selectMarker('Central', /^Edificio Central$/i);
 
     expect(screen.getAllByText('Edificio Central').length).toBeGreaterThan(0);
 
@@ -131,7 +131,7 @@ describe('Map Views', () => {
     vi.useFakeTimers();
     renderMap(true);
 
-    selectMarker('Central', /Edificio Central \(Edificio\)/i);
+    selectMarker('Central', /^Edificio Central$/i);
 
     // Click Report Lost Object
     const lostBtn = screen.getByRole('button', { name: /reportar objeto perdido/i });
@@ -143,14 +143,14 @@ describe('Map Views', () => {
 
   it('navigates from a structure marker to reports and objects', () => {
     const reports = renderMap(true);
-    selectMarker('Casino', /Casino \(Estructura\)/i);
+    selectMarker('Casino', /^Casino$/i);
 
     fireEvent.click(screen.getByRole('button', { name: /reportar un problema/i }));
     expect(screen.getByText('Página Reportes')).toBeInTheDocument();
     reports.unmount();
 
     renderMap(true);
-    selectMarker('Casino', /Casino \(Estructura\)/i);
+    selectMarker('Casino', /^Casino$/i);
     fireEvent.click(screen.getByRole('button', { name: /reportar objeto perdido/i }));
     expect(screen.getByText('Página Objetos')).toBeInTheDocument();
   });
@@ -159,10 +159,10 @@ describe('Map Views', () => {
     vi.useFakeTimers();
     renderMap();
 
-    selectMarker('Central', /Edificio Central \(Edificio\)/i);
+    selectMarker('Central', /^Edificio Central$/i);
     fireEvent.click(screen.getAllByRole('button', { name: 'Cerrar' }).at(-1)!);
 
-    selectMarker('Casino', /Casino \(Estructura\)/i);
+    selectMarker('Casino', /^Casino$/i);
     act(() => {
       vi.advanceTimersByTime(600);
     });

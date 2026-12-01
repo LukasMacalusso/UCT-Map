@@ -124,7 +124,7 @@ export const MapView = () => {
 
   const mapSearchOptions = markers.map((m) => ({
     value: m.id,
-    label: `${m.name} (${m.type === 'building' ? 'Edificio' : 'Estructura'})`,
+    label: m.name,
   }));
 
   const handleMarkerClick = React.useCallback((marker: MapMarkerItem) => {
