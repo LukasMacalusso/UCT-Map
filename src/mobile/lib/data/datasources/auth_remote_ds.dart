@@ -5,11 +5,10 @@ import 'package:http/http.dart' as http;
 
 import '../../core/network/api_client_provider.dart';
 import '../../core/network/api_config.dart';
+import '../../core/network/api_endpoints.dart';
 import '../../domain/repositories/auth_repository.dart';
 
-/// Llama a POST /api/identity/login y valida la respuesta exacta
-/// {userId, email, token}. La contraseña solo viaja en el body del POST.
-class AuthRemoteDataSource implements AuthRepository {
+class AuthRemoteDataSource implements AuthRepository, RegistrationRepository {
   AuthRemoteDataSource({http.Client? client, ApiConfig? config})
     : _client = client ?? ApiClientProvider.defaultClient,
       _config = config ?? ApiConfig();
@@ -22,13 +21,40 @@ class AuthRemoteDataSource implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    final http.Response res;
+    final res = await _post(_config.loginUri, {
+      'email': email.trim(),
+      'password': password,
+    });
+    return _parse(res.statusCode, res.body);
+  }
+
+  @override
+  Future<void> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    final res = await _post(_config.uri(ApiEndpoints.identityRegister), {
+      'name': name.trim(),
+      'email': email.trim(),
+      'password': password,
+    });
+    if (res.statusCode == 201) return;
+    if (res.statusCode == 400 || res.statusCode == 409) {
+      throw const AuthFailure(
+        'Identity rechazó el registro. Revisa los datos. Si ya tienes cuenta, inicia sesión.',
+      );
+    }
+    throw const AuthFailure('No se pudo crear la cuenta. Intenta de nuevo.');
+  }
+
+  Future<http.Response> _post(Uri uri, Map<String, String> fields) async {
     try {
-      res = await _client
+      return await _client
           .post(
-            _config.loginUri,
+            uri,
             headers: const {'Content-Type': 'application/json'},
-            body: jsonEncode({'email': email.trim(), 'password': password}),
+            body: jsonEncode(fields),
           )
           .timeout(_config.timeout);
     } on TimeoutException {
@@ -44,7 +70,6 @@ class AuthRemoteDataSource implements AuthRepository {
         'Respuesta inesperada del servidor. Intenta de nuevo.',
       );
     }
-    return _parse(res.statusCode, res.body);
   }
 
   AuthLoginResult _parse(int status, String body) {
