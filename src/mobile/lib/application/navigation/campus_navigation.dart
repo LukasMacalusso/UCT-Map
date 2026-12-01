@@ -660,6 +660,54 @@ class CampusNavigationData {
     );
   }
 
+  NodeAlternativesResult routesFromNearestOutdoorNode(
+    double latitude,
+    double longitude,
+    String buildingId, {
+    String? roomId,
+    int limit = 3,
+  }) {
+    if (!latitude.isFinite ||
+        !longitude.isFinite ||
+        latitude.abs() > 90 ||
+        longitude.abs() > 180) {
+      throw ArgumentError('Coordenadas inválidas');
+    }
+    final nearby =
+        [
+          for (final node in graph.outdoorNodes(campusId))
+            (
+              node: node,
+              distance: haversineMeters(
+                latitude,
+                longitude,
+                node.latitude,
+                node.longitude,
+              ),
+            ),
+        ]..sort((a, b) {
+          final distance = a.distance.compareTo(b.distance);
+          return distance == 0 ? a.node.id.compareTo(b.node.id) : distance;
+        });
+    var truncated = false;
+    for (final candidate in nearby) {
+      final result = alternativesFromNode(
+        candidate.node.id,
+        buildingId,
+        roomId: roomId,
+        limit: limit,
+      );
+      truncated |= result.truncated;
+      final routes = result.routes
+          .where((route) => route.route.coordinates.length >= 2)
+          .toList(growable: false);
+      if (routes.isNotEmpty) {
+        return NodeAlternativesResult(routes, truncated: truncated);
+      }
+    }
+    return NodeAlternativesResult(const [], truncated: truncated);
+  }
+
   /// Las referencias seleccionan edificios; nunca se dibujan radios ficticios.
   GraphAlternativesResult previewNodeRoutes(
     String fromId,

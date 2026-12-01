@@ -260,26 +260,9 @@ class CampusGraph {
         !maxDistanceMeters.isFinite ||
         maxDistanceMeters < 0)
       return null;
-    final eligible = <String>{};
-    for (final edge in edges) {
-      if (!edge.enabled) continue;
-      if (accessibleOnly && !edge.accessible) continue;
-      eligible.addAll([edge.from, edge.to]);
-    }
     GraphNode? result;
     var best = maxDistanceMeters;
-    for (final node in nodes.values) {
-      const outdoorTypes = {
-        'intersection',
-        'walkway',
-        'buildingentrance',
-        'campusentrance',
-      };
-      if (node.campusId != campusId ||
-          !eligible.contains(node.id) ||
-          !outdoorTypes.contains(node.type.toLowerCase())) {
-        continue;
-      }
+    for (final node in outdoorNodes(campusId, accessibleOnly: accessibleOnly)) {
       final distance = haversineMeters(
         latitude,
         longitude,
@@ -292,6 +275,31 @@ class CampusGraph {
       }
     }
     return result;
+  }
+
+  Iterable<GraphNode> outdoorNodes(
+    String campusId, {
+    bool accessibleOnly = false,
+  }) {
+    const types = {
+      'intersection',
+      'walkway',
+      'buildingentrance',
+      'campusentrance',
+    };
+    final eligible = {
+      for (final edge in edges)
+        if (edge.enabled && (!accessibleOnly || edge.accessible)) ...[
+          edge.from,
+          edge.to,
+        ],
+    };
+    return nodes.values.where(
+      (node) =>
+          node.campusId == campusId &&
+          eligible.contains(node.id) &&
+          types.contains(node.type.toLowerCase()),
+    );
   }
 }
 

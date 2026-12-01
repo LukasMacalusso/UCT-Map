@@ -341,9 +341,16 @@ class CampusMapViewState extends State<CampusMapView> {
     await _locationSource?.updateGeoJSON(_locationGeoJson());
   }
 
-  Future<void> fitRoute(List<List<double>> coordinates) async {
+  Future<void> fitRoute(
+    List<List<double>> coordinates, {
+    bool includeLocation = false,
+  }) async {
     final map = _map;
     if (map == null || coordinates.length < 2) return;
+    final location = _location;
+    final points = includeLocation && location != null
+        ? [...coordinates, location]
+        : coordinates;
     final revision = ++_boundsRevision, campus = widget.campus;
     bool current() =>
         mounted &&
@@ -356,13 +363,13 @@ class CampusMapViewState extends State<CampusMapView> {
       final pitch = _pitch(policy?.area.pitch ?? 50),
           bearing = campus?.bearing ?? policy?.area.bearing ?? -20;
       final camera = await map.cameraForCoordinates(
-        coordinates.map((p) => _position(p[0], p[1])).toList(),
+        points.map((p) => _position(p[0], p[1])).toList(),
         MbxEdgeInsets(top: 220, left: 60, bottom: 180, right: 60),
         bearing,
         pitch,
       );
       if (!current()) return;
-      final inside = policy?.containsRoute(coordinates) ?? false;
+      final inside = policy?.containsRoute(points) ?? false;
       final rawZoom = camera.zoom;
       final zoom =
           inside && (rawZoom == null || !rawZoom.isFinite || rawZoom <= 0)

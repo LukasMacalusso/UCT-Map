@@ -11,7 +11,7 @@ class AuthLoginResult {
   final String token;
 }
 
-/// Error de login con mensaje listo para mostrar en UI.
+/// Error de autenticación con mensaje listo para mostrar en UI.
 class AuthFailure implements Exception {
   const AuthFailure(this.message);
 
@@ -23,6 +23,14 @@ class AuthFailure implements Exception {
 
 abstract class AuthRepository {
   Future<AuthLoginResult> login({
+    required String email,
+    required String password,
+  });
+}
+
+abstract class RegistrationRepository {
+  Future<void> register({
+    required String name,
     required String email,
     required String password,
   });
