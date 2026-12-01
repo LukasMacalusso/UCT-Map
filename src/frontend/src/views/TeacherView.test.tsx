@@ -56,8 +56,20 @@ vi.mock('../hooks/useSchedule', () => ({
 }));
 
 vi.mock('../hooks/useCampus', () => ({
+  useCampuses: () => ({
+    data: [{ id: 'c1', name: 'Campus San Juan' }],
+    isLoading: false,
+  }),
+  useBuildings: () => ({
+    data: [],
+    isLoading: false,
+  }),
+  useBuildingLocations: () => ({
+    data: [],
+    isLoading: false,
+  }),
   useStructures: () => ({
-    data: [{ id: 'st1', name: 'Oficina 301' }],
+    data: [{ id: 'st1', name: 'Oficina 301', campusId: 'c1' }],
     isLoading: false,
   }),
 }));

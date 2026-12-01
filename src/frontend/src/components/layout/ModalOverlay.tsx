@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { ModalOverlayContext } from './modalOverlayContext';
 
 interface ModalOverlayProps {
   isOpen: boolean;
@@ -116,7 +117,9 @@ export const ModalOverlay = ({ isOpen, onClose, children, className = '' }: Moda
         tabIndex={-1}
         className={`max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto outline-none opacity-100 scale-100 translate-y-0 transition-all duration-300 motion-reduce:transition-none starting:opacity-0 starting:scale-95 starting:translate-y-4 ${className}`.trim()}
       >
-        {children}
+        <ModalOverlayContext.Provider value={true}>
+          {children}
+        </ModalOverlayContext.Provider>
       </div>
     </div>,
     document.body

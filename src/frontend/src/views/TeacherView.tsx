@@ -11,7 +11,7 @@ import {
   useDeleteOfficeHour,
   useCancelMeeting,
 } from '../hooks/useSchedule';
-import { useStructures } from '../hooks/useCampus';
+import { useCampuses, useStructures, useBuildingLocations } from '../hooks/useCampus';
 import { useUsers } from '../hooks/useUsers';
 import { useAuthState } from '../states/authState';
 import { useUiState } from '../states/uiState';
@@ -130,12 +130,18 @@ export const ScheduleView = () => {
     refetch,
   } = useTeacherWorkload(user?.id, dateRange.from, dateRange.to);
 
+  const { data: campuses = [] } = useCampuses();
   const { data: structures = [] } = useStructures();
+  const { data: buildings = [] } = useBuildingLocations();
   const { data: users = [] } = useUsers();
 
   const structureNames = useMemo(
-    () => new Map(structures.map((structure) => [structure.id, structure.name])),
-    [structures],
+    () =>
+      new Map([
+        ...buildings.map((building) => [building.id, building.name] as const),
+        ...structures.map((structure) => [structure.id, structure.name] as const),
+      ]),
+    [buildings, structures],
   );
 
   const usersById = useMemo(
@@ -451,6 +457,8 @@ export const ScheduleView = () => {
           setEditingOfficeHour(null);
         }}
         teacherRefId={user?.id}
+        campuses={campuses}
+        buildings={buildings}
         structures={structures}
         editingOfficeHour={editingOfficeHour}
       />

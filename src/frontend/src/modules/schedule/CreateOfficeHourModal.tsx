@@ -6,6 +6,8 @@ import { Select } from '../../components/ui/Select';
 import { useCreateOfficeHour, useUpdateOfficeHour } from '../../hooks/useSchedule';
 import type { DayOfWeekName, OfficeHourDto } from '../../dtos/schedule/OfficeHourDto';
 import type { StructureDto } from '../../dtos/campus/StructureDto';
+import type { CampusDto } from '../../dtos/campus/CampusDto';
+import type { BuildingLocationDto } from '../../dtos/campus/BuildingLocationDto';
 import { DAY_INDEX, DAY_LABELS, timeToMinutes } from '../../utils/schedule';
 import CrossIcon from '../../assets/svg/icons/icon_cross.svg?react';
 
@@ -34,6 +36,8 @@ interface CreateOfficeHourModalProps {
   isOpen: boolean;
   onClose: () => void;
   teacherRefId?: string;
+  campuses?: CampusDto[];
+  buildings?: BuildingLocationDto[];
   structures: StructureDto[];
   editingOfficeHour?: OfficeHourDto | null;
 }
@@ -42,9 +46,27 @@ export const CreateOfficeHourModal = ({
   isOpen,
   onClose,
   teacherRefId,
+  campuses = [],
+  buildings = [],
   structures,
   editingOfficeHour = null,
 }: CreateOfficeHourModalProps) => {
+  const allLocations = useMemo(
+    () => [
+      ...buildings.map((building) => ({
+        id: building.id,
+        name: building.name,
+        campusId: building.metadata?.campusId ?? '',
+      })),
+      ...structures.map((structure) => ({
+        id: structure.id,
+        name: structure.name,
+        campusId: structure.campusId ?? '',
+      })),
+    ],
+    [buildings, structures],
+  );
+
   const [dayOfWeek, setDayOfWeek] = useState<DayOfWeekName>(
     () => editingOfficeHour?.dayOfWeek ?? 'Monday',
   );
@@ -53,6 +75,12 @@ export const CreateOfficeHourModal = ({
   );
   const [endTime, setEndTime] = useState(
     () => editingOfficeHour?.endTime.slice(0, 5) ?? DEFAULT_END,
+  );
+  const [selectedCampusId, setSelectedCampusId] = useState(
+    () =>
+      (editingOfficeHour?.structureRefId &&
+        allLocations.find((loc) => loc.id === editingOfficeHour.structureRefId)?.campusId) ||
+      '',
   );
   const [structureRefId, setStructureRefId] = useState(
     () => editingOfficeHour?.structureRefId ?? '',
@@ -71,12 +99,18 @@ export const CreateOfficeHourModal = ({
       setDayOfWeek(editingOfficeHour.dayOfWeek);
       setStartTime(editingOfficeHour.startTime.slice(0, 5));
       setEndTime(editingOfficeHour.endTime.slice(0, 5));
+      setSelectedCampusId(
+        (editingOfficeHour.structureRefId &&
+          allLocations.find((loc) => loc.id === editingOfficeHour.structureRefId)?.campusId) ||
+          '',
+      );
       setStructureRefId(editingOfficeHour.structureRefId ?? '');
       setValidationError(null);
     } else {
       setDayOfWeek('Monday');
       setStartTime(DEFAULT_START);
       setEndTime(DEFAULT_END);
+      setSelectedCampusId('');
       setStructureRefId('');
       setValidationError(null);
     }
@@ -86,20 +120,45 @@ export const CreateOfficeHourModal = ({
     setDayOfWeek('Monday');
     setStartTime(DEFAULT_START);
     setEndTime(DEFAULT_END);
+    setSelectedCampusId('');
     setStructureRefId('');
     setValidationError(null);
   };
 
+  const campusOptions = useMemo(
+    () => [
+      { value: '', label: 'Todos los campus' },
+      ...campuses.map((campus) => ({
+        value: campus.id,
+        label: campus.name,
+      })),
+    ],
+    [campuses],
+  );
+
   const structureOptions = useMemo(
     () => [
       { value: '', label: 'Sin ubicación' },
-      ...structures.map((structure) => ({
-        value: structure.id,
-        label: structure.name,
-      })),
+      ...allLocations
+        .filter((loc) => !selectedCampusId || loc.campusId === selectedCampusId)
+        .map((loc) => ({
+          value: loc.id,
+          label: loc.name,
+        })),
     ],
-    [structures],
+    [allLocations, selectedCampusId],
   );
+
+  const handleCampusChange = (campusId: string) => {
+    setSelectedCampusId(campusId);
+    if (
+      campusId &&
+      structureRefId &&
+      allLocations.find((loc) => loc.id === structureRefId)?.campusId !== campusId
+    ) {
+      setStructureRefId('');
+    }
+  };
 
   const handleClose = () => {
     createOfficeHour.reset();
@@ -214,6 +273,16 @@ export const CreateOfficeHourModal = ({
               onChange={(event) => setEndTime(event.target.value)}
             />
           </div>
+
+          {campuses.length > 0 && (
+            <Select
+              label="Campus"
+              labelColor="text-gray-700"
+              options={campusOptions}
+              value={selectedCampusId}
+              onChange={handleCampusChange}
+            />
+          )}
 
           <Select
             label="Ubicación"

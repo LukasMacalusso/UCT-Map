@@ -200,4 +200,58 @@ describe('CreateOfficeHourModal', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
+
+  it('filters locations by selected campus', () => {
+    render(
+      <CreateOfficeHourModal
+        isOpen
+        onClose={vi.fn()}
+        teacherRefId="t1"
+        campuses={[
+          {
+            id: 'c1',
+            name: 'Campus San Juan',
+            address: '',
+            latitude: 0,
+            longitude: 0,
+            zoom: 15,
+            pitch: 0,
+            bearing: 0,
+          },
+          {
+            id: 'c2',
+            name: 'Campus Norte',
+            address: '',
+            latitude: 0,
+            longitude: 0,
+            zoom: 15,
+            pitch: 0,
+            bearing: 0,
+          },
+        ]}
+        structures={[
+          {
+            id: 'st1',
+            campusId: 'c1',
+            name: 'Oficina 301',
+            latitude: -38.7,
+            longitude: -72.6,
+          },
+          {
+            id: 'st2',
+            campusId: 'c2',
+            name: 'Biblioteca Norte',
+            latitude: -38.7,
+            longitude: -72.6,
+          },
+        ]}
+      />,
+    );
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Todos los campus' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Campus Norte' }));
+
+    expect(screen.queryByRole('button', { name: 'Oficina 301' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Biblioteca Norte' })).toBeInTheDocument();
+  });
 });
