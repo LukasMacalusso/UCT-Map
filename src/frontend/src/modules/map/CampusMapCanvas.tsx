@@ -206,6 +206,7 @@ function ensureSharedMap(host: HTMLDivElement): {
           map.setConfigProperty('basemap', 'show3dLandmarks', false);
           map.setConfigProperty('basemap', 'show3dFacades', false);
           map.setConfigProperty('basemap', 'showPointOfInterestLabels', false);
+          map.setConfigProperty('basemap', 'showPlaceLabels', false);
           map.setConfigProperty('basemap', 'lightPreset', 'day');
           if (typeof map.setLights === 'function') {
             map.setLights([
