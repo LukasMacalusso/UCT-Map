@@ -6,6 +6,7 @@ interface MapMarkerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   isActive?: boolean;
   badge?: number | string;
   heatmapIntensity?: number;
+  shape?: 'pin' | 'circle';
 }
 
 export const MapMarker = ({
@@ -14,9 +15,34 @@ export const MapMarker = ({
   isActive = false,
   badge,
   heatmapIntensity,
+  shape = 'pin',
   className = '',
   ...props
 }: MapMarkerProps) => {
+  if (shape === 'circle') {
+    return (
+      <div className="relative flex items-center justify-center">
+        <button
+          type="button"
+          className={`relative group w-12 h-12 rounded-full flex items-center justify-center text-white shadow-lg transition-transform duration-200 hover:scale-110 hover:shadow-xl focus:outline-none border-[3px] border-white cursor-grab active:cursor-grabbing ${bgPageColors[color]} ${className}`}
+          style={{ zIndex: 10 }}
+          {...props}
+        >
+          <div
+            className={`absolute w-[62px] h-[62px] rounded-full border-[3px] ${borderPageColors[color]} pointer-events-none transition-all duration-200 ${
+              isActive ? 'opacity-85 scale-100' : 'opacity-0 scale-75'
+            }`}
+          />
+
+          <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-inner z-10">
+            <span className="text-page-dark flex items-center justify-center w-5 h-5">
+              {icon}
+            </span>
+          </div>
+        </button>
+      </div>
+    );
+  }
   const showHeatmap = heatmapIntensity !== undefined && heatmapIntensity > 0;
   const clampedIntensity = Math.min(Math.max(heatmapIntensity ?? 0, 0), 100);
   const factor = clampedIntensity / 100;

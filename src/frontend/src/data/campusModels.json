@@ -1,0 +1,42 @@
+[
+  {
+    "id": "model-mx41j8w6",
+    "name": "Map csf",
+    "file": "map_csf.glb",
+    "coordinates": [
+      -72.6018881,
+      -38.7387673
+    ],
+    "altitude": 0,
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "id": "model-mx41kw4h",
+    "name": "Map csf",
+    "file": "map_csf.glb",
+    "coordinates": [
+      -72.604599,
+      -38.7382948
+    ],
+    "altitude": 0,
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  }
+]

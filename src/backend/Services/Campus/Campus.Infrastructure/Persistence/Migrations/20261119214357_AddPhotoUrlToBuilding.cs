@@ -13,7 +13,8 @@ namespace Campus.Infrastructure.Persistence.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "PhotoUrl",
                 table: "Buildings",
-                type: "text",
+                type: "character varying(500)",
+                maxLength: 500,
                 nullable: true);
         }
 

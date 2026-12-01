@@ -10,7 +10,10 @@ import type { BuildingLocationDto } from '../../dtos/campus/BuildingLocationDto'
 import type { StructureDto } from '../../dtos/campus/StructureDto';
 import type { CampusDto } from '../../dtos/campus/CampusDto';
 import type { MapMarkerItem } from '../../interfaces/MapMarkerItem';
+import type { CampusModel3D } from '../../interfaces/CampusModel3D';
 import { UCT_LOADING_PHRASES } from '../../constants/loadingPhrases';
+import { useCampusModelsState } from '../../states/campusModelsState';
+import { resolveModelUrl } from '../../utils/campusModelsRegistry';
 
 import PlusIcon from '../../assets/svg/icons/icon_plus.svg?react';
 import MinusIcon from '../../assets/svg/icons/icon_minus.svg?react';
@@ -47,15 +50,104 @@ let sharedMapInstance: MapboxMap | null = null;
 let sharedMapLoaded = false;
 let sharedMapError: string | null = null;
 const sharedMarkers = new Map<string, MarkerEntry>();
+const renderedModelIds = new Set<string>();
 const loadListeners = new Set<() => void>();
 const errorListeners = new Set<(err: string) => void>();
 let lastDragEndTimestamp = 0;
 let isDraggingMarker = false;
 let activeCallbacks: {
   onMarkerClick?: (marker: MapMarkerItem) => void;
+  onMarkerDrag?: (marker: MapMarkerItem, coords: [number, number]) => void;
   onMarkerDragEnd?: (marker: MapMarkerItem, coords: [number, number]) => void;
   markers?: MapMarkerItem[];
 } = {};
+
+function syncCampusModelsToMap(map: MapboxMap, models: CampusModel3D[]) {
+  if (
+    typeof map.addModel !== 'function' ||
+    typeof map.getSource !== 'function' ||
+    typeof map.getLayer !== 'function'
+  ) {
+    return;
+  }
+
+  try {
+    const activeIds = new Set(models.map((m) => m.id));
+
+    renderedModelIds.forEach((id) => {
+      if (!activeIds.has(id)) {
+        const layerId = `campus-model-layer-${id}`;
+        const sourceId = `campus-model-src-${id}`;
+        if (map.getLayer(layerId)) map.removeLayer(layerId);
+        if (map.getSource(sourceId)) map.removeSource(sourceId);
+        renderedModelIds.delete(id);
+      }
+    });
+
+    models.forEach((item) => {
+      const modelUrl = resolveModelUrl(item.file);
+      if (!modelUrl) return;
+
+      const modelKey = `uct-model-${item.file}`;
+      if (typeof map.hasModel === 'function' ? !map.hasModel(modelKey) : true) {
+        map.addModel(modelKey, modelUrl);
+      }
+
+      const sourceId = `campus-model-src-${item.id}`;
+      const layerId = `campus-model-layer-${item.id}`;
+      const feature = {
+        type: 'Feature' as const,
+        geometry: {
+          type: 'Point' as const,
+          coordinates: item.coordinates,
+        },
+        properties: {},
+      };
+
+      const existingSource = map.getSource(sourceId) as mapboxgl.GeoJSONSource | undefined;
+      if (!existingSource) {
+        map.addSource(sourceId, {
+          type: 'geojson',
+          data: feature,
+        });
+      } else if (typeof existingSource.setData === 'function') {
+        existingSource.setData(feature);
+      }
+
+      const visibility = item.visible === false ? 'none' : 'visible';
+      if (!map.getLayer(layerId)) {
+        map.addLayer({
+          id: layerId,
+          type: 'model',
+          slot: 'middle',
+          source: sourceId,
+          layout: {
+            'model-id': modelKey,
+            visibility,
+          },
+          paint: {
+            'model-opacity': 1,
+            'model-rotation': item.rotation,
+            'model-scale': item.scale,
+            'model-translation': [0, 0, item.altitude],
+            'model-cast-shadows': true,
+            'model-receive-shadows': true,
+          },
+        });
+      } else {
+        map.setLayoutProperty(layerId, 'model-id', modelKey);
+        map.setLayoutProperty(layerId, 'visibility', visibility);
+        map.setPaintProperty(layerId, 'model-rotation', item.rotation);
+        map.setPaintProperty(layerId, 'model-scale', item.scale);
+        map.setPaintProperty(layerId, 'model-translation', [0, 0, item.altitude]);
+      }
+
+      renderedModelIds.add(item.id);
+    });
+  } catch (error) {
+    console.warn('Error syncing 3D campus models:', error);
+  }
+}
 
 function ensureSharedMap(host: HTMLDivElement): {
   containerEl: HTMLDivElement;
@@ -156,6 +248,7 @@ interface CampusMapCanvasProps {
   onMarkerClick?: (marker: MapMarkerItem) => void;
   onMapClick?: (coords: [number, number]) => void;
   markersDraggable?: boolean;
+  onMarkerDrag?: (marker: MapMarkerItem, coords: [number, number]) => void;
   onMarkerDragEnd?: (marker: MapMarkerItem, coords: [number, number]) => void;
   cursorMode?: 'default' | 'crosshair' | 'grab' | 'pointer';
   showControls?: boolean;
@@ -171,6 +264,7 @@ export const CampusMapCanvas = React.forwardRef<CampusMapHandle, CampusMapCanvas
       onMarkerClick,
       onMapClick,
       markersDraggable = false,
+      onMarkerDrag,
       onMarkerDragEnd,
       cursorMode = 'default',
       showControls = true,
@@ -181,6 +275,7 @@ export const CampusMapCanvas = React.forwardRef<CampusMapHandle, CampusMapCanvas
     const hostRef = React.useRef<HTMLDivElement | null>(null);
     const [isMapLoaded, setIsMapLoaded] = React.useState(sharedMapLoaded);
     const [mapError, setMapError] = React.useState<string | null>(sharedMapError);
+    const campusModels = useCampusModelsState((state) => state.models);
     const [is3D, setIs3D] = React.useState(() =>
       sharedMapInstance ? sharedMapInstance.getPitch() > 1 : true
     );
@@ -315,8 +410,16 @@ export const CampusMapCanvas = React.forwardRef<CampusMapHandle, CampusMapCanvas
       };
     }, [onMapClick, isMapLoaded]);
 
+    // Sync 3D campus models into Mapbox GL v3 native model layers
+    React.useEffect(() => {
+      const map = sharedMapInstance;
+      if (!map || !isMapLoaded) return;
+      syncCampusModelsToMap(map, campusModels);
+    }, [campusModels, isMapLoaded]);
+
     activeCallbacks = {
       onMarkerClick,
+      onMarkerDrag,
       onMarkerDragEnd,
       markers,
     };
@@ -341,6 +444,7 @@ export const CampusMapCanvas = React.forwardRef<CampusMapHandle, CampusMapCanvas
         const isActive = selectedMarkerId === markerItem.id;
         const [lng, lat] = markerItem.coordinates;
         const color = isActive ? 'green' : (markerItem.color ?? 'blue');
+        const isModelHandle = markerItem.type === 'model';
 
         const content = (
           <MapMarker
@@ -349,6 +453,7 @@ export const CampusMapCanvas = React.forwardRef<CampusMapHandle, CampusMapCanvas
             isActive={isActive}
             badge={markerItem.badge}
             heatmapIntensity={markerItem.heatmapIntensity}
+            shape={isModelHandle ? 'circle' : 'pin'}
             onClick={(e) => {
               e.stopPropagation();
               activeCallbacks.onMarkerClick?.(markerItem);
@@ -362,7 +467,7 @@ export const CampusMapCanvas = React.forwardRef<CampusMapHandle, CampusMapCanvas
           const root = createRoot(element);
           const marker = new mapboxgl.Marker({
             element,
-            anchor: 'bottom',
+            anchor: isModelHandle ? 'center' : 'bottom',
             draggable: !!markersDraggable,
           })
             .setLngLat([lng, lat])
@@ -379,6 +484,15 @@ export const CampusMapCanvas = React.forwardRef<CampusMapHandle, CampusMapCanvas
           marker.on('drag', () => {
             isDraggingMarker = true;
             lastDragEndTimestamp = Date.now();
+            const lngLat = marker.getLngLat();
+            const currentEntry = sharedMarkers.get(markerItem.id);
+            if (currentEntry) {
+              currentEntry.lng = lngLat.lng;
+              currentEntry.lat = lngLat.lat;
+            }
+            const current =
+              activeCallbacks.markers?.find((m) => m.id === markerItem.id) || markerItem;
+            activeCallbacks.onMarkerDrag?.(current, [lngLat.lng, lngLat.lat]);
           });
 
           marker.on('dragend', () => {

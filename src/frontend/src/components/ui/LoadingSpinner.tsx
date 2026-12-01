@@ -27,7 +27,9 @@ export const LoadingSpinner = ({
   };
 
   const hasMultipleTexts = Array.isArray(texts) && texts.length > 0;
-  const [currentText, setCurrentText] = useState(() => hasMultipleTexts ? texts[0] : text);
+  const [currentText, setCurrentText] = useState(() =>
+    hasMultipleTexts ? texts[Math.floor(Math.random() * texts.length)] : text
+  );
   const [isFading, setIsFading] = useState(false);
   const textsKey = texts ? texts.join('||') : '';
 

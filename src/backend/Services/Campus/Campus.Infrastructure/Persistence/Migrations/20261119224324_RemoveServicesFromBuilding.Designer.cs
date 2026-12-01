@@ -52,7 +52,8 @@ namespace Campus.Infrastructure.Persistence.Migrations
                         .HasColumnType("time");
 
                     b.Property<string>("PhotoUrl")
-                        .HasColumnType("text");
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.HasKey("Id");
 
