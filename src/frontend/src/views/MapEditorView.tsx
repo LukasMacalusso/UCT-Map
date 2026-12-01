@@ -6,9 +6,11 @@ import MapIcon from '../assets/svg/icons/icon_section_map.svg?react';
 import CampusIcon from '../assets/svg/icons/icon_location.svg?react';
 import BuildingIcon from '../assets/svg/icons/icon_building.svg?react';
 import FilterIcon from '../assets/svg/icons/icon_filter.svg?react';
+import CubeModelIcon from '../assets/svg/icons/icon_cube.svg?react';
 
 const EDITOR_SECTIONS = [
   { path: '/edition/map', label: 'MAPA', icon: MapIcon },
+  { path: '/edition/models', label: 'MODELOS', icon: CubeModelIcon },
   { path: '/edition/campus', label: 'CAMPUS', icon: CampusIcon },
   { path: '/edition/buildings', label: 'EDIFICIOS', icon: BuildingIcon },
   { path: '/edition/filters', label: 'FILTROS', icon: FilterIcon },

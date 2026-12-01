@@ -14,6 +14,7 @@ import { EditorMapSubView } from '../views/editor/EditorMapSubView';
 import { EditorCampusSubView } from '../views/editor/EditorCampusSubView';
 import { EditorBuildingsSubView } from '../views/editor/EditorBuildingsSubView';
 import { EditorFiltersSubView } from '../views/editor/EditorFiltersSubView';
+import { EditorModelsSubView } from '../views/editor/EditorModelsSubView';
 import { MobileDownloadView } from '../views/MobileDownloadView';
 import { useIsMobileDevice } from '../hooks/useIsMobileDevice';
 import { Role } from '../constants/role';
@@ -52,6 +53,7 @@ export const AppRouter = () => {
             <Route path="campus" element={<EditorCampusSubView />} />
             <Route path="buildings" element={<EditorBuildingsSubView />} />
             <Route path="filters" element={<EditorFiltersSubView />} />
+            <Route path="models" element={<EditorModelsSubView />} />
           </Route>
         </Route>
 

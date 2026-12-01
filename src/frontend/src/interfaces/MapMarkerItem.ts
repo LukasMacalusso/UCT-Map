@@ -2,10 +2,11 @@ import type React from 'react';
 import type { PageColor } from '../constants/colors';
 import type { BuildingLocationDto } from '../dtos/campus/BuildingLocationDto';
 import type { StructureDto } from '../dtos/campus/StructureDto';
+import type { CampusModel3D } from './CampusModel3D';
 
-export type MapEntityType = 'building' | 'structure';
+export type MapEntityType = 'building' | 'structure' | 'model';
 
-export interface MapMarkerItem<T = BuildingLocationDto | StructureDto> {
+export interface MapMarkerItem<T = BuildingLocationDto | StructureDto | CampusModel3D> {
   id: string;
   name: string;
   type: MapEntityType;
