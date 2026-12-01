@@ -57,6 +57,7 @@ class MapScreen extends StatefulWidget {
 class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   static const String _campusesPath = '/api/campus/campuses';
   static const String _buildingsPath = '/api/campus/buildings';
+  static const int _visibleRouteLimit = 2;
   static const Color _primaryColor = Color(0xFF003865);
 
   final GlobalKey<CampusMapViewState> _mapKey = GlobalKey<CampusMapViewState>();
@@ -85,6 +86,7 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   List<_MapRouteChoice> _routeAlternatives = [];
   CampusNavigationData? _activeRouteGraph;
   bool _entranceTransitionPrompted = false;
+  bool _routeStartReached = false;
   int _selectedAlternative = 0;
   bool _alternativesTruncated = false;
   bool _loadingRoute = false;
@@ -293,6 +295,7 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         );
         _routeUsesGraph = true;
         _routeAlternatives = result.routes
+            .take(_visibleRouteLimit)
             .map(_MapRouteChoice.fromGraph)
             .toList();
         _alternativesTruncated = result.truncated;
@@ -345,7 +348,11 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       _routeAccessDescription = _describeChoice(choice);
       _entranceTransitionPrompted = false;
     });
-    _mapKey.currentState?.fitRoute(choice.route.coordinates);
+    _mapKey.currentState?.fitRoute(
+      choice.route.coordinates,
+      includeLocation:
+          choice.approachDistanceMeters != null && !_routeStartReached,
+    );
   }
 
   String _routeSegmentSummary(_MapRouteChoice route) {
@@ -363,6 +370,49 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     };
     return [...route.segmentTypes.map((t) => labels[t] ?? 'tramo registrado')]
         .join(' → ');
+  }
+
+  void _showRouteDetails() {
+    final destination = _routeDestinationName;
+    final description =
+        _routeAccessDescription ??
+        'Recorrido exterior aproximado. La entrada y el acceso interior no están verificados.';
+    final segments = _routeAlternatives.isEmpty
+        ? null
+        : _routeSegmentSummary(_routeAlternatives[_selectedAlternative]);
+    final truncated = _alternativesTruncated;
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          destination == null ? 'Detalles de la ruta' : 'Ruta a $destination',
+        ),
+        scrollable: true,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(description),
+            if (segments != null && segments.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text('Tramos: $segments'),
+            ],
+            if (truncated) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'La búsqueda se detuvo antes de explorar todas las alternativas.',
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<bool> _confirmGraphStart(double distance) async =>
@@ -563,28 +613,31 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         position.accuracy < 0 ||
         position.accuracy > 20)
       return;
-    if (_routeAlternatives.isNotEmpty) {
-      final entrance = _routeAlternatives[_selectedAlternative].campusEntrance;
-      if (entrance != null &&
-          !_entranceTransitionPrompted &&
-          canTransitionAtEntrance(
-            entrance,
-            position.latitude,
-            position.longitude,
-            position.accuracy,
-          )) {
-        unawaited(_tryEnterCampusGraph(position));
-        return;
-      }
-    }
-    if (_routeAlternatives.isNotEmpty &&
-        _routeAlternatives[_selectedAlternative].startsAtEntrance)
+    final choice = _routeAlternatives.isEmpty
+        ? null
+        : _routeAlternatives[_selectedAlternative];
+    final entrance = choice?.campusEntrance;
+    if (entrance != null &&
+        !_entranceTransitionPrompted &&
+        canTransitionAtEntrance(
+          entrance,
+          position.latitude,
+          position.longitude,
+          position.accuracy,
+        )) {
+      unawaited(_tryEnterCampusGraph(position));
       return;
+    }
+    if (choice?.startsAtEntrance ?? false) return;
     final distance = distanceToPolylineMeters(
       position.latitude,
       position.longitude,
       route.coordinates,
     );
+    if (choice?.approachDistanceMeters != null && !_routeStartReached) {
+      if (distance <= 5) setState(() => _routeStartReached = true);
+      return;
+    }
     if (!_deviationMonitor.sample(
       distanceMeters: distance,
       accuracyMeters: position.accuracy,
@@ -695,7 +748,10 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         throw const DirectionsException(
           'Esta entrada no tiene una ruta conectada con el destino. Prueba otra entrada.',
         );
-      final choices = result.routes.map(_MapRouteChoice.fromEntrance).toList();
+      final choices = result.routes
+          .take(_visibleRouteLimit)
+          .map(_MapRouteChoice.fromNode)
+          .toList();
       setState(() {
         _routeAlternatives = choices;
         _selectedAlternative = 0;
@@ -749,6 +805,7 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       _routeAlternatives = [];
       _activeRouteGraph = null;
       _entranceTransitionPrompted = false;
+      _routeStartReached = false;
       _selectedAlternative = 0;
       _alternativesTruncated = false;
     });
@@ -809,6 +866,9 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         if (!mounted || request != _routeRequest) return;
         final outside =
             !segmentConfirmed &&
+            position.accuracy.isFinite &&
+            position.accuracy >= 0 &&
+            position.accuracy <= 20 &&
             survey.boundary.isNotEmpty &&
             !survey.contains(position.latitude, position.longitude);
         if (outside) {
@@ -823,17 +883,11 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
               'No hay una entrada del campus conectada con este destino. Revisa los nodos de entrada y sus caminos.',
             );
           _routeAlternatives = result.routes
-              .map(_MapRouteChoice.fromEntrance)
+              .take(_visibleRouteLimit)
+              .map(_MapRouteChoice.fromNode)
               .toList();
           _alternativesTruncated = result.truncated;
         } else {
-          if (!position.accuracy.isFinite ||
-              position.accuracy < 0 ||
-              position.accuracy > 20) {
-            throw const DirectionsException(
-              'Tu ubicación es demasiado imprecisa. Espera una mejor señal GPS y vuelve a intentarlo.',
-            );
-          }
           final candidate = graph.alternativesFromLocation(
             position.latitude,
             position.longitude,
@@ -842,21 +896,17 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
             segmentAccessConfirmed: true,
             roomId: roomId,
           );
-          if (candidate != null) {
-            if (candidate.result.routes.isEmpty ||
-                candidate
-                        .result
-                        .routes
-                        .first
-                        .accessRoute
-                        .route
-                        .coordinates
-                        .length <
-                    2) {
-              throw const DirectionsException(
-                'El camino cercano no tiene una ruta interna completa hasta el destino. Revisa las conexiones del grafo.',
-              );
-            }
+          if (candidate != null &&
+              candidate.result.routes.isNotEmpty &&
+              candidate
+                      .result
+                      .routes
+                      .first
+                      .accessRoute
+                      .route
+                      .coordinates
+                      .length >=
+                  2) {
             final confirmed =
                 segmentConfirmed ||
                 await _confirmGraphStart(candidate.projection.distanceMeters);
@@ -866,13 +916,39 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
               return;
             }
             _routeAlternatives = candidate.result.routes
+                .take(_visibleRouteLimit)
                 .map(_MapRouteChoice.fromGraph)
                 .toList();
             _alternativesTruncated = candidate.result.truncated;
           } else {
-            throw const DirectionsException(
-              'Estás fuera de la red de caminos registrada. Acércate a un camino verificado o selecciona un origen de edificio.',
+            final result = graph.routesFromNearestOutdoorNode(
+              position.latitude,
+              position.longitude,
+              building.id,
+              roomId: roomId,
+              limit: _visibleRouteLimit,
             );
+            if (result.routes.isEmpty) {
+              throw const DirectionsException(
+                'No hay un punto de inicio conectado con este destino.',
+              );
+            }
+            final node = result.routes.first.originNode;
+            final distance = haversineMeters(
+              position.latitude,
+              position.longitude,
+              node.latitude,
+              node.longitude,
+            ).round();
+            _routeAlternatives = result.routes
+                .map(
+                  (route) => _MapRouteChoice.fromNode(
+                    route,
+                    approachDistanceMeters: distance,
+                  ),
+                )
+                .toList();
+            _alternativesTruncated = result.truncated;
           }
         }
 
@@ -886,7 +962,12 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         _route = route;
         _loadingRoute = false;
       });
-      _mapKey.currentState?.fitRoute(route.coordinates);
+      _mapKey.currentState?.fitRoute(
+        route.coordinates,
+        includeLocation:
+            _routeAlternatives.isNotEmpty &&
+            _routeAlternatives.first.approachDistanceMeters != null,
+      );
     } catch (error) {
       if (!mounted || request != _routeRequest) return;
       setState(() {
@@ -1294,58 +1375,6 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
             ),
           ),
         Positioned(
-          right: 16,
-          bottom: _route != null || _loadingRoute ? 240 : 24,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FloatingActionButton.small(
-                heroTag: 'map_layers',
-                backgroundColor: Colors.white,
-                foregroundColor: _primaryColor,
-                onPressed: () async {
-                  try {
-                    final is3D = await _mapKey.currentState?.toggleDimension();
-                    if (mounted && is3D != null) setState(() => _is3D = is3D);
-                  } catch (_) {
-                    if (mounted)
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'No se pudo cambiar la vista del mapa. Reintenta.',
-                          ),
-                        ),
-                      );
-                  }
-                },
-                tooltip: _is3D ? 'Cambiar a vista 2D' : 'Cambiar a vista 3D',
-                child: Text(
-                  _is3D ? '3D' : '2D',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
-              const SizedBox(height: 10),
-              FloatingActionButton(
-                heroTag: 'map_gps',
-                backgroundColor: _primaryColor,
-                foregroundColor: Colors.white,
-                onPressed: _locating ? null : _locateMe,
-                tooltip: 'Mi ubicación',
-                child: _locating
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Icon(Icons.my_location),
-              ),
-            ],
-          ),
-        ),
-        Positioned(
           top: 88,
           left: 16,
           right: 16,
@@ -1359,148 +1388,233 @@ class MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
             ),
           ),
         ),
-        if (_route != null || _loadingRoute)
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: 24,
-            child: Card(
-              elevation: 5,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        Positioned(
+          left: 16,
+          right: 16,
+          top: 0,
+          bottom: 24,
+          child: Align(
+            alignment: Alignment.bottomRight,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Wrap(
+                  direction: _route == null && !_loadingRoute
+                      ? Axis.vertical
+                      : Axis.horizontal,
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    if (_loadingRoute) ...[
-                      Row(
-                        children: [
-                          const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                          SizedBox(width: 12),
-                          Flexible(child: Text(_routeLoadingLabel)),
-                        ],
-                      ),
-                      if (_activeRouteGraph != null &&
-                          _routeDestination != null)
-                        TextButton.icon(
-                          onPressed: () =>
-                              _chooseEntranceOrigin(graph: _activeRouteGraph),
-                          icon: const Icon(Icons.door_front_door_outlined),
-                          label: const Text('Elegir entrada sin GPS'),
-                        ),
-                      const SizedBox(height: 12),
-                    ],
-                    if (_route != null) ...[
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _routeUsesGraph && _routeAlternatives.isEmpty
-                                      ? 'Ruta del campus'
-                                      : '${(_route!.duration / 60).ceil()} min',
-                                  style: const TextStyle(
-                                    color: _primaryColor,
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                    FloatingActionButton.small(
+                      heroTag: 'map_layers',
+                      backgroundColor: Colors.white,
+                      foregroundColor: _primaryColor,
+                      onPressed: () async {
+                        try {
+                          final is3D = await _mapKey.currentState
+                              ?.toggleDimension();
+                          if (mounted && is3D != null) {
+                            setState(() => _is3D = is3D);
+                          }
+                        } catch (_) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'No se pudo cambiar la vista del mapa. Reintenta.',
                                 ),
-                                Text(
-                                  _route!.distance >= 1000
-                                      ? '${(_route!.distance / 1000).toStringAsFixed(1)} km a pie'
-                                      : '${_route!.distance.round()} m a pie',
-                                  style: const TextStyle(color: Colors.black54),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const CircleAvatar(
-                            backgroundColor: Color(0xFFFFCD00),
-                            child: Icon(
-                              Icons.directions_walk,
-                              color: _primaryColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Divider(height: 24),
-                      Text(
-                        '${_routeOrigin?.name ?? (_routeAlternatives.isNotEmpty && _routeAlternatives[_selectedAlternative].startsAtEntrance ? (_routeAlternatives[_selectedAlternative].campusEntrance?.name ?? 'Entrada del campus') : 'Mi ubicación')} → ${_routeDestinationName ?? ''}',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        _routeAccessDescription ?? 'Recorrido exterior aproximado. La entrada y el acceso interior no están verificados.',
-                        style: const TextStyle(color: Colors.black54),
-                      ),
-                      if (_routeAlternatives.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          'Tramos: ${_routeSegmentSummary(_routeAlternatives[_selectedAlternative])}',
-                        ),
-                      ],
-                      if (_routeAlternatives.length > 1) ...[
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            for (var i = 0; i < _routeAlternatives.length; i++)
-                              ChoiceChip(
-                                label: Text(
-                                  'Ruta ${i + 1}: ${(_routeAlternatives[i].route.duration / 60).ceil()} min',
-                                ),
-                                selected: i == _selectedAlternative,
-                                onSelected: (_) => _selectAlternative(i),
                               ),
-                          ],
-                        ),
-                      ],
-                      if (_alternativesTruncated)
-                        const Text(
-                          'La búsqueda se detuvo antes de explorar todas las alternativas.',
-                        ),
-                      const SizedBox(height: 12),
-                    ],
-                    Row(
-                      children: [
-                        if (_route != null || _loadingRoute) ...[
-                          OutlinedButton.icon(
-                            onPressed: _clearRoute,
-                            icon: const Icon(Icons.close, size: 18),
-                            label: const Text('Cancelar ruta'),
-                          ),
-                          const SizedBox(width: 8),
-                        ],
-                        Expanded(
-                          child: FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: _primaryColor,
-                            ),
-                            onPressed: _loadingRoute ? null : _chooseRoute,
-                            icon: const Icon(Icons.directions_walk),
-                            label: Text(
-                              _route == null ? 'Cómo llegar' : 'Cambiar ruta',
-                            ),
-                          ),
-                        ),
-                      ],
+                            );
+                          }
+                        }
+                      },
+                      tooltip: _is3D
+                          ? 'Cambiar a vista 2D'
+                          : 'Cambiar a vista 3D',
+                      child: Text(
+                        _is3D ? '3D' : '2D',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    FloatingActionButton(
+                      heroTag: 'map_gps',
+                      backgroundColor: _primaryColor,
+                      foregroundColor: Colors.white,
+                      onPressed: _locating ? null : _locateMe,
+                      tooltip: 'Mi ubicación',
+                      child: _locating
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(Icons.my_location),
                     ),
                   ],
                 ),
-              ),
+                if (_route != null || _loadingRoute) ...[
+                  const SizedBox(height: 4),
+                  Flexible(child: _buildRoutePanel(context)),
+                ],
+              ],
             ),
           ),
+        ),
       ],
+    );
+  }
+
+  Widget _buildRoutePanel(BuildContext context) {
+    final theme = Theme.of(context);
+    final route = _route;
+    final choice = _routeAlternatives.isEmpty
+        ? null
+        : _routeAlternatives[_selectedAlternative];
+    final fromEntrance = choice?.startsAtEntrance ?? false;
+    final approachDistance = choice?.approachDistanceMeters;
+    final origin = _routeOrigin?.name ?? choice?.startName ?? 'Mi ubicación';
+
+    return SizedBox(
+      width: double.infinity,
+      child: Card(
+        elevation: 5,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        clipBehavior: Clip.antiAlias,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_loadingRoute) ...[
+                Row(
+                  children: [
+                    const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    const SizedBox(width: 12),
+                    Flexible(child: Text(_routeLoadingLabel)),
+                  ],
+                ),
+                if (_activeRouteGraph != null && _routeDestination != null)
+                  TextButton.icon(
+                    onPressed: () =>
+                        _chooseEntranceOrigin(graph: _activeRouteGraph),
+                    icon: const Icon(Icons.door_front_door_outlined),
+                    label: const Text('Elegir entrada sin GPS'),
+                  ),
+              ],
+              if (route != null) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: Wrap(
+                        spacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            _routeUsesGraph && choice == null
+                                ? 'Ruta del campus'
+                                : '${(route.duration / 60).ceil()} min',
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: _primaryColor,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            route.distance >= 1000
+                                ? '${(route.distance / 1000).toStringAsFixed(1)} km a pie'
+                                : '${route.distance.round()} m a pie',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton.filled(
+                      tooltip: 'Detalles de la ruta',
+                      onPressed: _showRouteDetails,
+                      style: IconButton.styleFrom(
+                        backgroundColor: const Color(0xFFFFCD00),
+                        foregroundColor: _primaryColor,
+                      ),
+                      icon: const Icon(Icons.info_outline),
+                    ),
+                  ],
+                ),
+                Text(
+                  '$origin → ${_routeDestinationName ?? ''}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall,
+                ),
+                if (fromEntrance ||
+                    (approachDistance != null && !_routeStartReached))
+                  Text(
+                    fromEntrance
+                        ? 'Solo desde la entrada del campus'
+                        : 'Ve al punto dorado · $approachDistance m en línea recta',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                if (_routeAlternatives.length > 1)
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (var i = 0; i < _routeAlternatives.length; i++)
+                        ChoiceChip(
+                          label: Text(
+                            'Ruta ${i + 1}: ${(_routeAlternatives[i].route.duration / 60).ceil()} min',
+                          ),
+                          selected: i == _selectedAlternative,
+                          onSelected: (_) => _selectAlternative(i),
+                        ),
+                    ],
+                  ),
+              ],
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: _clearRoute,
+                        child: const Text(
+                          'Cancelar ruta',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                    if (!_loadingRoute) ...[
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _primaryColor,
+                          ),
+                          onPressed: _chooseRoute,
+                          child: const Text(
+                            'Cambiar ruta',
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -1594,16 +1708,26 @@ class _MapRouteChoice {
     this.interiorAvailable,
     this.originLabel,
     this.segmentTypes, {
-    this.campusEntrance,
-    this.startsAtEntrance = false,
+    this.startNode,
+    this.approachDistanceMeters,
   });
   final WalkingRoute route;
   final BuildingAccess destination;
   final bool interiorAvailable;
   final String originLabel;
   final List<String> segmentTypes;
-  final GraphNode? campusEntrance;
-  final bool startsAtEntrance;
+  final GraphNode? startNode;
+  final int? approachDistanceMeters;
+  bool get startsAtEntrance =>
+      startNode != null && approachDistanceMeters == null;
+  GraphNode? get campusEntrance => startsAtEntrance ? startNode : null;
+  String? get startName =>
+      startNode?.name ??
+      (startsAtEntrance
+          ? 'Entrada del campus'
+          : approachDistanceMeters != null
+          ? 'Inicio marcado'
+          : null);
   factory _MapRouteChoice.fromGraph(RouteAlternative source) => _MapRouteChoice(
     WalkingRoute(
       source.accessRoute.route.coordinates,
@@ -1615,19 +1739,27 @@ class _MapRouteChoice {
     '${source.accessRoute.origin.name} → ${source.accessRoute.destination.name}',
     source.segmentTypes,
   );
-  factory _MapRouteChoice.fromEntrance(
-    NodeRouteAlternative source,
-  ) => _MapRouteChoice(
-    WalkingRoute(
-      source.route.coordinates,
-      source.route.distanceMeters,
-      source.durationSeconds,
-    ),
-    source.destination,
-    source.interiorAvailable,
-    'Recorrido desde ${source.originNode.name ?? "la entrada del campus"}; no incluye el trayecto desde tu ubicación',
-    source.segmentTypes,
-    campusEntrance: source.originNode,
-    startsAtEntrance: true,
-  );
+  factory _MapRouteChoice.fromNode(
+    NodeRouteAlternative source, {
+    int? approachDistanceMeters,
+  }) {
+    final origin =
+        source.originNode.name ??
+        (approachDistanceMeters == null
+            ? 'la entrada del campus'
+            : 'el inicio marcado');
+    return _MapRouteChoice(
+      WalkingRoute(
+        source.route.coordinates,
+        source.route.distanceMeters,
+        source.durationSeconds,
+      ),
+      source.destination,
+      source.interiorAvailable,
+      'Recorrido desde $origin; no incluye el trayecto desde tu ubicación',
+      source.segmentTypes,
+      startNode: source.originNode,
+      approachDistanceMeters: approachDistanceMeters,
+    );
+  }
 }

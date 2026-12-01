@@ -40,6 +40,75 @@ BuildingAccess a(
 );
 
 void main() {
+  test('GPS lejos del grafo usa el nodo exterior más cercano con salida al destino', () {
+    final data = CampusNavigationData(
+      campusId: 'campus',
+      version: 1,
+      graph: CampusGraph(
+        [
+          n('sin-salida', -72.5000),
+          n('callejon', -72.5001),
+          n('inicio', -72.5010),
+          n('otro-inicio', -72.5015),
+          n('acceso', -72.5020, building: 'destino'),
+          n('sala', -72.5021, building: 'destino', room: 'sala-1'),
+        ],
+        [
+          const GraphEdge(
+            from: 'callejon',
+            to: 'sin-salida',
+            costMeters: 8,
+            bidirectional: false,
+          ),
+          const GraphEdge(from: 'inicio', to: 'acceso', costMeters: 90),
+          const GraphEdge(from: 'inicio', to: 'otro-inicio', costMeters: 45),
+          const GraphEdge(from: 'otro-inicio', to: 'acceso', costMeters: 45),
+          const GraphEdge(
+            from: 'acceso',
+            to: 'sala',
+            costMeters: 10,
+            type: 'corridor',
+          ),
+        ],
+      ),
+      accesses: [a('acceso', 'destino', 'acceso', -72.5020)],
+    );
+    const latitude = -38.6998;
+    const longitude = -72.5;
+    expect(
+      data.alternativesFromLocation(
+        latitude,
+        longitude,
+        'destino',
+        accuracyMeters: 5,
+        segmentAccessConfirmed: true,
+      ),
+      isNull,
+    );
+    final routes = data
+        .routesFromNearestOutdoorNode(
+          latitude,
+          longitude,
+          'destino',
+          roomId: 'sala-1',
+          limit: 2,
+        )
+        .routes;
+    expect(routes, hasLength(2));
+    for (final route in routes) {
+      expect(route.originNode.id, 'inicio');
+      expect(route.route.coordinates.first, [-72.5010, -38.7]);
+      expect(route.route.nodes.last.id, 'sala');
+      expect(route.interiorAvailable, isTrue);
+    }
+    expect(
+      data
+          .routesFromNearestOutdoorNode(latitude, longitude, 'desconocido')
+          .routes,
+      isEmpty,
+    );
+  });
+
   test('edificios 3 y 10: usa el atajo y el par de accesos de menor costo', () {
     final data = CampusNavigationData(
       campusId: 'campus',
